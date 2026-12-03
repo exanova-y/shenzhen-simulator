@@ -4,7 +4,8 @@
  */
 import { contains } from '../street/polygon.ts'
 import type { Point } from '../street/types.ts'
-import type { Solid } from './relief.ts'
+import { WATER_LEVEL } from '../street/water.ts'
+import type { Material, Solid } from './relief.ts'
 
 // Highest rise climbed without jumping: a kerb or bridge deck, not a planter (0.5 m).
 export const STEP = 0.35
@@ -50,6 +51,19 @@ export class Relief {
     )
   }
 
+  /** Solids whose bounds meet the box minX, minY, maxX, maxY, each once. */
+  around(x0: number, y0: number, x1: number, y1: number): Solid[] {
+    const found = new Set<Solid>()
+    for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) {
+      for (let j = Math.floor(y0 / CELL); j <= Math.floor(y1 / CELL); j++) {
+        for (const s of this.cells.get(Relief.key(i, j)) ?? []) {
+          if (s.box[0] <= x1 && s.box[2] >= x0 && s.box[1] <= y1 && s.box[3] >= y0) found.add(s)
+        }
+      }
+    }
+    return [...found]
+  }
+
   /** Street level at a point: the paving, or the bed of the canal. */
   private ground(solids: Solid[]): number {
     return solids.some((s) => s.kind === 'pit') ? Math.min(...solids.map((s) => s.top)) : 0
@@ -63,6 +77,21 @@ export class Relief {
       if (s.kind === 'mass' && s.top <= feet + STEP) floor = Math.max(floor, s.top)
     }
     return floor
+  }
+
+  /** What the feet stand on at a floor: the top that height belongs to, the paving, or asphalt. */
+  material(p: Point, floor: number): Material {
+    let found: Material = 'asphalt'
+    for (const s of this.at(p)) {
+      if (s.kind === 'mass' && Math.abs(s.top - floor) < 1e-6) return s.material ?? 'stone'
+      if (s.kind === 'skin' && floor === 0) found = s.material ?? 'stone'
+    }
+    return found
+  }
+
+  /** True if feet at this height are below the water surface: over the canal, not on a bridge. */
+  wet(p: Point, feet: number): boolean {
+    return feet < WATER_LEVEL && this.at(p).some((s) => s.kind === 'pit')
   }
 
   /** True if anything at this point rises more than a step above the feet. */

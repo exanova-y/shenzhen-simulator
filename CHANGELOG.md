@@ -186,3 +186,149 @@
 - Guzey now wears it in blond (#d9b46a) instead of tousled brown.
 - Guzey wears round glasses; his book has a navy PROGRESS STUDIES cover on
   both faces.
+- Guzey's book re-lettered as Gaidar's Гибель империи, a Russian economic history.
+- Yudhister's hair falls to the hem of his sweater (`hairFall: 0.53`).
+- Guzey switched from the built crop to the loaded 'parted' model, the only
+  short one ('tousled' has a ponytail at the back). 'crop' stays available.
+- Hair fall reshaped: a straight-sided sheet behind (a tapering ball hid
+  behind the back) plus two locks over the shoulders, so the length shows from
+  the front, which is how Yudhister is seen across the canal.
+
+## 2026-12-03 — Glances
+
+- Half the pedestrians (`Look.glances`) turn their heads towards the viewer
+  when within 12 m: up to ~35° across and a slight nod, eased, for about 3 s
+  of every 7, each on its own rhythm (`src/scene/Gaze.tsx`).
+- Head, hair, eyes, glasses and mouth turn; body and long hair stay put.
+- Guzey glances; Yudhister does not.
+
+## 2026-12-03 — Faces: nonchalant, smug, happy
+
+- `Look.mood` (nonchalant, smug or happy) is set on half the crowd by an index stride (11 mod 6):
+  five people per mood, spread across all origin groups. Using the index rather than the random
+  stream keeps everyone's existing looks the same.
+- `Expression.tsx` draws brows, upper lids and mouth for each mood. Brows alone could not tell
+  nonchalant from smug, so the lids and mouth complete each expression. People without a mood keep the
+  plain flat mouth.
+- Brows first sat on the forehead, where every fringe except crop and long buried them. Floating them
+  over the fringe did not help: dark brows vanish on dark hair. They now sit on the eyes' upper rim,
+  which was checked across all eight hair styles (`examples/moods.png`).
+- `figure.ts` holds the head and face proportions shared by `Cutout`, `Eyes` and `Expression`.
+
+## 2026-12-03 — Instancing
+
+- The frame rate was low because nearly every object was its own draw call, and the ink pass draws
+  the scene twice (plus the shadow pass). Counted from the data: about 1,100 blossom and fruit
+  balls, 400 shopfront boxes, 190 plant meshes mounted three times over for the level switch, and
+  40 tufts on each afro.
+- Plants: one instanced mesh per species for trunks, crowns, accents and each mesh of the model.
+  The model's geometry is used as loaded, once, for every plant. A plant changes level by moving
+  between batches; batches are rewritten only when some plant's level changes.
+- Shops and entrances: every fitting is a box, so the frontage is one cube in a batch per paint and
+  per sign text (`shopfront.ts` replaces `Entrance.tsx`). Planters, hedges, topiary and trunks use
+  the same `Batch`, replacing drei's `Instances`, which recomputed every placement each frame.
+- Afro and dreadlocks are welded into one geometry each. Faces are hidden beyond 70 m (`Near.tsx`).
+- Levels 0 and 1 of bougainvillea now share one textured crown in automatic mode; the detail
+  buttons still show the plain ball at 0.
+- Not changed: people's bodies (about ten meshes each), the 4096 px shadow map redrawn every
+  frame, and rendering at 2× or more. Not checked in a browser.
+
+## 2026-12-03 — Paving: gray stone, laid stone by stone
+
+- The beige `paving.svg` tile is gone (from `public/textures`, `TEXTURE` and the texture script).
+- `street/tessellation.ts` lays every stone by scanline over the paving outlines minus the
+  water: pale 1.2 m × 0.4 m slabs along the mall in running bond (half slabs where the bond meets
+  an edge or a dark block), and dark 0.8 m squares in two
+  bands along each side of the axis and in a block across the aisle at each planter gap.
+- `scene/Pavers.tsx` draws them through `Batch`: one unit square, about 61 000 copies, each with
+  its own matrix and slightly uneven colour. The paving outline below is now gray bedding
+  (`PIGMENT.grout`) that shows in the 1.5 cm joints.
+- Span arithmetic and scanlines live in `street/intervals.ts`.
+- `tests/tessellation.test.ts`: 5 tests (proportions, stone shapes, nothing in water or off
+  paving, dark bands either side, no overlaps).
+
+## 2026-12-03 — Head tracking
+
+- `Look.tracks`: the head stays on the player (camera) for as long as they are
+  within 25 m, turning up to ~70° either way and holding at that limit when
+  the player goes further round, rather than snapping forward.
+- Yudhister and Guzey track, and their pupils follow (`watchful`). Guzey no
+  longer uses the occasional glance; the rest of the crowd still does.
+
+## 2026-12-03 — Crowd clearance
+
+- Pedestrians no longer walk through planters, shrubs, hedges, topiary or trunks.
+- `physics/clearance.ts`: each route point shifts sideways by the least amount that clears
+  every nearby obstacle (each convex solid, grown by a 0.4 m body, blocks one interval of shift:
+  a one-dimensional LP solved by Cyrus–Beck clipping). Legs that still clip are split at their
+  middle and re-solved, up to four times; impassable stretches end the route.
+- `Relief.around(box)` returns the grid's solids near a box; the crowd shares the walker's relief.
+- Test: every crowd route stays clear of the walker's collision probes.
+- Long hair follows the head turn (`Drape.tsx`, moved out of `Cutout.tsx`):
+  the back sheet and front locks twist about the neck axis. They turn fully at
+  the scalp and 30 % at the tips. Damped springs (40 → 9 rad/s, ζ 0.45) make
+  the ends trail and settle a moment after the head.
+
+## 2026-12-03 — Splashes instead of a brook
+
+- Removed the looped water ambience; `field.ts` now has the leaves voice only.
+- `physics/gait.ts`: a plunge cue when the feet go below the water surface (strength from the
+  fall speed), then a wading cue every stride at 1.5 Hz while moving faster than 0.5 m/s in water.
+- `acoustics/splash.ts` synthesises each splash (band-swept noise and a falling plop, jittered);
+  `cues.ts` carries cues from WalkControls to the Soundscape's mixer, so mute silences them.
+- `Relief.wet()`; `WATER_LEVEL` moved to `street/water.ts` and shared with the drawn surface.
+- Tests: gait cadence and plunge strength; wet in the canal, dry on a bridge.
+
+## 2026-12-03 — Lakeside conversation
+
+- Yudhister and Guzey talk now and then (`street/dialogue.ts`): six short
+  exchanges on category theory and the progress of science, with 22 s of
+  quiet between them. The first starts 5 s in.
+- Speech bubbles (`Speech.tsx`) are canvas-drawn planes that face the camera,
+  so walls hide them (unlike the DOM labels). They pop in and out.
+- Mouths (`Articulation.tsx`) follow the line letter by letter: open on vowels,
+  partly open on consonants, shut at spaces; eased so letters blur into syllables.
+- `MOUTH` moved to `figure.ts`; `tests/dialogue.test.ts` checks the timeline.
+- Fixed a black box round speech bubbles: the ink pass traced the plane's
+  full rectangle. The bubble now cuts out its empty corners (`alphaTest`) and
+  gives the ink pass a matching cut-out (`userData.inkMaterial`).
+
+## 2026-12-03 — Footsteps by material
+
+- Steps sound only while moving on a surface: one per stride at 1.5 Hz (3 Hz running), plus
+  one on landing faster than 2.5 m/s. Standing still or airborne is silent; water likewise.
+- Solids carry a `material`; paving is a new `skin` solid (flat, street level, no collision).
+  `Relief.material(p, floor)` names what is underfoot: stone, asphalt, wood, grass, foliage
+  or concrete. The step's sound is read each stride, so it switches as the surface changes.
+- `acoustics/footstep.ts` synthesises each material; `noise.ts` is shared with splashes.
+- Crowd avoidance (`pacing.ts`, `throng.ts`, `contact.ts`) is wired in but paused, not yet
+  checked in the browser.
+
+## 2026-12-03 — Torus street
+
+- ∞ Torus toggle in Walk mode: the slab's opposite edges are joined (periodic boundary
+  conditions, `physics/torus.ts`). The walker wraps instead of stopping at the edge.
+- `scene/images.ts`: InkPass draws the eight neighbouring copies of the scene into both its paint
+  and normal targets by moving the camera one slab the other way. No geometry is duplicated; the
+  sky is drawn once, the shadow map is reused, and copies out of view or beyond 470 m are skipped.
+- The ink composite fades paint and ink into the horizon colour (`haze.ts`, kept in step with the
+  weather) from 120 m to 470 m on a torus, measured to the nearest surface around each pixel so
+  outlines on the sky fade with their objects.
+- Plant level of detail and near-only face detail use the nearest-image distance on a torus.
+- `tests/torus.test.ts`: 4 tests.
+
+## 2026-12-03 — Bumping into people
+
+- A pedestrian you bump into turns their head to look at you for 2 s
+  (`Agent.heedUntil` in `throng.ts`, read by `Gaze` through `Cutout`'s `heed`).
+  The turn is quick (9/s) and as wide as tracking.
+- A bump is the start of contact (`touching` in `contact.ts`: 0.75 m between
+  centres). Contact ends only 0.3 m further apart, so leaning on someone, or
+  separation jostling you both, does not re-trigger it.
+- `tests/bump.test.ts`.
+
+## 2026-12-03 — 110 bpm; quiet trees in the river
+
+- Walking cadence is 110 steps a minute (was 1.5 Hz = 90), running 180; wading splashes keep
+  the walking pace. `WALK_BPM` and `RUN_BPM` in `gait.ts`.
+- The leaves' rustle fades out while the walker stands in the canal or lake (`cues.immerse`).

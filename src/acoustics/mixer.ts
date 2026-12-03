@@ -1,5 +1,8 @@
-/** Looping ambience through Web Audio: one gain and pan per voice. */
+/** Web Audio: looping ambience with one gain and pan per voice, and one-shot steps and splashes. */
 import type { Level, Voice } from './field.ts'
+import type { Material } from '../physics/relief.ts'
+import { footstep } from './footstep.ts'
+import { splash } from './splash.ts'
 
 // Seconds for a gain or pan change to settle about 63 %; long enough that
 // walking past a tree swells the sound instead of stepping it.
@@ -44,6 +47,16 @@ export class Mixer {
     const now = this.context.currentTime
     channel.gain.gain.setTargetAtTime(gain, now, GLIDE)
     channel.pan.pan.setTargetAtTime(pan, now, GLIDE)
+  }
+
+  /** A one-shot splash, strength 0–1, through the master gain so mute silences it. */
+  splash(strength: number): void {
+    if (this.context.state === 'running') splash(this.context, this.master, strength)
+  }
+
+  /** A one-shot footstep on a material, through the master gain. */
+  footstep(material: Material): void {
+    if (this.context.state === 'running') footstep(this.context, this.master, material)
   }
 
   /** Browsers start audio suspended until the page gets a click or key press. */

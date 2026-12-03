@@ -11,7 +11,7 @@ const SCARF = '#8e9196'
 const NAVY = '#1d2b4f'
 const BOOK = { thickness: 0.07, width: 0.26, height: 0.34 }
 
-/** A navy cover lettered PROGRESS STUDIES. */
+/** The cover of Yegor Gaidar's Гибель империи (Collapse of an Empire), a Russian economic history. */
 function cover(): CanvasTexture {
   const canvas = document.createElement('canvas')
   canvas.width = 260
@@ -22,11 +22,16 @@ function cover(): CanvasTexture {
     pen.fillRect(0, 0, canvas.width, canvas.height)
     pen.fillStyle = '#f2f2ee'
     pen.textAlign = 'center'
+    pen.font = '22px Helvetica, Arial, sans-serif'
+    pen.fillText('ЕГОР ГАЙДАР', 130, 70, 230)
     pen.font = 'bold 40px Helvetica, Arial, sans-serif'
-    pen.fillText('PROGRESS', 130, 150, 230)
-    pen.fillText('STUDIES', 130, 198, 230)
+    pen.fillText('ГИБЕЛЬ', 130, 158, 230)
+    pen.fillText('ИМПЕРИИ', 130, 206, 230)
     pen.fillStyle = '#e9b44c'
-    pen.fillRect(40, 226, 180, 6)
+    pen.fillRect(40, 232, 180, 6)
+    pen.font = '17px Helvetica, Arial, sans-serif'
+    pen.fillText('УРОКИ ДЛЯ', 130, 268, 230)
+    pen.fillText('СОВРЕМЕННОЙ РОССИИ', 130, 290, 230)
   }
   const texture = new CanvasTexture(canvas)
   texture.colorSpace = SRGBColorSpace
@@ -37,9 +42,11 @@ const LOOK: Look = {
   origin: 'russian',
   skin: '#f2cdb4',
   // Short and blond, as he wears it.
-  hair: 'crop',
+  hair: 'parted',
   hairColor: '#d9b46a',
   glasses: 'round',
+  tracks: true,
+  watchful: true,
   top: KNIT,
   bottom: '#3b4a6b',
   stature: 1.05,
@@ -53,7 +60,7 @@ const LOOK: Look = {
 export function Guzey() {
   const title = useMemo(() => cover(), [])
   return (
-    <Cutout look={LOOK} seated>
+    <Cutout look={LOOK} seated speaker="guzey">
       {/* Sweater ribbing: a band at the hem and one at each cuff. */}
       <mesh position={[0, 0, 0.29]} rotation-x={UPRIGHT}>
         <cylinderGeometry args={[0.335, 0.34, 0.08, 12]} />

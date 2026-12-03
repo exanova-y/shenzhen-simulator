@@ -48,6 +48,8 @@ const LAKE_HALF = 9
 const LAKE_REACH = 14 // how far along the canal the swelling extends
 const ROAD_CLEARANCE = 9
 export const WATER_DEPTH = 0.6
+/** Height of the water surface, below the paving (0). */
+export const WATER_LEVEL = -0.25
 const SEAT_GAP = 1.3 // metres between people sitting together
 
 /** Half the water's width at a point on the axis: the canal, swelling into the lake near the site centre. */

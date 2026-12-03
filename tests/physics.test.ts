@@ -5,6 +5,7 @@ import { test } from 'node:test'
 import { Relief, STEP } from '../src/physics/collision.ts'
 import { stepVertical, type Vertical } from '../src/physics/motion.ts'
 import { relief } from '../src/physics/relief.ts'
+import { crowd } from '../src/street/crowd.ts'
 import { BED, plant } from '../src/street/planting.ts'
 import { contains } from '../src/street/polygon.ts'
 import type { Point, Street } from '../src/street/types.ts'
@@ -142,4 +143,39 @@ test('shrubs, topiary and hedges stop a walker standing on the planter', () => {
   const stopped = walk(end, hedge.angle, 3, feet)
   const into = Math.hypot(stopped[0] - end[0], stopped[1] - end[1])
   assert.ok(into < 1.2, 'walked into the hedge, ' + into.toFixed(2) + ' m')
+})
+
+test('the crowd is routed clear of planters, shrubs and trunks', () => {
+  for (const { route } of crowd(street, world)) {
+    for (let i = 1; i < route.length; i++) {
+      const [a, b] = [route[i - 1], route[i]]
+      for (let t = 0; t <= 1; t += 0.05) {
+        const p: Point = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+        assert.ok(!world.blocked(p, 0), `a pedestrian walks through something at ${p}`)
+      }
+    }
+  }
+})
+
+test('feet are wet below the surface of the canal, dry on a bridge over it', () => {
+  const [left, right] = water.banks
+  const i = Math.floor(left.length / 2)
+  const middle: Point = [(left[i][0] + right[i][0]) / 2, (left[i][1] + right[i][1]) / 2]
+  assert.ok(world.wet(middle, -WATER_DEPTH))
+  assert.ok(!world.wet(middle, 0))
+  assert.ok(!world.wet(water.bridges[0].center, 0.24))
+})
+
+test('underfoot: paving is stone, a planter grass, a bridge deck wood', () => {
+  assert.equal(world.material(water.bridges[0].center, 0.24), 'wood')
+  assert.equal(world.material(beds[0].center, BED.height), 'grass')
+  const [left] = water.banks
+  const i = Math.floor(left.length / 2)
+  const [a, b] = [left[i], left[i + 1]]
+  // A metre out from the bank, away from the water, is paving.
+  const out = Math.hypot(b[1] - a[1], b[0] - a[0])
+  const p: Point = [a[0] - (b[1] - a[1]) / out, a[1] + (b[0] - a[0]) / out]
+  const q: Point = [a[0] + (b[1] - a[1]) / out, a[1] - (b[0] - a[0]) / out]
+  const dry = world.wet(p, -1) ? q : p
+  assert.equal(world.material(dry, 0), 'stone')
 })

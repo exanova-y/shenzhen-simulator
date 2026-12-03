@@ -1,5 +1,5 @@
-import { Box3, DoubleSide, Group, NoBlending, ShaderMaterial, Vector3 } from 'three'
-import type { Material, Mesh, MeshStandardMaterial, Object3D, Texture } from 'three'
+import { Box3, DoubleSide, Matrix4, NoBlending, ShaderMaterial, Vector3 } from 'three'
+import type { BufferGeometry, Material, Mesh, MeshStandardMaterial, Object3D, Texture } from 'three'
 import type { Flora } from './flora.ts'
 import { toon } from './toon.ts'
 
@@ -11,22 +11,47 @@ import { toon } from './toon.ts'
 function leafNormals(map: Texture): ShaderMaterial {
   return new ShaderMaterial({
     uniforms: { map: { value: map } },
-    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    // A hand-written shader must place instanced copies itself.
+    vertexShader: `varying vec2 vUv; void main() { vUv = uv; vec4 p = vec4(position, 1.0);
+      #ifdef USE_INSTANCING
+        p = instanceMatrix * p;
+      #endif
+      gl_Position = projectionMatrix * modelViewMatrix * p; }`,
     fragmentShader: `uniform sampler2D map; varying vec2 vUv; void main() { if (texture2D(map, vUv).a < 0.5) discard; gl_FragColor = vec4(0.5, 0.5, 1.0, 0.0); }`,
     side: DoubleSide,
     blending: NoBlending,
   })
 }
 
+/** One mesh of a model, ready to be instanced. */
+export interface Part {
+  geometry: BufferGeometry
+  material: Material
+  /** stands in for `material` in the ink pass's normal buffer */
+  ink?: ShaderMaterial
+  /** takes the geometry into the unit frame: on the origin, 1 tall, z up */
+  matrix: Matrix4
+}
+
 /**
- * Turns a downloaded model into a scene-ready plant: repainted in toon
+ * Turns a downloaded model into scene-ready parts: repainted in toon
  * materials, standing on the origin, exactly one unit tall, and upright in
- * the street's z-up frame (glTF is y-up).
+ * the street's z-up frame (glTF is y-up). The model's own geometry is used
+ * as is, so every plant of a species shares one copy of it.
  */
-export function prepare(source: Object3D, { bloom, redLeaves }: Flora): Group {
-  const model = source.clone(true)
+export function prepare(source: Object3D, { bloom, redLeaves }: Flora): Part[] {
+  source.updateMatrixWorld(true)
+  const box = new Box3().setFromObject(source)
+  const size = box.getSize(new Vector3())
+  const centre = box.getCenter(new Vector3())
+  const unit = new Matrix4()
+    .makeRotationX(Math.PI / 2)
+    .multiply(new Matrix4().makeScale(1 / size.y, 1 / size.y, 1 / size.y))
+    .multiply(new Matrix4().makeTranslation(-centre.x, -box.min.y, -centre.z))
+
   const repainted = new Map<Material, Material>()
-  model.traverse((node) => {
+  const parts: Part[] = []
+  source.traverse((node) => {
     const mesh = node as Mesh
     if (!mesh.isMesh) return
     const original = mesh.material as MeshStandardMaterial
@@ -37,20 +62,12 @@ export function prepare(source: Object3D, { bloom, redLeaves }: Flora): Group {
       const color = flowers ? bloom : original.map ? '#ffffff' : `#${original.color.getHexString()}`
       repainted.set(original, toon(color, original.map, cutout, cutout && redLeaves))
     }
-    mesh.material = repainted.get(original)!
-    mesh.castShadow = true
-    if (cutout && original.map) mesh.userData.inkMaterial = leafNormals(original.map)
+    parts.push({
+      geometry: mesh.geometry,
+      material: repainted.get(original)!,
+      ink: cutout && original.map ? leafNormals(original.map) : undefined,
+      matrix: unit.clone().multiply(mesh.matrixWorld),
+    })
   })
-
-  const box = new Box3().setFromObject(model)
-  const size = box.getSize(new Vector3())
-  const centre = box.getCenter(new Vector3())
-  model.position.set(-centre.x, -box.min.y, -centre.z)
-  const unit = new Group()
-  unit.add(model)
-  unit.scale.setScalar(1 / size.y)
-  const upright = new Group()
-  upright.add(unit)
-  upright.rotation.x = Math.PI / 2
-  return upright
+  return parts
 }

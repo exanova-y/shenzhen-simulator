@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import {
   Color,
   DepthTexture,
+  Matrix4,
   Mesh,
   MeshNormalMaterial,
   PlaneGeometry,
@@ -11,6 +12,9 @@ import {
   Vector2,
   WebGLRenderTarget,
 } from 'three'
+import type { Period } from '../physics/torus.ts'
+import { haze } from './haze.ts'
+import { drawImages } from './images.ts'
 import { fragment, vertex } from './ink.glsl.ts'
 import { PIGMENT } from './pigment.ts'
 
@@ -18,6 +22,10 @@ import { PIGMENT } from './pigment.ts'
 const STROKE = 0.9
 // Sky pixels in the normal buffer: facing the camera, so no false normal edges.
 const FACING = new Color(0.5, 0.5, 1)
+// On a torus, where distant things fade into the horizon haze, metres. Every
+// copy within the far end is drawn: the nearest slab edge outside the 3 × 3
+// block of copies is at least one slab (500 m) away.
+const HAZE = { near: 120, far: 470 }
 
 function createPass() {
   const paint = new WebGLRenderTarget(1, 1, { depthTexture: new DepthTexture(1, 1) })
@@ -33,6 +41,9 @@ function createPass() {
       resolution: { value: new Vector2(1, 1) },
       stroke: { value: STROKE },
       ink: { value: new Color(PIGMENT.ink) },
+      inverseProjection: { value: new Matrix4() },
+      haze: { value: haze },
+      hazeRange: { value: new Vector2(0, 0) },
     },
   })
   const quad = new Mesh(new PlaneGeometry(2, 2), material)
@@ -48,7 +59,12 @@ function createPass() {
  * outlines everything at once, including instanced foliage, with no per-mesh
  * outline geometry.
  */
-export function InkPass() {
+interface InkPassProps {
+  /** the slab's period when the street is a torus: draw its neighbouring copies and fade with distance */
+  period: Period | null
+}
+
+export function InkPass({ period }: InkPassProps) {
   const created = useRef<ReturnType<typeof createPass>>(null)
 
   // A positive priority tells react-three-fiber this callback owns rendering.
@@ -63,8 +79,12 @@ export function InkPass() {
       pass.material.uniforms.stroke.value = STROKE * viewport.dpr
     }
 
+    const { uniforms } = pass.material
+    uniforms.inverseProjection.value.copy(camera.projectionMatrixInverse)
+    uniforms.hazeRange.value.set(period ? HAZE.near : 0, period ? HAZE.far : 0)
+
     gl.setRenderTarget(pass.paint)
-    gl.render(scene, camera)
+    drawImages(gl, scene, camera, period, HAZE.far)
 
     // Swapped mesh by mesh rather than with scene.overrideMaterial, because
     // leaf cards need their own cut-out version (see models.ts).
@@ -78,7 +98,7 @@ export function InkPass() {
     const background = scene.background
     scene.background = FACING
     gl.setRenderTarget(pass.normals)
-    gl.render(scene, camera)
+    drawImages(gl, scene, camera, period, HAZE.far)
     scene.background = background
     for (const [mesh, material] of painted) mesh.material = material
 

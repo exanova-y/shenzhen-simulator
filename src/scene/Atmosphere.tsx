@@ -11,6 +11,7 @@ import {
   Vector3,
 } from 'three'
 import { fragment, vertex } from './atmosphere.glsl.ts'
+import { haze } from './haze.ts'
 import { PIGMENT } from './pigment.ts'
 import { COVERAGE, illumination, relax, SKY, SUN_POSITION, type Weather } from './weather.ts'
 
@@ -63,6 +64,8 @@ export function Atmosphere({ weather, reach }: AtmosphereProps) {
   useFrame(({ camera }, delta) => {
     coverage.current = relax(coverage.current, COVERAGE[weather], Math.min(delta, 0.1))
     sky.uniforms.coverage.value = coverage.current
+    // As the sky shader mixes it at elevation 0.
+    haze.copy(sky.uniforms.horizon.value).lerp(sky.uniforms.overcast.value, coverage.current * 0.9)
     sky.uniforms.time.value += delta
     dome.current?.position.copy(camera.position)
     const light = illumination(coverage.current)
@@ -77,7 +80,7 @@ export function Atmosphere({ weather, reach }: AtmosphereProps) {
         material={sky}
         renderOrder={-1}
         frustumCulled={false}
-        userData={{ inkMaterial: facing }}
+        userData={{ inkMaterial: facing, backdrop: true }}
       >
         <sphereGeometry args={[DOME_RADIUS, 48, 24]} />
       </mesh>

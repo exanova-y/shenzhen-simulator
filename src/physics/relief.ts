@@ -7,9 +7,18 @@ import { BED, plant } from '../street/planting.ts'
 import type { Point, Street } from '../street/types.ts'
 import { canal, WATER_DEPTH } from '../street/water.ts'
 
-/** A vertical prism rising from street level to `top`; or, for a pit, ground sunk to `top`. */
+/** What a foot lands on, which decides how a step sounds. */
+export type Material = 'stone' | 'asphalt' | 'wood' | 'grass' | 'foliage' | 'concrete'
+
+/**
+ * A vertical prism rising from street level to `top`; or, for a pit, ground
+ * sunk to `top`; or a skin: flat paving at street level that changes only
+ * what underfoot is made of, never where the feet rest.
+ */
 export interface Solid {
-  kind: 'mass' | 'pit'
+  kind: 'mass' | 'pit' | 'skin'
+  /** what its top is made of; the street off the paving is asphalt */
+  material?: Material
   ring: Point[]
   top: number
   /** axis-aligned bounds: minX, minY, maxX, maxY */
@@ -31,13 +40,14 @@ const HEDGE = [
   { inset: [8, 3], top: BED.height + 1.3 },
 ]
 
-function solid(kind: Solid['kind'], ring: Point[], top: number): Solid {
+function solid(kind: Solid['kind'], ring: Point[], top: number, material?: Material): Solid {
   const xs = ring.map((p) => p[0])
   const ys = ring.map((p) => p[1])
   return {
     kind,
     ring,
     top,
+    material,
     box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
   }
 }
@@ -72,38 +82,41 @@ function circle([cx, cy]: Point, radius: number): Point[] {
   })
 }
 
-/** Every solid in the street: buildings, planters, bridges, trunks and the sunken canal. */
+/** Every solid in the street: paving, buildings, planters, bridges, trunks and the sunken canal. */
 export function relief(street: Street): Solid[] {
   const water = canal(street)
   const planting = plant(street)
   const solids: Solid[] = []
   for (const building of street.buildings) {
-    solids.push(solid('mass', building.footprint, building.height))
+    solids.push(solid('mass', building.footprint, building.height, 'concrete'))
   }
+  for (const surface of street.surfaces) solids.push(solid('skin', surface.outline, 0, 'stone'))
   for (const basin of water.basins) solids.push(solid('pit', basin, -WATER_DEPTH))
   for (const { center, angle, span } of water.bridges) {
-    solids.push(solid('mass', rectangle(center, angle, DECK.width, span), DECK.top))
+    solids.push(solid('mass', rectangle(center, angle, DECK.width, span), DECK.top, 'wood'))
     for (const side of [-1, 1]) {
       const rail = rectangle(center, angle, RAIL.width, span, side * RAIL.offset)
-      solids.push(solid('mass', rail, RAIL.top))
+      solids.push(solid('mass', rail, RAIL.top, 'wood'))
     }
   }
   for (const { kind, center, angle, length, width } of planting.beds) {
-    solids.push(solid('mass', rectangle(center, angle, length, width), BED.height))
+    solids.push(solid('mass', rectangle(center, angle, length, width), BED.height, 'grass'))
     if (kind !== 'hedge') continue
     for (const { inset, top } of HEDGE) {
-      solids.push(solid('mass', rectangle(center, angle, length - inset[0], width - inset[1]), top))
+      const tier = rectangle(center, angle, length - inset[0], width - inset[1])
+      solids.push(solid('mass', tier, top, 'foliage'))
     }
   }
   // Topiary: the clipped ball, not just its stem, since the ball hangs at head height.
   for (const { position, radius } of planting.blobs) {
     const ball = circle([position[0], position[1]], radius * TOPIARY_SQUEEZE)
-    solids.push(solid('mass', ball, position[2] + radius))
+    solids.push(solid('mass', ball, position[2] + radius, 'foliage'))
   }
   for (const { species, position, height } of planting.plants) {
     const ratio = species === 'bougainvillea' ? SHRUB_RATIO : TRUNK_RATIO
     const top = position[2] + height
-    solids.push(solid('mass', circle([position[0], position[1]], height * ratio), top))
+    // Whoever stands on a tree stands in its crown.
+    solids.push(solid('mass', circle([position[0], position[1]], height * ratio), top, 'foliage'))
   }
   return solids
 }

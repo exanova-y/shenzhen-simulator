@@ -1,10 +1,9 @@
 // Writes the hand-inked texture tiles to public/textures. They are plain SVG
 // files: edit them by hand or replace them with painted ones of the same name.
 import { writeFile } from 'node:fs/promises'
-import { flowers, glass, grass, paving, ripples, shrub, water } from './texture/tiles.ts'
+import { flowers, glass, grass, ripples, shrub, water } from './texture/tiles.ts'
 
 for (const [name, draw] of Object.entries({
-  paving,
   flowers,
   shrub,
   grass,

@@ -9,8 +9,10 @@ const LOOK: Look = {
   skin: '#b9794f',
   hair: 'long',
   hairColor: '#17120f',
-  // Past the shoulders, as he wears it: the long model alone stops at the jaw.
-  hairFall: 0.32,
+  // Down to the hem of his sweater: the long model alone stops at the jaw.
+  hairFall: 0.53,
+  tracks: true,
+  watchful: true,
   top: '#2f6f6a',
   bottom: '#2a2d36',
   stature: 1,
@@ -50,7 +52,7 @@ function cover(): CanvasTexture {
 export function Yudhister() {
   const title = useMemo(() => cover(), [])
   return (
-    <Cutout look={LOOK} seated>
+    <Cutout look={LOOK} seated speaker="yudhister">
       {/* Held upright at his side, so both covers can be read in passing. */}
       <group position={[0.16, -0.46, 0.52]}>
         <mesh>

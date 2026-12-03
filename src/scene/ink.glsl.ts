@@ -15,6 +15,9 @@ export const fragment = /* glsl */ `
   uniform vec2 resolution;
   uniform float stroke; // line half-width in device pixels
   uniform vec3 ink;
+  uniform mat4 inverseProjection;
+  uniform vec3 haze;
+  uniform vec2 hazeRange; // metres where the fade begins and is complete; (0, 0) for none
   varying vec2 vUv;
 
   float hash(vec2 p) {
@@ -67,7 +70,17 @@ export const fragment = /* glsl */ `
     vec3 color = texture2D(tColor, vUv).rgb;
     // Faint paper tooth so flat fills do not look digital.
     color *= 1.0 - 0.05 * noise(pixel / (1.5 * stroke));
-    gl_FragColor = vec4(mix(color, ink, line * 0.95), 1.0);
+    color = mix(color, ink, line * 0.95);
+
+    // Distance haze, over paint and ink alike. Measured to the nearest surface
+    // around the pixel, so a line drawn just outside a far silhouette, on the
+    // sky, fades with the thing it outlines.
+    float nearest = 1.0 - max(max(c, max(l, r)), max(d, u));
+    if (hazeRange.y > 0.0 && nearest < 1.0) {
+      vec4 view = inverseProjection * vec4(vUv * 2.0 - 1.0, nearest * 2.0 - 1.0, 1.0);
+      color = mix(color, haze, smoothstep(hazeRange.x, hazeRange.y, length(view.xyz / view.w)));
+    }
+    gl_FragColor = vec4(color, 1.0);
     #include <colorspace_fragment>
   }
 `

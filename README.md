@@ -27,8 +27,19 @@ seconds; the sunlight dims and shadows soften with the cover.
   or more. Buildings are split into podium, set-back tower, floor bands,
   parapets and rooftop plant so the ink has forms to trace. Surfaces are plain
   colour; textures are a later stage. No people.
-- Textures: hand-inked, seamless SVG tiles in `public/textures` — `paving`
-  (mall pavers), `glass` (building walls), `grass` (planter lawns), `water`
+- Drawing cost: repeated things are instanced — one base geometry held once
+  and drawn at every placement in a single call (`Batch.tsx` for static
+  things; `Plants.tsx` moves plants between per-level batches). Level of
+  detail is automatic for plants only (model within 80 m, ball with accents
+  to 240 m, plain ball beyond) and for faces (hidden past 70 m). Buildings,
+  shops and bodies have one level. Not yet measured in a browser.
+- Paving: gray stone laid stone by stone (`tessellation.ts`, drawn by
+  `Pavers.tsx` as one batch of a single unit square, about 61 000 copies).
+  Pale 1.2 m × 0.4 m slabs run along the mall in running bond; two dark
+  bands either side of the axis (9.6–12 m and 16.8–19.2 m out) and a dark
+  block across the aisle at each gap between planters are laid in 0.8 m
+  squares of uneven tone. Open 1.5 cm joints show the gray bedding below.
+- Textures: hand-inked, seamless SVG tiles in `public/textures` — `glass` (building walls), `grass` (planter lawns), `water`
   and the transparent `ripples` overlay (canal and lake), `flowers`
   (bougainvillea carpet and mounds). Glass, grass and flowers are drawn
   near-white and tinted in the scene. `shrub` is generated but not applied:
@@ -45,14 +56,23 @@ seconds; the sunlight dims and shadows soften with the cover.
   stretched over the ball head in each person's hair colour. Afros and
   dreadlocks are built in the scene (`Coils.tsx`). About a third of people
   wear round or square glasses (`Glasses.tsx`). One in five follows the
-  camera with their pupils (`Eyes.tsx`).
+  camera with their pupils (`Eyes.tsx`). Half wear an expression
+  (`Expression.tsx`), five each:
+  - nonchalant: low, level brows on heavy lids, a flat mouth;
+  - smug: one brow cocked, lids lowered, a smirk on the cocked side;
+  - happy: raised, rounded brows, wide eyes, a smile.
+
+  Brows sit on the eyes' upper rim, a cartoon convention, so no fringe hides them.
+
+  ![nonchalant, smug, happy across every hair style](examples/moods.png)
+
 - Water: an invented canal, 5 m wide, runs down the mall centreline and
   swells into an 18 m lake at the site centre. It is cut into the ground, edged
   with stone coping, and stops short of roads. Two footbridges cross it and
   three covered boats bob and wander on it. A cartoon Jensen Huang stands
   at the bow of the lake boat (`Jensen.tsx`; no free STL of him was found).
   Alexey Guzey sits on the lake's edge beside it, legs over the water
-  (`Guzey.tsx`: sweater, grey scarf, coffee, book). Yudhister sits next to
+  (`Guzey.tsx`: sweater, grey scarf, coffee, Gaidar's Гибель империи). Yudhister sits next to
   him with long hair and a copy of Récoltes et Semailles (`Yudhister.tsx`). The surface is two texture layers
   sliding at different speeds. Planters step outward around the lake.
 - Species: Chinese banyan, camphor, orchid tree and royal palm line the mall;
@@ -97,11 +117,23 @@ seconds; the sunlight dims and shadows soften with the cover.
 
 ![wading in the canal](examples/depth-canal.png)
 
-- Sound (Walk mode): a looped brook near the canal and lake, and rustling
-  leaves near trees and shrubs. Each gets louder as you approach, pans to the
-  ear it is on, and falls silent beyond 80 m, the range where plants are drawn
-  at full detail. The canal spreads as a line source (1/√r) and each tree as a
-  point source (1/r), so a grove swells as you walk under it. Audio starts on
+- Torus (Walk mode, ∞ button): opposite edges of the 500 m slab are joined,
+  so walking off one edge enters at the other and the street repeats without
+  end. The eight neighbouring copies are drawn by re-rendering the same meshes
+  from a shifted camera (`images.ts`); copies out of view are skipped. Paint
+  and ink fade into the horizon colour from 120 m to 470 m, inside the reach
+  of the drawn copies, so no edge shows. Plants and faces pick their detail by
+  distance to the nearest copy.
+- Sound (Walk mode): rustling leaves near trees and shrubs, louder as you
+  approach, panned to the ear they are on, and silent beyond 80 m, the range
+  where plants are drawn at full detail. Each tree is a point source (1/r), so a
+  grove swells as you walk under it. Your feet sound only while you move: a step
+  per stride at 110 steps a minute (180 running) in the sound of what is underfoot (stone
+  paving, asphalt, bridge planks, planter grass, hedge tops, roofs), switching as
+  you cross from one to the next, and one step on landing from a jump. The water
+  is silent: a splash when you go in (harder from a jump), then one per stride
+  while you wade, and the trees fall silent while you are in it. Standing still,
+  or in the air, makes no sound. All synthesised. Audio starts on
   your first click or key press, as browsers require. 🔊/🔇 in the HUD mutes it.
   Clips are CC BY, credited in `public/sounds/SOURCES.md`.
 
@@ -135,13 +167,18 @@ op run --env-file .env.op -- pnpm amap:fetch   # → src/street/amap.json
 walking-street/
 ├── data/osm.json            raw OSM download (site + 150 m margin)
 ├── public/
-│   ├── textures/            paving, glass, grass, water, ripples, flowers, shrub (.svg)
+│   ├── textures/            glass, grass, water, ripples, flowers, shrub (.svg)
 │   ├── models/              six .glb plants and SOURCES.md
-│   └── sounds/              water.mp3, leaves.mp3 (seamless loops) and SOURCES.md
+│   └── sounds/              leaves.mp3 (seamless loop), water.mp3 (unused) and SOURCES.md
 ├── examples/                representative renders (overview, walk, sky, depth)
 ├── tests/
 │   ├── physics.test.ts      walks the real relief: walls, planters, canal, bridges
-│   └── acoustics.test.ts    listens to the real sound field: range, swell, pan
+│   ├── dialogue.test.ts     the lakeside talk: sometimes on, turns alternate
+│   ├── bump.test.ts         a bumped pedestrian looks at you for 2 s, once per bump
+│   ├── acoustics.test.ts    listens to the real sound field: range, swell, pan
+│   ├── gait.test.ts         steps and splashes only while moving, 110 bpm, by material
+│   ├── tessellation.test.ts lays the real paving: bands, water, overlaps
+│   └── torus.test.ts        wrapping, nearest-image distance, neighbouring copies
 ├── scripts/
 │   ├── amap.ts              download 20 nearby stores from AMap, shuffled
 │   ├── fetch.ts             download raw OSM for the site bounding box
@@ -152,27 +189,40 @@ walking-street/
 └── src/
     ├── main.tsx, App.tsx    entry, HUD overlay, mode switch
     ├── index.css
-    ├── acoustics/           ambient sound domain (no three.js)
+    ├── acoustics/           sound domain (no three.js)
     │   ├── field.ts         sources from the street; gain and pan at a listener
-    │   └── mixer.ts         Web Audio: gapless loops, gain and pan per voice, mute
+    │   ├── mixer.ts         Web Audio: gapless loops, gain and pan per voice, mute
+    │   ├── noise.ts         shared noise buffer, jitter and envelope for one-shots
+    │   ├── footstep.ts      synthesised step per material: filtered scuff and heel thud
+    │   ├── splash.ts        synthesised splash: swept noise burst and a plop
+    │   └── cues.ts          one-shot cues from the walker to the soundscape
     ├── physics/             walker physics domain (no three.js)
     │   ├── motion.ts        gravity, jump, flight on a variable floor, double tap
-    │   ├── relief.ts        street → solid prisms (masses) and sunken pits
-    │   └── collision.ts     grid index; floor under a point, overlap, wall sliding
+    │   ├── torus.ts         periodic boundaries: wrap, nearest-image distance, copies
+    │   ├── gait.ts          step and splash cues: per stride while moving, plunge on entry
+    │   ├── pacing.ts        where a pedestrian is on their route at time t
+    │   ├── throng.ts        people giving way to people (in progress)
+    │   ├── contact.ts       collision courses, touch; keeps the walker out of people
+    │   ├── relief.ts        street → solid prisms, sunken pits, paving skins; materials
+    │   ├── collision.ts     grid index; floor, material, overlap, sliding, wet feet
+    │   └── clearance.ts     crowd routes steered round obstacles (1-D LP per point)
     ├── street/              data domain (no three.js)
     │   ├── site.ts          SITE extent and lat/lon projection
     │   ├── types.ts         Street, Building, Surface, Path
     │   ├── polygon.ts       containment, distances, stations, seeded random
     │   ├── massing.ts       building → podium, tower, bands, roof tiers
     │   ├── water.ts         canal, lake, footbridges and boats along the mall axis
-    │   ├── crowd.ts         thirty walkers: lanes, speeds
+    │   ├── crowd.ts         thirty walkers: lanes cleared of obstacles, speeds
     │   ├── looks.ts         who they are: complexion, hair, glasses, clothes
+    │   ├── dialogue.ts      what Yudhister and Guzey say, and when (a pure timeline)
     │   ├── species.ts       the six species, their heights, the Plant record
     │   ├── frontage.ts      walls facing paving → shop bays
     │   ├── tenancy.ts       named stores and the bays they lease
     │   ├── entrances.ts     which bays become building entrances
     │   ├── amap.json        20 AMap stores, shuffled; generated by amap:fetch
     │   ├── planting.ts      planters, shrubs and trees along the mall axis
+    │   ├── intervals.ts     span sets and polygon scanlines
+    │   ├── tessellation.ts  paving stones: pale running bond, dark square bands
     │   ├── street.json      generated by osm:build
     │   └── street.ts        typed access to street.json
     └── scene/               rendering domain
@@ -186,30 +236,43 @@ walking-street/
         ├── Ground.tsx       slab, paving, road and footway ribbons
         ├── Buildings.tsx    merged wall / band / roof geometry with name labels
         ├── Paint.tsx        cel-shaded material used by every surface
+        ├── Pavers.tsx       every paving stone in one batch
         ├── toon.ts          the same paint as a plain material, tone ramp
         ├── textures.ts      loads the tiles with their repeats
         ├── flora.ts         per-species model, colours, detail ranges
-        ├── models.ts        repaint and normalise a downloaded model
+        ├── models.ts        repaint and normalise a downloaded model into instanceable parts
+        ├── stand.ts         plant placements and level of detail, per species
+        ├── Batch.tsx        one geometry drawn many times in one call (static instancing)
+        ├── Near.tsx         detail drawn only close to the camera
         ├── Water.tsx        sunken basins, two-layer water surface, coping, bridges
         ├── Sampan.tsx       a bobbing, wandering covered boat
         ├── Jensen.tsx       paper-cutout cartoon figure for the lake boat
         ├── Cutout.tsx       one cartoon pedestrian, coloured by its look
+        ├── Drape.tsx        long hair that twists after the head, springy at the tips
+        ├── Gaze.tsx         head pivot: glances, tracks you (Yudhister, Guzey), looks round when bumped
         ├── Hair.tsx         a model hairstyle in a given colour
-        ├── Coils.tsx        afro and dreadlocks, built from balls and rods
+        ├── Coils.tsx        afro and dreadlocks, balls and rods welded into one geometry
         ├── Glasses.tsx      a round or square rim for one eye
         ├── Eyes.tsx         eyes, pupils that can track the camera, glasses
+        ├── Expression.tsx   brows, upper lids and mouth for a mood
+        ├── Articulation.tsx a speaker's mouth: opens on vowels, shuts between words
+        ├── Speech.tsx       speech bubble over a speaker, drawn in-scene so walls hide it
+        ├── figure.ts        head and face proportions shared by body and face
         ├── Guzey.tsx        the cutout figure with sweater, scarf, coffee and book
         ├── Yudhister.tsx    seated cutout with long hair and a lettered textbook
         ├── Crowd.tsx        moves each pedestrian out and back along its route
-        ├── Plants.tsx       each plant at detail 0, 1 or 2
+        ├── Plants.tsx       each species as instanced batches, at detail 0, 1 or 2
         ├── pigment.ts       palette sampled from the style reference
-        ├── InkPass.tsx      paint + normals + ink composite, owns rendering
+        ├── InkPass.tsx      paint + normals + ink composite, owns rendering; distance haze
+        ├── images.ts        draws the torus's neighbouring copies by moving the camera
+        ├── haze.ts          horizon colour distant things fade into
+        ├── topology.ts      whether the street is a torus, for distance-based detail
         ├── ink.glsl.ts      outline shader (depth curvature, normal bends)
-        ├── Shops.tsx        storefront or entrance per bay
-        ├── Entrance.tsx     building door, name plate and portico
+        ├── Shops.tsx        the whole frontage as batches of one cube
+        ├── shopfront.ts     boxes of a storefront and of a building entrance
         ├── storefront.ts    bay frame and shared shopfront dimensions
         ├── signs.ts         sign-board textures drawn on canvas
-        ├── Greenery.tsx     planters, instanced foliage and trunks
+        ├── Greenery.tsx     planters, foliage and trunks, all instanced
         └── geometry.ts      ring → Shape, polyline → ribbon
 ```
 

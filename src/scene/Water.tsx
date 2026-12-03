@@ -12,7 +12,7 @@ import { PIGMENT } from './pigment.ts'
 import { Sampan } from './Sampan.tsx'
 import { TEXTURE } from './textures.ts'
 import { Yudhister } from './Yudhister.tsx'
-
+dddd
 const SURFACE = -0.25 // water level below the paving, metres
 const COPING_TOP = 0.1 // metres above the paving
 // Who takes the seats on the lake's edge, in order.

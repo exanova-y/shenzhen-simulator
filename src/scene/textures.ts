@@ -18,11 +18,10 @@ function tile(name: string, across: number, up: number): Texture {
   return texture
 }
 
-// The paving and glass tiles each depict 8 m × 8 m, and those meshes have UVs in metres.
+// The water and glass tiles each depict 8 m × 8 m, and those meshes have UVs in metres.
 const PER_METRE = 1 / 8
 
 export const TEXTURE = {
-  paving: tile('paving', PER_METRE, PER_METRE),
   water: tile('water', PER_METRE, PER_METRE),
   /** transparent glints that slide over the water at their own pace */
   ripples: tile('ripples', PER_METRE * 1.6, PER_METRE * 1.6),

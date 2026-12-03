@@ -1,3 +1,5 @@
+import { CylinderGeometry, IcosahedronGeometry } from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { Paint } from './Paint.tsx'
 
 // Both styles are built round a unit skull at the origin, facing +x, like
@@ -14,21 +16,21 @@ const TUFTS = Array.from({ length: 40 }, (_, i) => {
 
 const CROWN: [number, number, number] = [-0.15, 0, 0.3]
 
+// Each style is welded into one geometry, shared by everyone who wears it:
+// forty tufts drawn one by one cost forty draw calls a head.
+const AFRO = mergeGeometries([
+  new IcosahedronGeometry(1.12, 2),
+  ...TUFTS.map(([x, y, z]) =>
+    new IcosahedronGeometry(0.36, 1).translate(x * 1.12, y * 1.12, z * 1.12),
+  ),
+])
+
 /** A big round afro: one mass, with tufts over it for a ragged outline. */
 export function Afro({ color }: { color: string }) {
   return (
-    <group position={[-0.2, 0, 0.5]}>
-      <mesh castShadow>
-        <icosahedronGeometry args={[1.12, 2]} />
-        <Paint color={color} />
-      </mesh>
-      {TUFTS.map(([x, y, z], i) => (
-        <mesh key={i} position={[x * 1.12, y * 1.12, z * 1.12]}>
-          <icosahedronGeometry args={[0.36, 1]} />
-          <Paint color={color} />
-        </mesh>
-      ))}
-    </group>
+    <mesh geometry={AFRO} position={[-0.2, 0, 0.5]} castShadow>
+      <Paint color={color} />
+    </mesh>
   )
 }
 
@@ -38,24 +40,22 @@ const LOCKS = Array.from({ length: 13 }, (_, i) => {
   return { angle, length: 1.5 + 0.35 * ((i * 7) % 3) }
 })
 
+const DREADLOCKS = mergeGeometries([
+  new IcosahedronGeometry(1.05, 2).translate(...CROWN),
+  ...LOCKS.map(({ angle, length }) =>
+    // Cylinders are built along y and indexed; the cap is neither.
+    new CylinderGeometry(0.13, 0.11, length, 6)
+      .toNonIndexed()
+      .rotateX(Math.PI / 2)
+      .translate(CROWN[0] + Math.cos(angle) * 1.02, Math.sin(angle) * 1.02, 0.55 - length / 2),
+  ),
+])
+
 /** Dreadlocks: a cap over the crown and a curtain of thick locks. */
 export function Dreadlocks({ color }: { color: string }) {
   return (
-    <>
-      <mesh position={CROWN} castShadow>
-        <icosahedronGeometry args={[1.05, 2]} />
-        <Paint color={color} />
-      </mesh>
-      {LOCKS.map(({ angle, length }) => (
-        <mesh
-          key={angle}
-          position={[CROWN[0] + Math.cos(angle) * 1.02, Math.sin(angle) * 1.02, 0.55 - length / 2]}
-          rotation-x={Math.PI / 2}
-        >
-          <cylinderGeometry args={[0.13, 0.11, length, 6]} />
-          <Paint color={color} />
-        </mesh>
-      ))}
-    </>
+    <mesh geometry={DREADLOCKS} castShadow>
+      <Paint color={color} />
+    </mesh>
   )
 }

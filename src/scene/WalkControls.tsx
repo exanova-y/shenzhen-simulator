@@ -1,9 +1,21 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import type { PerspectiveCamera } from 'three'
+import { emit, immerse } from '../acoustics/cues.ts'
 import type { Relief } from '../physics/collision.ts'
+import { keepClear } from '../physics/contact.ts'
+import { confine } from '../physics/torus.ts'
+import { Gait } from '../physics/gait.ts'
+import type { Throng } from '../physics/throng.ts'
 import type { Extent } from '../street/site.ts'
-import { DoubleTap, jump, stepVertical, toggleFlight, type Vertical } from '../physics/motion.ts'
+import {
+  DoubleTap,
+  grounded,
+  jump,
+  stepVertical,
+  toggleFlight,
+  type Vertical,
+} from '../physics/motion.ts'
 
 const EYE_HEIGHT = 1.7 // metres
 const WALK_SPEED = 6 // m/s; brisk, so 300 m takes under a minute
@@ -35,9 +47,19 @@ function axis(held: Set<string>, positive: string, negative: string): number {
  * First-person walk: W/S forward and back, A/D sidestep, arrow keys or a mouse
  * drag turn the head, Shift or a double-tapped W runs. Space jumps; a double-tapped
  * Space toggles flight, in which Space rises and Shift sinks. The walker collides
- * with the relief, stands on whatever is underfoot and is kept on the slab.
+ * with the relief, stands on whatever is underfoot and is kept on the slab, or
+ * on a torus crosses its edges.
  */
-export function WalkControls({ extent, relief }: { extent: Extent; relief: Relief }) {
+interface WalkControlsProps {
+  extent: Extent
+  relief: Relief
+  /** the pedestrians, whose bodies stop the walker */
+  throng: Throng
+  /** walking off one edge of the slab enters it at the opposite edge */
+  torus: boolean
+}
+
+export function WalkControls({ extent, relief, throng, torus }: WalkControlsProps) {
   const get = useThree((state) => state.get)
   const held = useRef(new Set<string>())
   const yaw = useRef(0)
@@ -45,6 +67,7 @@ export function WalkControls({ extent, relief }: { extent: Extent; relief: Relie
   const vertical = useRef<Vertical>({ height: 0, velocity: 0, flying: false, floor: 0 })
   // Held W after a double tap runs until W is released.
   const sprint = useRef(false)
+  const gait = useRef(new Gait())
 
   useEffect(() => {
     const camera = get().camera as PerspectiveCamera
@@ -146,12 +169,31 @@ export function WalkControls({ extent, relief }: { extent: Extent; relief: Relie
     const east = (-sin * forward + cos * right) * step
     const north = (cos * forward + sin * right) * step
     const v = vertical.current
-    const [x, y] = relief.slide([camera.position.x, -camera.position.z], east, north, v.height)
-    camera.position.x = Math.max(-extent.width / 2, Math.min(extent.width / 2, x))
-    camera.position.z = -Math.max(-extent.length / 2, Math.min(extent.length / 2, y))
+    const from: [number, number] = [camera.position.x, -camera.position.z]
+    const [x, y] = keepClear(
+      from,
+      relief.slide(from, east, north, v.height),
+      throng.agents.map((a) => a.position),
+      v.height,
+    )
+    camera.position.x = confine(x, extent.width, torus)
+    camera.position.z = -confine(y, extent.length, torus)
     v.floor = relief.floor([camera.position.x, -camera.position.z], v.height)
+    // Landing on the canal bed in the same frame zeroes the velocity, so keep the speed before it.
+    const falling = v.velocity
     stepVertical(v, Number(keys.has('Space')) - Number(shift), dt)
     camera.position.y = EYE_HEIGHT + v.height
+    const at: [number, number] = [camera.position.x, -camera.position.z]
+    const speed = Math.hypot(at[0] - from[0], at[1] - from[1]) / dt
+    const footing = relief.wet(at, v.height)
+      ? 'water'
+      : grounded(v)
+        ? relief.material(at, v.floor)
+        : null
+    const fall = Math.min(falling, v.velocity)
+    const cue = gait.current.step({ footing, speed, fall, running }, dt)
+    if (cue) emit(cue)
+    immerse(footing === 'water')
   })
 
   return null

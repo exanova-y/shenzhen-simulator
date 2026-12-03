@@ -7,6 +7,9 @@ export const HAIRS = ['parted', 'tousled', 'ponytail', 'long', 'bob'] as const
 /** Those, and styles built in the scene from primitives. */
 export type Hair = (typeof HAIRS)[number] | 'afro' | 'dreadlocks' | 'crop'
 export type Glasses = 'round' | 'square'
+/** What a face shows through its brows, lids and mouth. */
+export const MOODS = ['nonchalant', 'smug', 'happy'] as const
+export type Mood = (typeof MOODS)[number]
 
 /** What tells one figure from the next. */
 export interface Look {
@@ -17,8 +20,14 @@ export interface Look {
   /** extra length hanging behind, below the jaw, in figure metres (stature 1); none when omitted */
   hairFall?: number
   glasses?: Glasses
+  /** turns its head to glance at the viewer now and then */
+  glances?: boolean
+  /** keeps its head turned to the viewer whenever they are in sight; overrides glances */
+  tracks?: boolean
   /** pupils follow the viewer */
   watchful?: boolean
+  /** brows, lids and mouth set to an expression; a plain face when omitted */
+  mood?: Mood
   top: string
   bottom: string
   /** relative height, 1 = 1.6 m */
@@ -83,6 +92,7 @@ const GLASSES: (Glasses | undefined)[] = ['round', 'square', undefined, undefine
 export function look(origin: Origin, random: () => number): Look {
   const pick = <T>(items: T[]): T => items[Math.floor(random() * items.length)]
   const palette = PALETTE[origin]
+  const height = random()
   return {
     origin,
     skin: pick(palette.skin),
@@ -91,6 +101,9 @@ export function look(origin: Origin, random: () => number): Look {
     glasses: pick(GLASSES),
     top: pick(palette.top),
     bottom: pick(BOTTOMS),
-    stature: 0.88 + random() * 0.24,
+    stature: 0.88 + height * 0.24,
+    // Half the crowd glances. Read from a lower digit of the height draw rather
+    // than drawing again, which would shift every later figure's looks.
+    glances: (height * 1000) % 1 < 0.5,
   }
 }

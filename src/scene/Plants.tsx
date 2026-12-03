@@ -1,114 +1,149 @@
-import { Detailed, useGLTF } from '@react-three/drei'
-import { Suspense, useMemo } from 'react'
-import { seeded } from '../street/polygon.ts'
+import { useGLTF } from '@react-three/drei'
+import { useFrame } from '@react-three/fiber'
+import { Suspense, useMemo, useRef } from 'react'
+import type { InstancedMesh } from 'three'
+import { apart } from '../physics/torus.ts'
 import type { Plant, Species } from '../street/species.ts'
-import { DETAIL_RANGE, FLORA } from './flora.ts'
+import { FLORA } from './flora.ts'
 import type { Detail } from './flora.ts'
 import { prepare } from './models.ts'
+import type { Part } from './models.ts'
 import { Paint } from './Paint.tsx'
 import { PIGMENT } from './pigment.ts'
+import { accents, fill, footing, level, shape } from './stand.ts'
 import { TEXTURE } from './textures.ts'
+import { topology } from './topology.ts'
 
 const url = (species: Species) => `${import.meta.env.BASE_URL}models/${FLORA[species].model}`
 
-// Everything below is drawn in a unit frame: z up, the plant exactly 1 tall.
-
-/** Blossoms or fruit on the crown's surface, the same every load. */
-function Accents({ species }: { species: Species }) {
-  const { accent, trunk, spread } = FLORA[species]
-  const spots = useMemo(() => {
-    if (!accent) return []
-    const random = seeded(species.length * 31)
-    return Array.from({ length: accent.count }, () => {
-      const around = random() * Math.PI * 2
-      const up = (random() - 0.35) * 1.2
-      // The models' crowns are slimmer than the simple ball, so sit accents inside it.
-      const reach = spread * 0.7 * Math.cos(up)
-      const crownHeight = (1 - trunk) / 2
-      return [
-        reach * Math.cos(around),
-        reach * Math.sin(around),
-        trunk + crownHeight * (1 + Math.sin(up)),
-      ] as const
-    })
-  }, [accent, species, spread, trunk])
-  if (!accent) return null
-  return spots.map((spot, i) => (
-    <mesh key={i} position={spot} scale={accent.size}>
-      <icosahedronGeometry args={[1, 1]} />
-      <Paint color={accent.color} />
-    </mesh>
-  ))
+interface StandProps {
+  species: Species
+  plants: Plant[]
+  detail: Detail
+  /** the downloaded model, once it has arrived */
+  parts?: Part[]
 }
 
-/** Levels 0 and 1: a trunk and a ball, as a child draws a tree. */
-function Shape({ species, textured }: { species: Species; textured: boolean }) {
-  const { crown, trunk, spread } = FLORA[species]
-  const crownHeight = (1 - trunk) / 2
+/**
+ * Every plant of one species. Each thing a plant is made of (trunk, crown,
+ * blossom, each mesh of the model) is one instanced mesh: its geometry is
+ * held once and drawn at every plant in one call. Level 0 is trunk and ball,
+ * level 1 adds accents, level 2 swaps the ball for the model; a plant changes
+ * level by moving between the batches.
+ */
+function Stand({ species, plants, detail, parts }: StandProps) {
+  const { crown, trunk, accent } = FLORA[species]
+  const placed = useMemo(() => {
+    const simple = shape(species)
+    const spots = accents(species)
+    return plants.map((plant) => {
+      const base = footing(plant)
+      const at = (local: (typeof spots)[number]) => base.clone().multiply(local)
+      return {
+        trunk: at(simple.trunk),
+        crown: at(simple.crown),
+        accents: spots.map(at),
+        model: (parts ?? []).map((part) => at(part.matrix)),
+      }
+    })
+  }, [species, plants, parts])
+
+  const trunks = useRef<InstancedMesh>(null)
+  const crowns = useRef<InstancedMesh>(null)
+  const dots = useRef<InstancedMesh>(null)
+  const models = useRef<(InstancedMesh | null)[]>([])
+  const drawn = useRef('')
+
+  useFrame(({ camera }) => {
+    // Street x east / y north / z up is world x / −z / y (see Scene.tsx).
+    const levels = plants.map(({ position: [x, y, z] }) =>
+      level(
+        detail,
+        apart(camera.position.x - x, camera.position.y - z, camera.position.z + y, topology.period),
+        !!parts,
+      ),
+    )
+    const state = levels.join('')
+    if (state === drawn.current) return
+    drawn.current = state
+    const simple = placed.filter((_, i) => levels[i] < 2)
+    fill(
+      trunks.current,
+      simple.map((plant) => plant.trunk),
+    )
+    fill(
+      crowns.current,
+      simple.map((plant) => plant.crown),
+    )
+    fill(
+      dots.current,
+      placed.filter((_, i) => levels[i] > 0).flatMap((plant) => plant.accents),
+    )
+    const modelled = placed.filter((_, i) => levels[i] === 2)
+    models.current.forEach((batch, part) =>
+      fill(
+        batch,
+        modelled.map((plant) => plant.model[part]),
+      ),
+    )
+  })
+
   const blossom = species === 'bougainvillea'
   return (
     <>
       {trunk > 0 && (
-        <mesh position-z={trunk / 2} rotation-x={Math.PI / 2} castShadow>
-          <cylinderGeometry args={[0.022, 0.03, trunk, 7]} />
+        <instancedMesh ref={trunks} args={[undefined, undefined, plants.length]} castShadow>
+          <cylinderGeometry args={[0.022, 0.03, 1, 7]} />
           <Paint color={PIGMENT.wood} />
-        </mesh>
+        </instancedMesh>
       )}
-      <mesh position-z={trunk + crownHeight} scale={[spread, spread, crownHeight]} castShadow>
+      <instancedMesh ref={crowns} args={[undefined, undefined, plants.length]} castShadow>
         <icosahedronGeometry args={[1, 1]} />
-        <Paint
-          color={crown}
-          // Only blossom is drawn on; green crowns keep plain shading.
-          map={textured && blossom ? TEXTURE.blossom : undefined}
-        />
-      </mesh>
-      {textured && <Accents species={species} />}
-    </>
-  )
-}
-
-/** Level 2: the downloaded model, plus accents the model lacks. */
-function Model({ species }: { species: Species }) {
-  const { scene } = useGLTF(url(species))
-  const object = useMemo(() => prepare(scene, FLORA[species]), [scene, species])
-  return (
-    <>
-      <primitive object={object} />
-      <Accents species={species} />
-    </>
-  )
-}
-
-function Specimen({ plant, detail }: { plant: Plant; detail: Detail }) {
-  const { species } = plant
-  const model = (
-    // While the file downloads, the textured shape stands in.
-    <Suspense fallback={<Shape species={species} textured />}>
-      <Model species={species} />
-    </Suspense>
-  )
-  return (
-    <group position={plant.position} rotation-z={plant.turn} scale={plant.height}>
-      {detail === 'auto' ? (
-        <Detailed distances={[0, ...DETAIL_RANGE]}>
-          <group>{model}</group>
-          <group>
-            <Shape species={species} textured />
-          </group>
-          <group>
-            <Shape species={species} textured={false} />
-          </group>
-        </Detailed>
-      ) : detail === 2 ? (
-        model
-      ) : (
-        <Shape species={species} textured={detail === 1} />
+        {/* Only blossom is drawn on; green crowns keep plain shading. */}
+        <Paint color={crown} map={blossom && detail !== 0 ? TEXTURE.blossom : undefined} />
+      </instancedMesh>
+      {accent && (
+        <instancedMesh ref={dots} args={[undefined, undefined, plants.length * accent.count]}>
+          <icosahedronGeometry args={[1, 1]} />
+          <Paint color={accent.color} />
+        </instancedMesh>
       )}
-    </group>
+      {parts?.map((part, i) => (
+        <instancedMesh
+          key={i}
+          ref={(batch) => {
+            models.current[i] = batch
+          }}
+          args={[part.geometry, part.material, plants.length]}
+          userData={{ inkMaterial: part.ink }}
+          // The geometry belongs to the cached model file; unmounting must not free it.
+          dispose={null}
+          castShadow
+        />
+      ))}
+    </>
   )
+}
+
+function Modelled(props: StandProps) {
+  const { scene } = useGLTF(url(props.species))
+  const parts = useMemo(() => prepare(scene, FLORA[props.species]), [scene, props.species])
+  return <Stand {...props} parts={parts} />
 }
 
 /** Every tree and shrub that has a species, at the chosen level of detail. */
 export function Plants({ plants, detail }: { plants: Plant[]; detail: Detail }) {
-  return plants.map((plant, i) => <Specimen key={i} plant={plant} detail={detail} />)
+  const stands = useMemo(() => {
+    const bySpecies = new Map<Species, Plant[]>()
+    for (const plant of plants) {
+      bySpecies.set(plant.species, [...(bySpecies.get(plant.species) ?? []), plant])
+    }
+    return [...bySpecies]
+  }, [plants])
+  return stands.map(([species, members]) => (
+    // While the file downloads, the simple shapes stand in.
+    <Suspense key={species} fallback={<Stand species={species} plants={members} detail={detail} />}>
+      <Modelled species={species} plants={members} detail={detail} />
+    </Suspense>
+  ))
 }

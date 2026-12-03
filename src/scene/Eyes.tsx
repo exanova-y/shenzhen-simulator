@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { Vector3 } from 'three'
 import type { Group, Mesh } from 'three'
 import type { Look } from '../street/looks.ts'
+import { EYE_GAP } from './figure.ts'
 import { Lens } from './Glasses.tsx'
 import { Paint } from './Paint.tsx'
 import { PIGMENT } from './pigment.ts'
@@ -37,7 +38,7 @@ export function Eyes({ look }: { look: Look }) {
   return (
     <group ref={face}>
       {SIDES.map((side, i) => (
-        <group key={side} position={[0, side * 0.11, 0]}>
+        <group key={side} position={[0, side * EYE_GAP, 0]}>
           <mesh scale={[0.05, 0.11, 0.12]}>
             <icosahedronGeometry args={[1, 2]} />
             <Paint color="#ffffff" />

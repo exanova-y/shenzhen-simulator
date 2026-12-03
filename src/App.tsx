@@ -11,6 +11,7 @@ export default function App() {
   const [detail, setDetail] = useState<Detail>('auto')
   const [weather, setWeather] = useState<Weather>('clear')
   const [muted, setMuted] = useState(false)
+  const [torus, setTorus] = useState(false)
   // Remembered across reloads: someone who hid the text wants a clean view next time too.
   const [hudShown, setHudShown] = useState(() => localStorage.getItem('hud') !== 'hidden')
   const { width, length } = street.extent
@@ -30,7 +31,14 @@ export default function App() {
 
   return (
     <>
-      <Scene model={street} walk={walk} detail={detail} weather={weather} muted={muted} />
+      <Scene
+        model={street}
+        walk={walk}
+        detail={detail}
+        weather={weather}
+        muted={muted}
+        torus={walk && torus}
+      />
       <nav className="views hud-toggle">
         <button aria-pressed={!hudShown} onClick={() => setHudShown((shown) => !shown)}>
           {hudShown ? 'Hide text (H)' : 'Show text (H)'}
@@ -64,6 +72,9 @@ export default function App() {
           <nav className="views" aria-label="Sound">
             <button aria-pressed={!muted} onClick={() => setMuted(!muted)}>
               {muted ? '🔇 Sound off' : '🔊 Sound on'}
+            </button>
+            <button aria-pressed={torus} onClick={() => setTorus(!torus)}>
+              {torus ? '∞ Torus on' : '∞ Torus off'}
             </button>
           </nav>
         )}

@@ -1,39 +1,8 @@
-// The four tiles. Flowers, shrub and glass are drawn in near-white so the
-// scene can tint them with any pigment; paving carries its own colour.
+// The texture tiles. Flowers, shrub and glass are drawn in near-white so the
+// scene can tint them with any pigment.
 import { INK, SIZE, pick, random, rect, scatter, stroke, svg, waver } from './draw.ts'
 
 const n = (value: number) => Math.round(value * 10) / 10
-
-/** 8 m × 8 m of stone pavers in running bond: 1 m courses of 2 m slabs. */
-export function paving(): string {
-  const rand = random(11)
-  const tones = ['#eddcb4', '#e6d2a2', '#f2e4c0', '#dcc994', '#d6cdb6', '#e9d7ab']
-  const course = SIZE / 8
-  const slab = SIZE / 4
-  let body = ''
-  let joints = ''
-  for (let row = 0; row < 8; row++) {
-    const shift = row % 2 ? slab / 2 : 0
-    for (let col = -1; col < 4; col++) {
-      const x = col * slab + shift
-      body += rect(x, row * course, slab, course, pick(rand, tones))
-      // Butt joints lean a little, as if ruled freehand.
-      const lean = (rand() - 0.5) * 6
-      joints += stroke(
-        `M${n(x + lean)},${row * course}L${n(x - lean)},${(row + 1) * course}`,
-        2.2,
-        0.45,
-      )
-    }
-    joints += stroke(waver(rand, row * course, false), 2.6, 0.5)
-  }
-  // Short hatch marks suggest worn stone without reading as a pattern.
-  const wear = scatter(rand, 70, (r) => {
-    const length = 10 + r() * 22
-    return stroke(`M0,0L${n(length)},0M3,5L${n(length * 0.7)},5`, 1.3, 0.22)
-  })
-  return svg(tones[0], body + wear + joints)
-}
 
 /** Bougainvillea: papery three-bract clusters around a pale centre. */
 export function flowers(): string {

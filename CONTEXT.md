@@ -107,3 +107,51 @@
   foliage, not wind in a canopy; the 7 kHz low-pass only softens that.
 - Scale: about 600 emitters per frame, summed directly. That is fine for one street. A district
   would want the same 8 m grid as the collision relief.
+
+## Faces show mood, but the mood never changes
+
+- Initial state: every face had the same flat mouth and open eyes.
+- Goal state: expressions that respond to what happens. Startled when you land beside someone,
+  happy when walking past a bougainvillea bed, smug when watching you wade in the canal.
+- Obstacle: a mood is fixed in `Look` when the crowd is generated. A reacting face needs mood as
+  per-frame state on the walker. Brows and lids would then have to animate between poses (lift,
+  tilt and lid fraction already interpolate well), and arched and straight brows would need a
+  single shared shape.
+- Scale: three moods on 15 of 30 people. Each extra mood is one entry in the `FACES` table.
+
+## Paving is laid, but not from a survey
+
+- Initial state: one beige 8 m SVG tile repeated over the paving outlines.
+- Goal state: the real pattern: where each dark block sits, how wide the bands are, and the tile
+  sizes, measured from photographs or the landscape drawings.
+- Obstacle: OSM has only the paving outline. The bands and blocks here are placed by rule (offsets
+  from the axis, planter gaps), from one photograph. The 1.5 cm joints are thinner than a pixel
+  beyond about 30 m, so far paving may shimmer; if it does, the far stones want a plain texture
+  level, as the plants have.
+- Scale: about 61 000 stones in one draw call, laid in about 0.2 s at load. A district at this
+  density would be millions, and would need stones laid per tile of ground near the viewer.
+
+## Crowd clearance
+
+- Initial state: crowd routes were lanes at fixed offsets from the axis, checked only for paving,
+  water, buildings and roads, so walkers passed through planters where the lake pushes them out.
+- Goal state: no route comes within a body radius of anything the first-person walker collides with.
+- Obstacle: routes are fixed polylines, so per-frame avoidance would be wasted work, and a global
+  planner (visibility graph, navmesh) is more than lanes need. Shifting each point along the lane
+  normal is a 1-D feasibility problem: an exact LP per obstacle, a union of intervals, then the
+  smallest |shift|. Non-convex solids (some buildings) are left to the lane test.
+- Scale: about 40 ms once at load for 30 walkers, using the 8 m grid; nothing per frame.
+  Pedestrians still pass through each other and through the first-person walker.
+
+## The torus is flat, and repeats a slab that was never meant to tile
+
+- Initial state: the street ended at the slab's edge; the walker was held there.
+- Goal state: a street that goes on for ever. Possibly a visibly curved one, bending away over a
+  horizon like the surface of a torus seen from inside it.
+- Obstacle: the slab is a clipped piece of a city, not a repeating unit. Buildings, roads and
+  paving are cut at its edges, so the seams are real breaks in the street, hidden only when they
+  are far away. Curvature would mean bending every vertex in every material, including the
+  normal pass, which the ink lines depend on.
+- Scale: up to nine renders of the scene per pass, two passes per frame. Copies out of view are
+  skipped, but looking along the street at an edge still draws about four. Sound, collision and
+  the crowd stay in the central slab: a pedestrian walking off the edge does not reappear.

@@ -2,7 +2,8 @@
 export const PIGMENT = {
   paper: '#efe3c4',
   sand: '#e6d2a2',
-  paving: '#eddcb4',
+  /** the bedding between paving stones */
+  grout: '#9a9b98',
   footway: '#dcc994',
   road: '#9b9c9a',
   slate: '#7f858c',
