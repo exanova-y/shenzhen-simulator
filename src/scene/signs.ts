@@ -1,0 +1,86 @@
+import { CanvasTexture, SRGBColorSpace } from 'three'
+import { TENANTS } from '../street/tenancy.ts'
+
+interface Shop {
+  zh: string
+  en: string
+  color: string
+  ink?: string
+}
+
+// Generic trades found in the Huaqiangbei markets, for bays no named store occupies.
+const SHOPS: Shop[] = [
+  { zh: '手机维修', en: 'PHONE REPAIR', color: '#e8590c' },
+  { zh: '电子元器件', en: 'COMPONENTS', color: '#1864ab' },
+  { zh: '数码配件', en: 'DIGITAL ACCESSORIES', color: '#c92a2a' },
+  { zh: '无人机', en: 'DRONES', color: '#212529' },
+  { zh: '电脑城', en: 'COMPUTER MALL', color: '#0b7285' },
+  { zh: 'LED 显示屏', en: 'LED DISPLAYS', color: '#5f3dc4' },
+  { zh: '安防监控', en: 'SECURITY CAMERAS', color: '#2b8a3e' },
+  { zh: '智能手表', en: 'SMART WATCHES', color: '#a61e4d' },
+  { zh: '耳机音响', en: 'AUDIO', color: '#364fc7' },
+  { zh: '芯片批发', en: 'CHIPS WHOLESALE', color: '#e67700' },
+  { zh: '充电宝', en: 'POWER BANKS', color: '#087f5b' },
+  { zh: '开发板', en: 'DEV BOARDS', color: '#495057' },
+]
+
+// 8:1 matches the sign board of a typical 8 m bay closely enough not to look stretched.
+const WIDTH = 1024
+const HEIGHT = 128
+
+function paint(shop: Shop): CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = WIDTH
+  canvas.height = HEIGHT
+  const context = canvas.getContext('2d')!
+  context.fillStyle = shop.color
+  context.fillRect(0, 0, WIDTH, HEIGHT)
+  context.fillStyle = shop.ink ?? '#ffffff'
+  context.textBaseline = 'middle'
+  context.font = `bold 76px 'PingFang SC', 'Microsoft YaHei', sans-serif`
+  // Long names are squeezed rather than overflowing the board.
+  const zhWidth = Math.min(context.measureText(shop.zh).width, WIDTH * 0.6)
+  context.fillText(shop.zh, 40, HEIGHT / 2 + 4, zhWidth)
+  const offset = 40 + zhWidth + 36
+  context.font = `600 44px system-ui, sans-serif`
+  context.fillText(shop.en, offset, HEIGHT / 2 + 8, WIDTH - offset - 30)
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  texture.anisotropy = 8
+  return texture
+}
+
+/** One texture per generic trade; unleased bays cycle through them. */
+export function signTextures(): CanvasTexture[] {
+  return SHOPS.map(paint)
+}
+
+/** One texture per named store, in TENANTS order. */
+export function tenantTextures(): CanvasTexture[] {
+  return TENANTS.map(paint)
+}
+
+/** Name plate over a building entrance: gilt name on a dark board, 入口 beneath it on the right. */
+export function nameplate(name: string): CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = WIDTH
+  canvas.height = WIDTH / 4 // the plate is ~4.5:1 on an 8 m bay
+  const context = canvas.getContext('2d')!
+  context.fillStyle = '#1f2a30'
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.strokeStyle = '#c9a227'
+  context.lineWidth = 8
+  context.strokeRect(12, 12, canvas.width - 24, canvas.height - 24)
+  context.fillStyle = '#e9c46a'
+  context.textAlign = 'center'
+  context.textBaseline = 'middle'
+  context.font = `bold 132px 'PingFang SC', 'Microsoft YaHei', serif`
+  context.fillText(name, canvas.width / 2, canvas.height * 0.44, canvas.width - 80)
+  context.textAlign = 'right'
+  context.font = `600 40px 'PingFang SC', 'Microsoft YaHei', sans-serif`
+  context.fillText('入口', canvas.width - 48, canvas.height * 0.84)
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  texture.anisotropy = 8
+  return texture
+}

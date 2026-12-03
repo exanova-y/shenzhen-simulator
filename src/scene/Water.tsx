@@ -1,0 +1,107 @@
+import { useFrame } from '@react-three/fiber'
+import { useMemo } from 'react'
+import { ExtrudeGeometry } from 'three'
+import type { Bridge } from '../street/water.ts'
+import { WATER_DEPTH } from '../street/water.ts'
+import type { Water as WaterBodies } from '../street/water.ts'
+import type { Point } from '../street/types.ts'
+import { toRibbon, toShape } from './geometry.ts'
+import { Paint } from './Paint.tsx'
+import { Guzey } from './Guzey.tsx'
+import { PIGMENT } from './pigment.ts'
+import { Sampan } from './Sampan.tsx'
+import { TEXTURE } from './textures.ts'
+import { Yudhister } from './Yudhister.tsx'
+
+const SURFACE = -0.25 // water level below the paving, metres
+const COPING_TOP = 0.1 // metres above the paving
+// Who takes the seats on the lake's edge, in order.
+const SITTERS = [<Guzey key="guzey" />, <Yudhister key="yudhister" />]
+const DRIFT = 0.012 // texture tiles per second; a slow current
+
+function Basin({ outline }: { outline: Point[] }) {
+  const shape = useMemo(() => toShape(outline), [outline])
+  const walls = useMemo(() => {
+    // Mirroring an extrusion in z turns it inside out, which is what a basin
+    // is: the faces that show are the ones you see from within.
+    const geometry = new ExtrudeGeometry(shape, { depth: WATER_DEPTH, bevelEnabled: false })
+    geometry.scale(1, 1, -1)
+    geometry.computeVertexNormals()
+    return geometry
+  }, [shape])
+  return (
+    <>
+      <mesh geometry={walls} receiveShadow>
+        <Paint color={PIGMENT.granite} />
+      </mesh>
+      <mesh position-z={SURFACE}>
+        <shapeGeometry args={[shape]} />
+        <Paint color="#ffffff" map={TEXTURE.water} />
+      </mesh>
+      {/* Unlit and see-through: only its strokes show, moving against the layer below. */}
+      <mesh position-z={SURFACE + 0.03}>
+        <shapeGeometry args={[shape]} />
+        <meshBasicMaterial map={TEXTURE.ripples} transparent depthWrite={false} />
+      </mesh>
+    </>
+  )
+}
+
+function Coping({ line }: { line: Point[] }) {
+  const geometry = useMemo(() => toRibbon(line, 0.6), [line])
+  return (
+    <mesh geometry={geometry} position-z={0.07} receiveShadow>
+      <Paint color="#cfc6b0" />
+    </mesh>
+  )
+}
+
+function Footbridge({ bridge }: { bridge: Bridge }) {
+  return (
+    // Local x runs along the canal, so the deck's long side is local y.
+    <group position={[bridge.center[0], bridge.center[1], 0]} rotation-z={bridge.angle}>
+      <mesh position-z={0.12} castShadow receiveShadow>
+        <boxGeometry args={[3, bridge.span, 0.24]} />
+        <Paint color="#d8cdb4" />
+      </mesh>
+      {[-1.4, 1.4].map((x) => (
+        <mesh key={x} position={[x, 0, 0.52]} castShadow>
+          <boxGeometry args={[0.12, bridge.span, 0.55]} />
+          <Paint color={PIGMENT.vermilion} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+/** The canal, its lake, stone edges, footbridges and boats. */
+export function Water({ water }: { water: WaterBodies }) {
+  // Two layers sliding at different speeds, the upper one also swaying
+  // sideways, make the strokes cross and part like moving water.
+  useFrame(({ clock }, delta) => {
+    TEXTURE.water.offset.y -= DRIFT * delta
+    TEXTURE.ripples.offset.y -= DRIFT * 3.5 * delta
+    TEXTURE.ripples.offset.x = 0.05 * Math.sin(clock.elapsedTime * 0.4)
+  })
+  return (
+    <>
+      {water.basins.map((outline, i) => (
+        <Basin key={i} outline={outline} />
+      ))}
+      {water.banks.map((line, i) => (
+        <Coping key={i} line={line} />
+      ))}
+      {water.bridges.map((bridge, i) => (
+        <Footbridge key={i} bridge={bridge} />
+      ))}
+      {water.seats.map((seat, i) => (
+        <group key={i} position={[...seat.position, COPING_TOP]} rotation-z={seat.angle}>
+          {SITTERS[i]}
+        </group>
+      ))}
+      {water.boats.map((boat, i) => (
+        <Sampan key={i} boat={boat} level={SURFACE} phase={i * 2.1} />
+      ))}
+    </>
+  )
+}

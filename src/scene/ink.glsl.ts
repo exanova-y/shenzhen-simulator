@@ -1,0 +1,73 @@
+// Full-screen shader that traces ink lines over the painted scene.
+
+export const vertex = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`
+
+export const fragment = /* glsl */ `
+  uniform sampler2D tColor;
+  uniform sampler2D tDepth;
+  uniform sampler2D tNormal;
+  uniform vec2 resolution;
+  uniform float stroke; // line half-width in device pixels
+  uniform vec3 ink;
+  varying vec2 vUv;
+
+  float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+  }
+  float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+               mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+  }
+
+  // 1 − depth is affine in 1/z, and 1/z is linear across any plane in screen
+  // space. Its second difference is therefore zero on flat ground and walls at
+  // every viewing angle, and non-zero only at creases and silhouettes.
+  float inverseDepth(vec2 uv) {
+    return 1.0 - texture2D(tDepth, uv).r;
+  }
+  vec3 normalAt(vec2 uv) {
+    return texture2D(tNormal, uv).rgb * 2.0 - 1.0;
+  }
+
+  void main() {
+    vec2 pixel = vUv * resolution;
+    vec2 texel = 1.0 / resolution;
+
+    // A hand does not draw a ruler line: drift the trace by a slow noise and
+    // let the pen pressure vary along it. The fill is not drifted, so lines
+    // sit slightly off the colour edges, as in a hand-inked print.
+    vec2 drift = vec2(noise(pixel / (70.0 * stroke)), noise(pixel / (70.0 * stroke) + 31.7)) - 0.5;
+    vec2 uv = vUv + drift * texel * stroke * 2.2;
+    float pressure = mix(0.65, 1.35, noise(pixel / (45.0 * stroke) + 7.3));
+    vec2 dx = vec2(texel.x, 0.0) * stroke * pressure;
+    vec2 dy = vec2(0.0, texel.y) * stroke * pressure;
+
+    float c = inverseDepth(uv);
+    float l = inverseDepth(uv - dx), r = inverseDepth(uv + dx);
+    float d = inverseDepth(uv - dy), u = inverseDepth(uv + dy);
+    float curvature = abs(l + r - 2.0 * c) + abs(d + u - 2.0 * c);
+    float depthEdge = smoothstep(0.02, 0.07, curvature / max(max(max(l, r), max(d, u)), 1e-7));
+
+    vec3 n = normalAt(uv);
+    float bend = 4.0 - dot(n, normalAt(uv - dx)) - dot(n, normalAt(uv + dx))
+                     - dot(n, normalAt(uv - dy)) - dot(n, normalAt(uv + dy));
+    float normalEdge = smoothstep(0.25, 0.8, bend);
+
+    // Foliage is flagged with alpha 0 in the normal buffer. Every leaf edge is
+    // a depth step, so full-strength ink there would black out the crown.
+    float line = max(depthEdge, normalEdge) * mix(0.3, 1.0, texture2D(tNormal, vUv).a);
+    vec3 color = texture2D(tColor, vUv).rgb;
+    // Faint paper tooth so flat fills do not look digital.
+    color *= 1.0 - 0.05 * noise(pixel / (1.5 * stroke));
+    gl_FragColor = vec4(mix(color, ink, line * 0.95), 1.0);
+    #include <colorspace_fragment>
+  }
+`

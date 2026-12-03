@@ -1,0 +1,84 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: system-ui, 'PingFang SC', sans-serif;
+  color: #23262b;
+  overflow: hidden;
+}
+
+.hud,
+.attribution {
+  position: fixed;
+  left: 16px;
+  pointer-events: none;
+}
+
+.hud {
+  top: 12px;
+}
+
+.hud[hidden] {
+  display: none;
+}
+
+/* Stays put when the HUD hides, so the text can always be brought back. */
+.hud-toggle {
+  position: fixed;
+  top: 6px;
+  right: 16px;
+  margin: 0;
+}
+
+.hud h1 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.hud p {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.attribution {
+  bottom: 10px;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.label {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.85);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.views {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0;
+  pointer-events: auto;
+}
+
+.views button {
+  padding: 4px 10px;
+  border: 1px solid #8a867d;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.85);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.views button[aria-pressed='true'] {
+  border-color: #23262b;
+  background: #23262b;
+  color: #fff;
+}
