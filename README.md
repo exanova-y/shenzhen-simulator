@@ -7,9 +7,10 @@ Street structure is imported from OpenStreetMap.
 
 ![overview](examples/overview.png)
 ![walk](examples/walk.png)
-![](zipline-executive.png)
+![](zipline-sign.png)
 ![](civic-post.png)
 ![](examples/jensen-thirty-days.jpg)
+![](examples/guard-tiktok.png)
 
 | Looking up, clear                    | Cloudy                                 |
 | ------------------------------------ | -------------------------------------- |
