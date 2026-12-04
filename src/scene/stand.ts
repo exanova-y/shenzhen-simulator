@@ -3,7 +3,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three'
 import type { InstancedMesh } from 'three'
 import { seeded } from '../street/polygon.ts'
 import type { Plant, Species } from '../street/species.ts'
-import { DETAIL_RANGE, FLORA } from './flora.ts'
+import { FLORA } from './flora.ts'
 import type { Detail } from './flora.ts'
 
 export type Level = 0 | 1 | 2
@@ -58,10 +58,12 @@ export function accents(species: Species): Matrix4[] {
   })
 }
 
-/** Which level a plant is drawn at, `distance` metres from the camera. */
-export function level(detail: Detail, distance: number, modelled: boolean): Level {
-  const wanted =
-    detail !== 'auto' ? detail : distance < DETAIL_RANGE[0] ? 2 : distance < DETAIL_RANGE[1] ? 1 : 0
+/**
+ * Which level a plant is drawn at, `distance` metres from the camera; `range`
+ * is where 'auto' drops to level 1 and then 0.
+ */
+export function level(detail: Detail, distance: number, modelled: boolean, range: number[]): Level {
+  const wanted = detail !== 'auto' ? detail : distance < range[0] ? 2 : distance < range[1] ? 1 : 0
   // Until its file has downloaded, a model is stood in for by the shape.
   return wanted === 2 && !modelled ? 1 : wanted
 }

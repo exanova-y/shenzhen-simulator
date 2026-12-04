@@ -1,52 +1,38 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
-import type { PerspectiveCamera } from 'three'
-import { emit, immerse } from '../acoustics/cues.ts'
+import { footfall } from '../acoustics/footfall.ts'
 import type { Relief } from '../physics/collision.ts'
-import { keepClear } from '../physics/contact.ts'
-import { confine } from '../physics/torus.ts'
+import { confine, type Cell } from '../physics/torus.ts'
 import { Gait } from '../physics/gait.ts'
 import type { Throng } from '../physics/throng.ts'
+import { clip, report, ride, type Ride } from '../physics/trolley.ts'
+import type { Span } from '../street/ropeway.ts'
 import type { Extent } from '../street/site.ts'
-import {
-  DoubleTap,
-  grounded,
-  jump,
-  stepVertical,
-  toggleFlight,
-  type Vertical,
-} from '../physics/motion.ts'
+import { climb } from '../physics/climb.ts'
+import { Tumble, tumbles } from '../physics/tumble.ts'
+import { useDragLook } from './dragLook.ts'
+import { axis, physical } from './keyboard.ts'
+import { EYE_HEIGHT, useResume } from './resume.ts'
+import { Ferry } from './ferry.ts'
+import { DoubleTap, grounded, jump, stepVertical, toggleFlight } from '../physics/motion.ts'
+import type { Vertical } from '../physics/motion.ts'
+import type { Glide } from '../physics/aerofoil.ts'
+import { fold, instruments, meter, settle, soar, wingTap } from '../physics/flight.ts'
+import { Wind } from '../physics/wind.ts'
 
-const EYE_HEIGHT = 1.7 // metres
 const WALK_SPEED = 6 // m/s; brisk, so 300 m takes under a minute
 const RUN_FACTOR = 4
 const TURN_SPEED = 1.6 // rad/s
 const MAX_PITCH = Math.PI / 2 - 0.05
-// On the mall centreline near its south end: metres east and south of the site centre.
-// East of the centreline, on the path between the canal and the planters.
-const START = { east: 9.5, south: 140 }
-const DRAG_SPEED = 0.004 // rad per pixel
-
-/**
- * The physical key, as event.code names it. Some input methods and remote or
- * virtual keyboards leave code empty, which would silently drop the key, so
- * rebuild it from the character then.
- */
-function physical(event: KeyboardEvent): string {
-  if (event.code && event.code !== 'Unidentified') return event.code
-  if (/^[a-z]$/i.test(event.key)) return `Key${event.key.toUpperCase()}`
-  return event.key === ' ' ? 'Space' : event.key
-}
-
-/** +1, −1 or 0 depending on which of two keys is held. */
-function axis(held: Set<string>, positive: string, negative: string): number {
-  return Number(held.has(positive)) - Number(held.has(negative))
-}
 
 /**
  * First-person walk: W/S forward and back, A/D sidestep, arrow keys or a mouse
  * drag turn the head, Shift or a double-tapped W runs. Space jumps; a double-tapped
- * Space toggles flight, in which Space rises and Shift sinks. The walker collides
+ * Space toggles flight, in which Space rises and Shift sinks. On a torus, a
+ * double tap in the air (or off a run) spreads a wing instead of dropping
+ * (flight.ts wingTap): it pitches with the gaze, banks toward it, S is the airbrake. W into a tree trunk
+ * climbs it, S climbs down, and letting go of both holds on. E catches a zipline
+ * within reach (trolley.ts): S brakes, E or Space lets go. The walker collides
  * with the relief, stands on whatever is underfoot and is kept on the slab, or
  * on a torus crosses its edges.
  */
@@ -55,11 +41,13 @@ interface WalkControlsProps {
   relief: Relief
   /** the pedestrians, whose bodies stop the walker */
   throng: Throng
-  /** walking off one edge of the slab enters it at the opposite edge */
-  torus: boolean
+  /** on a torus, its cell: walking off one edge enters at the opposite edge */
+  cell: Cell | null
+  /** ziplines between roofs */
+  spans: Span[]
 }
 
-export function WalkControls({ extent, relief, throng, torus }: WalkControlsProps) {
+export function WalkControls({ extent, relief, throng, cell, spans }: WalkControlsProps) {
   const get = useThree((state) => state.get)
   const held = useRef(new Set<string>())
   const yaw = useRef(0)
@@ -68,16 +56,16 @@ export function WalkControls({ extent, relief, throng, torus }: WalkControlsProp
   // Held W after a double tap runs until W is released.
   const sprint = useRef(false)
   const gait = useRef(new Gait())
+  const glide = useRef<Glide | null>(null)
+  // Horizontal speed last frame: the ground speed a wing launches with.
+  const pace = useRef(0)
+  const fromGround = useRef(true)
+  const trolley = useRef<Ride | null>(null)
+  const wind = useRef(new Wind())
+  const tumble = useRef(new Tumble())
+  const ferry = useRef(new Ferry())
 
-  useEffect(() => {
-    const camera = get().camera as PerspectiveCamera
-    // Start at the south end of the mall facing north, as in the reference photo.
-    camera.position.set(START.east, EYE_HEIGHT, START.south)
-    camera.rotation.order = 'YXZ'
-    camera.fov = 70
-    camera.near = 0.2
-    camera.updateProjectionMatrix()
-  }, [get])
+  useResume(extent, yaw, pitch)
 
   useEffect(() => {
     const keys = held.current
@@ -93,10 +81,23 @@ export function WalkControls({ extent, relief, throng, torus }: WalkControlsProp
       if (event.repeat) return
       const double = taps.press(code, event.timeStamp)
       if (code === 'KeyW' && double) sprint.current = true
-      if (code === 'Space') {
-        if (double) toggleFlight(vertical.current)
-        else jump(vertical.current)
+      const hung = trolley.current
+      if (code === 'KeyE' || (hung && code === 'Space')) {
+        const { x, z } = get().camera.position
+        trolley.current = hung ? null : clip(spans, [x, -z], vertical.current.height)
+        // Hands on the cable: the wing folds; let go, and a double tap may spread it again.
+        if (trolley.current) glide.current = null
+        fromGround.current = false
+        return
       }
+      if (code !== 'Space') return
+      const v = vertical.current
+      if (!double) {
+        // Whether this tap left the ground, which decides what a second tap does.
+        fromGround.current = grounded(v)
+        jump(v)
+      } else if (!cell) toggleFlight(v)
+      else glide.current = wingTap(glide.current, v, fromGround.current, pace.current, yaw.current)
     }
     const up = (event: KeyboardEvent) => {
       const code = physical(event)
@@ -117,39 +118,21 @@ export function WalkControls({ extent, relief, throng, torus }: WalkControlsProp
       window.removeEventListener('keyup', up)
       window.removeEventListener('blur', clear)
     }
-  }, [])
+  }, [cell, spans, get])
 
-  useEffect(() => {
-    const canvas = get().gl.domElement
-    const drag = (event: PointerEvent) => {
-      if (!canvas.hasPointerCapture(event.pointerId)) return
-      // The head follows the pointer, as in a first-person game: drag right to look right, up to look up.
-      yaw.current -= event.movementX * DRAG_SPEED
-      pitch.current -= event.movementY * DRAG_SPEED
-    }
-    const grab = (event: PointerEvent) => {
-      canvas.setPointerCapture(event.pointerId)
-      canvas.style.cursor = 'grabbing'
-    }
-    const release = () => (canvas.style.cursor = 'grab')
-    canvas.style.cursor = 'grab'
-    canvas.addEventListener('pointerdown', grab)
-    canvas.addEventListener('pointermove', drag)
-    canvas.addEventListener('pointerup', release)
-    canvas.addEventListener('pointercancel', release)
-    return () => {
-      canvas.style.cursor = ''
-      canvas.removeEventListener('pointerdown', grab)
-      canvas.removeEventListener('pointermove', drag)
-      canvas.removeEventListener('pointerup', release)
-      canvas.removeEventListener('pointercancel', release)
-    }
-  }, [get])
+  useDragLook(yaw, pitch)
 
-  useFrame(({ camera }, delta) => {
+  useFrame(({ camera, clock }, delta) => {
+    const begun = performance.now()
     const keys = held.current
+    // Leaving the torus mid-glide folds the wing; the plain slab has powered flight only.
+    if (!cell && glide.current) {
+      fold(glide.current, vertical.current)
+      glide.current = null
+    }
     // Cap the step so a stalled tab does not teleport the walker.
     const dt = Math.min(delta, 0.1)
+    ferry.current.carry(camera.position, vertical.current, clock.elapsedTime)
 
     yaw.current += axis(keys, 'ArrowLeft', 'ArrowRight') * TURN_SPEED * dt
     pitch.current += axis(keys, 'ArrowUp', 'ArrowDown') * TURN_SPEED * dt
@@ -170,30 +153,45 @@ export function WalkControls({ extent, relief, throng, torus }: WalkControlsProp
     const north = (cos * forward + sin * right) * step
     const v = vertical.current
     const from: [number, number] = [camera.position.x, -camera.position.z]
-    const [x, y] = keepClear(
-      from,
-      relief.slide(from, east, north, v.height),
-      throng.agents.map((a) => a.position),
-      v.height,
-    )
-    camera.position.x = confine(x, extent.width, torus)
-    camera.position.z = -confine(y, extent.length, torus)
-    v.floor = relief.floor([camera.position.x, -camera.position.z], v.height)
+    const agents = throng.agents.map((a) => a.position)
+    const wing = glide.current
+    // The wind blows on whether or not anyone is flying, so it is never stale.
+    const air = wind.current.step(dt)
+    const view = { pitch: pitch.current, yaw: yaw.current, brake: forward < 0 }
+    const hung = trolley.current
+    const [x, y] = hung
+      ? ride(hung, v, forward < 0, dt)
+      : wing
+        ? soar(wing, v, from, relief, agents, view, air, dt)
+        : ferry.current.walk(from, relief, [east, north], agents, v.height)
+    const at = confine([x, y], extent, cell)
+    camera.position.x = at[0]
+    camera.position.z = -at[1]
+    v.floor = ferry.current.floor(at, v.height, relief.floor(at, v.height))
     // Landing on the canal bed in the same frame zeroes the velocity, so keep the speed before it.
     const falling = v.velocity
-    stepVertical(v, Number(keys.has('Space')) - Number(shift), dt)
+    const trunk = relief.grip(at, v.height)
+    let clinging = false
+    if (hung) {
+      // The arrester has stopped the trolley at the low mast: step off onto the roof.
+      if (hung.t >= 1) trolley.current = null
+    } else if (wing) {
+      if (settle(wing, v, air, dt)) glide.current = null
+    } else {
+      clinging = climb(v, at, trunk, [-sin, cos], forward, dt)
+      if (!clinging) stepVertical(v, Number(keys.has('Space')) - Number(shift), dt)
+    }
+    if (tumble.current.observe(v, clinging, !!hung || !!wing)) tumbles.count++
     camera.position.y = EYE_HEIGHT + v.height
-    const at: [number, number] = [camera.position.x, -camera.position.z]
-    const speed = Math.hypot(at[0] - from[0], at[1] - from[1]) / dt
-    const footing = relief.wet(at, v.height)
-      ? 'water'
-      : grounded(v)
-        ? relief.material(at, v.floor)
-        : null
+    // Measured before wrapping, so crossing a seam is not a 360 m stride.
+    const speed = Math.hypot(x - from[0], y - from[1]) / dt
     const fall = Math.min(falling, v.velocity)
-    const cue = gait.current.step({ footing, speed, fall, running }, dt)
-    if (cue) emit(cue)
-    immerse(footing === 'water')
+    footfall(gait.current, ferry.current.footing(relief), v, { at, speed, fall, running }, dt)
+    pace.current = speed
+    instruments.glide = glide.current
+    report(trolley.current, spans, at, v.height)
+    instruments.wind = cell ? air : null
+    meter(delta * 1000, performance.now() - begun)
   })
 
   return null

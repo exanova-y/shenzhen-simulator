@@ -3,7 +3,7 @@ import { clear } from '../physics/clearance.ts'
 import type { Station } from '../physics/clearance.ts'
 import type { Relief } from '../physics/collision.ts'
 import { look, MIX, MOODS } from './looks.ts'
-import type { Look, Mood } from './looks.ts'
+import type { Headwear, Look, Mood } from './looks.ts'
 import { contains, distanceToLine, seeded, stations } from './polygon.ts'
 import type { Point, Street } from './types.ts'
 import { canal, halfWidth } from './water.ts'
@@ -24,6 +24,20 @@ const STEP = 6 // metres between route points
 const LANES = [3.5, 11.5, 14, 20, 23]
 const ROAD_CLEARANCE = 9
 const WATCHFUL_ONE_IN = 5
+// Eight of the thirty wear something on their heads, by place in MIX: two
+// yarmulkes among the Russian visitors, two turbans among the Indian, a hijab
+// each among the African and Arab, and two white keffiyehs among the Arab. Set
+// by index rather than drawn at random, which would shift everyone else's looks.
+const HEADWEAR: Record<number, Headwear> = {
+  12: { kind: 'kippah', color: '#1d2b4f' },
+  15: { kind: 'kippah', color: '#26262b' },
+  18: { kind: 'turban', color: '#d9822b' },
+  21: { kind: 'turban', color: '#2b4a8a' },
+  25: { kind: 'hijab', color: '#2f6f73' },
+  27: { kind: 'keffiyeh', color: '#f4f2ec' },
+  28: { kind: 'hijab', color: '#b9a0c9' },
+  29: { kind: 'keffiyeh', color: '#f4f2ec' },
+}
 const SHORTEST = 24 // metres; a shorter run is not worth pacing
 
 /**
@@ -40,7 +54,8 @@ function moodOf(i: number): Mood | undefined {
 const length = (run: Point[]) =>
   run.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - run[i][0], p[1] - run[i][1]), 0)
 
-function routes(street: Street, relief: Relief): Point[][] {
+/** The lanes of the mall, steered clear of planters and trunks; walked by people, ridden by scooters. */
+export function routes(street: Street, relief: Relief): Point[][] {
   const roads = street.paths.filter((path) => path.kind === 'road')
   const { basins } = canal(street)
   const open = (p: Point) =>
@@ -73,12 +88,23 @@ function routes(street: Street, relief: Relief): Point[][] {
   return found
 }
 
+// Half the crowd is on their phones: three reading and two on calls in every
+// ten people. Set by position in the crowd rather than drawn at random, so it is
+// exactly 50%, and on every other person, so each origin group (MIX is ordered
+// by origin) gets its share.
+// prettier-ignore
+const PHONES: (Walker['look']['phone'] | undefined)[] = [
+  undefined, 'reading', undefined, 'call', undefined,
+  'reading', undefined, 'reading', undefined, 'call',
+]
+
 export function crowd(street: Street, relief: Relief): Walker[] {
   const random = seeded(19)
   const paths = routes(street, relief)
   if (paths.length === 0) return []
 
   return MIX.map((origin, i): Walker => {
+    const phone = PHONES[i % PHONES.length]
     const route = paths[Math.floor(random() * paths.length)]
     return {
       // One in five keeps an eye on you. Spaced by a stride that crosses the
@@ -87,6 +113,9 @@ export function crowd(street: Street, relief: Relief): Walker[] {
         ...look(origin, random),
         watchful: (i * 7) % WATCHFUL_ONE_IN === 0,
         mood: moodOf(i),
+        headwear: HEADWEAR[i],
+        // Someone on their phone has no attention to spare for glancing about.
+        ...(phone && { phone, glances: false }),
       },
       route: random() < 0.5 ? route : route.toReversed(),
       speed: 1 + random() * 0.6,

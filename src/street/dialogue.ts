@@ -1,10 +1,5 @@
-// What Yudhister and Guzey say to each other by the lake, and when. The
-// timeline is a pure function of the clock so each speaker, bubble and mouth
-// can read it on its own without passing state between them.
-
-export type Speaker = 'yudhister' | 'guzey'
-
-type Line = [Speaker, string]
+// What Yudhister and Guzey say to each other by the lake, and when.
+import { timeline, type Line } from './timeline.ts'
 
 const EXCHANGES: Line[][] = [
   [
@@ -51,51 +46,8 @@ const EXCHANGES: Line[][] = [
   ],
 ]
 
-/** Seconds per character spoken; lines are read at a relaxed talking pace. */
-export const PER_CHAR = 0.055
-// A line stays up this long after it is spoken, so it can be finished reading.
-const LINGER = 1.4
-const BETWEEN = 0.5 // pause before the reply
-const QUIET = 22 // seconds of silence between conversations: they talk sometimes
-const FIRST = 5 // the first conversation starts soon after arriving
-
-interface Slot {
-  start: number
-  end: number
-  speaker: Speaker
-  text: string
-}
-
-const { slots, period } = (() => {
-  const slots: Slot[] = []
-  let t = 0
-  for (const lines of EXCHANGES) {
-    for (const [speaker, text] of lines) {
-      const end = t + text.length * PER_CHAR + LINGER
-      slots.push({ start: t, end, speaker, text })
-      t = end + BETWEEN
-    }
-    t += QUIET
-  }
-  return { slots, period: t }
-})()
-
-export interface Utterance {
-  speaker: Speaker
-  text: string
-  /** seconds since the line began */
-  elapsed: number
-  /** a key unique to this line in this cycle */
-  id: number
-}
-
-/** The line being said at clock time `time` (seconds), if anyone is talking. */
-export function utterance(time: number): Utterance | null {
-  if (time < FIRST) return null
-  const t = (time - FIRST) % period
-  const cycle = Math.floor((time - FIRST) / period)
-  const i = slots.findIndex((slot) => t >= slot.start && t < slot.end)
-  if (i < 0) return null
-  const { speaker, text, start } = slots[i]
-  return { speaker, text, elapsed: t - start, id: cycle * slots.length + i }
-}
+/** The line being said by the lake at clock time `time` (seconds), if anyone is talking. */
+export const utterance = timeline(EXCHANGES, {
+  quiet: 22, // seconds of silence between conversations: they talk sometimes
+  first: 5, // the first conversation starts soon after arriving
+})

@@ -3,10 +3,39 @@ import { useRef } from 'react'
 import type { Group } from 'three'
 import type { Viewer } from '../physics/contact.ts'
 import type { Throng } from '../physics/throng.ts'
+import { ambience } from '../acoustics/ambience.ts'
+import { retort } from '../street/retort.ts'
+import { apology, reaction, scrolling } from '../street/scroll.ts'
 import { Cutout } from './Cutout.tsx'
+import { Shout } from './Shout.tsx'
+import { topology } from './topology.ts'
 
 // Above this, the viewer is flying or looking down on the map, not walking among people.
 const WALKING_EYE = 3 // metres
+const PHONE = 1.25 // metres up: a phone held out below the chin
+const BUBBLE = 1.95 // figure metres over the soles: clear of the hair
+
+/**
+ * The clip on the nearest reading walker's phone, heard from `ear` (street x, y,
+ * height). Also records how near the closest walker on a call is.
+ */
+function feed(throng: Throng, time: number, [x, y, z]: number[]): typeof ambience.scroll {
+  let nearest: typeof ambience.scroll = null
+  ambience.calls.walker = Infinity
+  throng.agents.forEach(({ walker, position }, i) => {
+    if (!walker.look.phone) return
+    const distance = Math.hypot(position[0] - x, position[1] - y, PHONE - z)
+    if (walker.look.phone === 'call') {
+      ambience.calls.walker = Math.min(ambience.calls.walker, distance)
+      return
+    }
+    const clip = scrolling(i, time)
+    if (!clip) return
+    if (nearest && nearest.distance <= distance) return
+    nearest = { key: `walker ${i}:${clip.clip}`, song: clip.song, offset: clip.offset, distance }
+  })
+  return nearest
+}
 
 /**
  * The people walking the mall. One frame loop steps the whole throng, so every
@@ -15,6 +44,8 @@ const WALKING_EYE = 3 // metres
 export function Crowd({ throng }: { throng: Throng }) {
   const groups = useRef<(Group | null)[]>([])
   const last = useRef<[number, number] | null>(null)
+  // The clock, for bubbles read outside the frame loop.
+  const now = useRef(0)
 
   useFrame(({ camera, clock }, delta) => {
     const dt = Math.min(delta, 0.1)
@@ -26,7 +57,14 @@ export function Crowd({ throng }: { throng: Throng }) {
       camera.position.y < WALKING_EYE
         ? { position: here, velocity: [(here[0] - before[0]) / dt, (here[1] - before[1]) / dt] }
         : null
-    throng.step(clock.elapsedTime, dt, viewer)
+    throng.step(clock.elapsedTime, dt, viewer, topology.cell)
+    now.current = clock.elapsedTime
+    ambience.scroll = feed(throng, clock.elapsedTime, [here[0], here[1], camera.position.y])
+    const people = throng.agents.map(({ position, walker }) => ({
+      position,
+      phone: !!walker.look.phone,
+    }))
+    retort.survey(people, viewer && here, clock.elapsedTime)
 
     throng.agents.forEach(({ walker, position, pose }, i) => {
       const group = groups.current[i]
@@ -38,10 +76,26 @@ export function Crowd({ throng }: { throng: Throng }) {
     })
   })
 
+  // A reader says sorry while looking round after a bump, else reacts to the feed now and then.
+  // An answer to the walker's remark comes first; a caller has nothing else to say aloud.
+  const said = (i: number) => {
+    const { reader, startledUntil } = throng.agents[i]
+    const answer = retort.line(i, now.current)
+    if (answer || !reader) return answer
+    return now.current < startledUntil ? apology(i, startledUntil) : reaction(i, now.current)
+  }
+
   return throng.agents.map((agent, i) => (
     <group key={i} ref={(group) => void (groups.current[i] = group)}>
-      {/* The agent is updated in place, so this reads the latest bump each frame. */}
-      <Cutout look={agent.walker.look} heed={() => agent.heedUntil} />
+      {/* The agent is updated in place, so these read the latest bump each frame. */}
+      <Cutout
+        look={agent.walker.look}
+        heed={() => Math.max(agent.heedUntil, retort.attention(i))}
+        scan={() => agent.startledUntil}
+      />
+      {agent.walker.look.phone && (
+        <Shout line={() => said(i)} height={BUBBLE * agent.walker.look.stature} />
+      )}
     </group>
   ))
 }

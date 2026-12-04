@@ -26,7 +26,7 @@ test('standing still is silent, on ground and in water', () => {
   assert.deepEqual(run(gait, 4, 'water', 0), [])
 })
 
-test('walking steps at 110 a minute, in the sound of the surface, and switches with it', () => {
+test('walking steps at 130 a minute, in the sound of the surface, and switches with it', () => {
   const gait = new Gait()
   enter(gait, 'stone', 0)
   const cues = [...run(gait, 4, 'stone', 6), ...run(gait, 4, 'wood', 6)]
@@ -44,15 +44,39 @@ test('in the air, nothing; landing from a jump, one step', () => {
 })
 
 test('entering the water plunges once, harder from a jump', () => {
-  const step = enter(new Gait(), 'water', -2)
-  const jump = enter(new Gait(), 'water', -5)
+  const from = (fall: number) => {
+    const gait = new Gait()
+    enter(gait, 'stone', 0)
+    return enter(gait, 'water', fall)
+  }
+  const step = from(-2)
+  const jump = from(-5)
   assert.ok(step?.kind === 'plunge' && jump?.kind === 'plunge' && jump.strength > step.strength)
 })
 
-test('wading splashes at the walking pace, 110 a minute', () => {
+test('wading splashes at the walking pace, 130 a minute', () => {
   const gait = new Gait()
+  enter(gait, 'stone', 0)
   enter(gait, 'water', -2)
   const cues = run(gait, 10, 'water', 6)
   assert.ok(Math.abs(cues.length - (WALK_BPM / 60) * 10) <= 1, `${cues.length} splashes in 10 s`)
   assert.ok(cues.every((c) => c === 'water'))
+})
+
+test('crossing a domain boundary rings the new domain once, at once', () => {
+  const gait = new Gait()
+  assert.equal(enter(gait, 'stone', 0), null, 'the start is not a crossing')
+  run(gait, 1, 'stone', 6)
+  const onto = enter(gait, 'wood', 0)
+  assert.deepEqual(onto, { kind: 'step', footing: 'wood' })
+  // No second ring while staying on the planks, even standing still.
+  assert.deepEqual(run(gait, 2, 'wood', 0), [])
+  // A jump that lands where it left crosses nothing; a soft landing is silent.
+  run(gait, 0.5, null, 6)
+  assert.equal(enter(gait, 'wood', -1), null)
+  // Through the air into the water is a crossing: a plunge.
+  run(gait, 0.3, null, 6)
+  assert.equal(enter(gait, 'water', -3)?.kind, 'plunge')
+  // And out again onto the paving: one stone step.
+  assert.deepEqual(enter(gait, 'stone', 0), { kind: 'step', footing: 'stone' })
 })

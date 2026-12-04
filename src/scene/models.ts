@@ -1,4 +1,4 @@
-import { Box3, DoubleSide, Matrix4, NoBlending, ShaderMaterial, Vector3 } from 'three'
+import { Box3, DoubleSide, Matrix4, MeshBasicMaterial, NoBlending, Vector3 } from 'three'
 import type { BufferGeometry, Material, Mesh, MeshStandardMaterial, Object3D, Texture } from 'three'
 import type { Flora } from './flora.ts'
 import { toon } from './toon.ts'
@@ -6,21 +6,27 @@ import { toon } from './toon.ts'
 /**
  * What the ink pass draws in place of a leaf card when it gathers normals:
  * the same cut-out, a camera-facing normal (so cards crossing each other make
- * no creases), and alpha 0 to tell the shader "foliage: ink lightly".
+ * no creases), and alpha 0 to tell the shader "foliage: ink lightly". Built on
+ * a stock material rather than a hand-written shader, so it is instanced and
+ * bent round the torus (curvature.ts) exactly as the painted leaves are.
  */
-function leafNormals(map: Texture): ShaderMaterial {
-  return new ShaderMaterial({
-    uniforms: { map: { value: map } },
-    // A hand-written shader must place instanced copies itself.
-    vertexShader: `varying vec2 vUv; void main() { vUv = uv; vec4 p = vec4(position, 1.0);
-      #ifdef USE_INSTANCING
-        p = instanceMatrix * p;
-      #endif
-      gl_Position = projectionMatrix * modelViewMatrix * p; }`,
-    fragmentShader: `uniform sampler2D map; varying vec2 vUv; void main() { if (texture2D(map, vUv).a < 0.5) discard; gl_FragColor = vec4(0.5, 0.5, 1.0, 0.0); }`,
+function leafNormals(map: Texture): Material {
+  const material = new MeshBasicMaterial({
+    map,
+    alphaTest: 0.5,
     side: DoubleSide,
+    // Alpha is a flag here, not transparency: it must reach the buffer as written.
     blending: NoBlending,
+    toneMapped: false,
   })
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <dithering_fragment>',
+      'gl_FragColor = vec4(0.5, 0.5, 1.0, 0.0);',
+    )
+  }
+  material.customProgramCacheKey = () => 'leaf-normals'
+  return material
 }
 
 /** One mesh of a model, ready to be instanced. */
@@ -28,7 +34,7 @@ export interface Part {
   geometry: BufferGeometry
   material: Material
   /** stands in for `material` in the ink pass's normal buffer */
-  ink?: ShaderMaterial
+  ink?: Material
   /** takes the geometry into the unit frame: on the origin, 1 tall, z up */
   matrix: Matrix4
 }

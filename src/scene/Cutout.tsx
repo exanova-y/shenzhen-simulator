@@ -2,15 +2,19 @@ import { Suspense, useRef } from 'react'
 import type { ReactNode } from 'react'
 import type { Group } from 'three'
 import type { Look } from '../street/looks.ts'
-import type { Speaker } from '../street/dialogue.ts'
+import type { Speaker } from '../street/timeline.ts'
 import { Expression } from './Expression.tsx'
 import { Drape } from './Drape.tsx'
 import { Eyes } from './Eyes.tsx'
 import { Gaze } from './Gaze.tsx'
 import { FACE, HEAD } from './figure.ts'
 import { Hair } from './Hair.tsx'
+import { Headwear, Shawl } from './Headwear.tsx'
 import { Near } from './Near.tsx'
 import { Paint } from './Paint.tsx'
+import { Astride, Reach } from './Astride.tsx'
+import { Phone } from './Phone.tsx'
+import { useGlow, Wash } from './Glow.tsx'
 import { Speech } from './Speech.tsx'
 
 const INK = '#15161a'
@@ -20,6 +24,8 @@ const SIDES = [-1, 1]
 // Hair is modelled on a unit skull; a touch larger than the head keeps it from sinking in.
 const HAIR_FIT = 1.04
 const SEAT_DROP = 0.24
+// rad; how far a head hangs over a phone held below the chin
+const READING_BOW = 0.45
 // Figure metres: where a speech bubble's pointer ends, a hand's width above the hair.
 const BUBBLE = 1.75
 // Metres. Further off than this a face is a few pixels, not worth its dozen draw calls.
@@ -39,6 +45,12 @@ interface CutoutProps {
   speaker?: Speaker
   /** clock time until which they look at the viewer, e.g. after being bumped */
   heed?: () => number
+  /** clock time until which the head sweeps round, e.g. a phone reader who walked into someone */
+  scan?: () => number
+  /** hanging by the hands: both arms straight up beside the head */
+  hanging?: boolean
+  /** astride a moped: seated, feet down on a floorboard, hands forward on the grips */
+  riding?: boolean
   children?: ReactNode
 }
 
@@ -59,26 +71,39 @@ function Legs({ look, seated }: { look: Look; seated: boolean }) {
     </group>
   ))
 }
-
-export function Cutout({ look, seated = false, speaker, heed, children }: CutoutProps) {
+export function Cutout(props: CutoutProps) {
+  const { look, speaker, heed, scan, hanging, riding = false, children } = props
+  const seated = riding || !!props.seated
   const head = useRef<Group>(null)
+  // A feed cuts between clips; a call holds one steady screen, so only readers flicker.
+  const glow = useGlow(look.phone === 'reading')
+  // A yarmulke sits on the hair; everything else worn on the head hides it.
+  const covered = !!look.headwear && look.headwear.kind !== 'kippah'
   return (
     <group scale={look.stature}>
-      <Legs look={look} seated={seated} />
+      {riding ? <Astride look={look} /> : <Legs look={look} seated={seated} />}
       {/* Sitting lowers everything above the legs by their height. */}
       <group position-z={seated ? -SEAT_DROP : 0}>
-        {SIDES.map((side) => (
-          <group key={side}>
-            <mesh position={[0, side * 0.33, 0.55]} rotation-x={UPRIGHT + side * 0.25}>
-              <cylinderGeometry args={[0.075, 0.085, 0.36, 8]} />
-              <Paint color={look.top} />
-            </mesh>
-            <mesh position={[0, side * 0.39, 0.36]}>
-              <icosahedronGeometry args={[0.085, 1]} />
-              <Paint color={look.skin} />
-            </mesh>
-          </group>
-        ))}
+        {/* On a phone, the right arm (−y) is drawn by Phone instead. */}
+        {SIDES.filter((side) => !(look.phone && side < 0)).map((side) =>
+          riding ? (
+            <Reach key={side} look={look} side={side} />
+          ) : (
+            <group key={side}>
+              <mesh
+                position={hanging ? [0, side * 0.47, 1.2] : [0, side * 0.33, 0.55]}
+                rotation-x={hanging ? UPRIGHT : UPRIGHT + side * 0.25}
+              >
+                <cylinderGeometry args={[0.075, 0.085, hanging ? 1 : 0.36, 8]} />
+                <Paint color={look.top} />
+              </mesh>
+              <mesh position={hanging ? [0, side * 0.47, 1.75] : [0, side * 0.39, 0.36]}>
+                <icosahedronGeometry args={[0.085, 1]} />
+                <Paint color={look.skin} />
+              </mesh>
+            </group>
+          ),
+        )}
         <mesh position={[0, 0, 0.53]} rotation-x={UPRIGHT} castShadow>
           <cylinderGeometry args={[0.24, 0.33, 0.56, 12]} />
           <Paint color={look.top} />
@@ -87,26 +112,43 @@ export function Cutout({ look, seated = false, speaker, heed, children }: Cutout
         <Gaze
           pivot={head}
           heed={heed}
+          scan={scan}
           mode={look.tracks ? 'track' : look.glances ? 'glance' : undefined}
+          bow={look.phone === 'reading' ? READING_BOW : 0}
         >
           <mesh position={[0, 0, HEAD.height]} scale={HEAD.radii} castShadow>
             <icosahedronGeometry args={[1, 3]} />
             <Paint color={look.skin} />
           </mesh>
-          <group
-            position={[0, 0, HEAD.height]}
-            scale={HEAD.radii.map((r) => r * HAIR_FIT) as [number, number, number]}
-          >
-            <Suspense fallback={null}>
-              <Hair style={look.hair} color={look.hairColor} />
-            </Suspense>
-          </group>
+          {look.headwear && <Headwear worn={look.headwear} />}
+          {covered ? null : (
+            <group
+              position={[0, 0, HEAD.height]}
+              scale={HEAD.radii.map((r) => r * HAIR_FIT) as [number, number, number]}
+            >
+              <Suspense fallback={null}>
+                <Hair style={look.hair} color={look.hairColor} />
+              </Suspense>
+            </group>
+          )}
           <Near range={FACE_RANGE} position={[FACE.x, 0, FACE.z]}>
             <Eyes look={look} />
             <Expression look={look} speaker={speaker} />
           </Near>
+          {/* Only a phone held out to read lights the face; at the ear the screen faces the cheek. */}
+          {look.phone === 'reading' && glow && (
+            <Near range={FACE_RANGE}>
+              <Wash glow={glow} />
+            </Near>
+          )}
+          {/* A phone at the ear goes where the head goes. */}
+          {look.phone === 'call' && <Phone use="call" look={look} />}
         </Gaze>
-        {look.hairFall ? <Drape fall={look.hairFall} color={look.hairColor} head={head} /> : null}
+        {look.phone === 'reading' && <Phone use="reading" look={look} lit={glow?.screen} />}
+        {look.headwear && <Shawl worn={look.headwear} />}
+        {look.hairFall && !covered ? (
+          <Drape fall={look.hairFall} color={look.hairColor} head={head} />
+        ) : null}
         {speaker && <Speech speaker={speaker} height={BUBBLE} />}
         {children}
       </group>

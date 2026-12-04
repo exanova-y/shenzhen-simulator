@@ -65,6 +65,17 @@ const RECIPES: Record<Material, Recipe> = {
   grass: { filter: 'bandpass', band: 2500, q: 0.6, peak: 0.16, attack: 0.03, length: 0.16 },
   // Hedge tops and crowns: a dry crunch of leaves.
   foliage: { filter: 'highpass', band: 3000, q: 0.7, peak: 0.2, attack: 0.01, length: 0.22 },
+  // Corrugated galvanised tin: a bright clang that rings, over the low boom of
+  // the whole sheet flexing between purlins.
+  metal: {
+    filter: 'bandpass',
+    band: 2600,
+    q: 7,
+    peak: 0.5,
+    attack: 0.002,
+    length: 0.28,
+    thud: [62, 0.2, 0.45],
+  },
 }
 
 /** Plays one step on `material` into `out`. */

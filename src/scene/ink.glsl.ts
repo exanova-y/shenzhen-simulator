@@ -16,7 +16,7 @@ export const fragment = /* glsl */ `
   uniform float stroke; // line half-width in device pixels
   uniform vec3 ink;
   uniform mat4 inverseProjection;
-  uniform vec3 haze;
+  uniform sampler2D tSky; // the sky alone, which distant things dissolve into
   uniform vec2 hazeRange; // metres where the fade begins and is complete; (0, 0) for none
   varying vec2 vUv;
 
@@ -57,28 +57,31 @@ export const fragment = /* glsl */ `
     float l = inverseDepth(uv - dx), r = inverseDepth(uv + dx);
     float d = inverseDepth(uv - dy), u = inverseDepth(uv + dy);
     float curvature = abs(l + r - 2.0 * c) + abs(d + u - 2.0 * c);
-    float depthEdge = smoothstep(0.02, 0.07, curvature / max(max(max(l, r), max(d, u)), 1e-7));
-
     vec3 n = normalAt(uv);
     float bend = 4.0 - dot(n, normalAt(uv - dx)) - dot(n, normalAt(uv + dx))
                      - dot(n, normalAt(uv - dy)) - dot(n, normalAt(uv + dy));
     float normalEdge = smoothstep(0.25, 0.8, bend);
+
+    float depthEdge = smoothstep(0.02, 0.07, curvature / max(max(max(l, r), max(d, u)), 1e-7));
 
     // Foliage is flagged with alpha 0 in the normal buffer. Every leaf edge is
     // a depth step, so full-strength ink there would black out the crown.
     float line = max(depthEdge, normalEdge) * mix(0.3, 1.0, texture2D(tNormal, vUv).a);
     vec3 color = texture2D(tColor, vUv).rgb;
     // Faint paper tooth so flat fills do not look digital.
-    color *= 1.0 - 0.05 * noise(pixel / (1.5 * stroke));
+    float tooth = 1.0 - 0.05 * noise(pixel / (1.5 * stroke));
+    color *= tooth;
     color = mix(color, ink, line * 0.95);
 
-    // Distance haze, over paint and ink alike. Measured to the nearest surface
-    // around the pixel, so a line drawn just outside a far silhouette, on the
-    // sky, fades with the thing it outlines.
+    // Distance haze, over paint and ink alike: a fade into the sky behind, so
+    // that where things stop being drawn there is no edge to see. Measured to
+    // the nearest surface around the pixel, so a line drawn just outside a far
+    // silhouette, on the sky, fades with the thing it outlines.
     float nearest = 1.0 - max(max(c, max(l, r)), max(d, u));
     if (hazeRange.y > 0.0 && nearest < 1.0) {
       vec4 view = inverseProjection * vec4(vUv * 2.0 - 1.0, nearest * 2.0 - 1.0, 1.0);
-      color = mix(color, haze, smoothstep(hazeRange.x, hazeRange.y, length(view.xyz / view.w)));
+      vec3 sky = texture2D(tSky, vUv).rgb * tooth;
+      color = mix(color, sky, smoothstep(hazeRange.x, hazeRange.y, length(view.xyz / view.w)));
     }
     gl_FragColor = vec4(color, 1.0);
     #include <colorspace_fragment>

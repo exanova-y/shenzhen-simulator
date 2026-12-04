@@ -3,6 +3,11 @@
 All models are by Quaternius, licensed CC0 1.0, downloaded from Poly Pizza.
 No species-accurate models exist in these packs; each is the closest form.
 
+The plant files are slimmed by `pnpm models:slim` (scripts/slim.ts): normal,
+occlusion and roughness maps removed (the toon paint never reads them), colour
+maps shrunk to 256 px (bark) and 512 px (leaves) as WebP, and vertices
+quantized. Re-running it on a fresh download from the pages below reproduces them.
+
 | File              | Stands for                          | Original            | Page                            |
 | ----------------- | ----------------------------------- | ------------------- | ------------------------------- |
 | banyan.glb        | Chinese banyan (Ficus microcarpa)   | Twisted Tree 3      | https://poly.pizza/m/8oraKn9m0x |

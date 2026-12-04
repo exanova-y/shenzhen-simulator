@@ -4,7 +4,7 @@ import { Suspense, useMemo, useRef } from 'react'
 import type { InstancedMesh } from 'three'
 import { apart } from '../physics/torus.ts'
 import type { Plant, Species } from '../street/species.ts'
-import { FLORA } from './flora.ts'
+import { DETAIL_RANGE, DETAIL_RANGE_TORUS, FLORA } from './flora.ts'
 import type { Detail } from './flora.ts'
 import { prepare } from './models.ts'
 import type { Part } from './models.ts'
@@ -56,11 +56,13 @@ function Stand({ species, plants, detail, parts }: StandProps) {
 
   useFrame(({ camera }) => {
     // Street x east / y north / z up is world x / −z / y (see Scene.tsx).
+    const range = topology.cell ? DETAIL_RANGE_TORUS : DETAIL_RANGE
     const levels = plants.map(({ position: [x, y, z] }) =>
       level(
         detail,
-        apart(camera.position.x - x, camera.position.y - z, camera.position.z + y, topology.period),
+        apart(camera.position.x - x, camera.position.y - z, camera.position.z + y, topology.cell),
         !!parts,
+        range,
       ),
     )
     const state = levels.join('')

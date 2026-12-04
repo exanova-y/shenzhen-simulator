@@ -332,3 +332,735 @@
 - Walking cadence is 110 steps a minute (was 1.5 Hz = 90), running 180; wading splashes keep
   the walking pace. `WALK_BPM` and `RUN_BPM` in `gait.ts`.
 - The leaves' rustle fades out while the walker stands in the canal or lake (`cues.immerse`).
+
+## 2026-12-03 — Guzey's haircut
+
+- Guzey's hair is now the close `crop` rather than the longer `parted` model.
+
+## 2026-12-03 — Remembered location
+
+- While walking, the position and view direction are saved to the browser every minute and when
+  the page is left or reloaded (`physics/waypoint.ts`). Entering walk mode starts there; a saved
+  place outside the 500 m × 500 m slab is ignored. Reloading while walking reopens in walk mode.
+- Height is not saved: someone who was flying comes back on the ground below.
+
+## 2026-12-03 — Torus without seams along the mall
+
+- The repeating cell is now 360 m of the mall, aligned with its axis and as wide as the map
+  (`cellOf` in `physics/torus.ts`), instead of the whole 500 m square. 360 m is a multiple of the
+  30 m planter spacing, the 90 m tree-species cycle and the paving's 2.4 m grid, so planters,
+  avenue, paving bands and canal carry on across the seams; the cell starts 36 m in, clear of
+  the cut-off buildings at the map's north edge.
+- Every render on the torus is clipped to the cell (`walls`, renderer clipping planes), so the
+  copies meet edge to edge instead of overlapping.
+- The walker wraps in the cell's frame; footstep speed is measured before wrapping.
+- `scene/keyboard.ts` takes the key helpers out of `WalkControls.tsx`.
+- `tests/torus.test.ts`: 6 tests against the real street's cell.
+
+## 2026-12-03 — Domain crossings and a sound readout
+
+- Each surface is a domain. Moving within one steps at 110 bpm; crossing into another sounds
+  the new one once, immediately (a plunge for water), then a full stride passes before the next.
+  A jump that lands in the domain it left is not a crossing.
+- `Readout.tsx` prints the sound model under the HUD in Walk mode: domain, speed, cadence, last
+  cue with a running count, leaves gain and audio state (`acoustics/telemetry.ts`).
+- `acoustics/footfall.ts` takes the per-frame sound logic out of `WalkControls.tsx`.
+- Removed a stray `dddd` line from `Water.tsx` that stopped the app loading.
+
+## 2026-12-03 — Jensen speaks
+
+- Jensen, at the bow of his boat, says one of eight of his well-known lines
+  every so often (`street/monologue.ts`), with a speech bubble and a talking
+  mouth, as the lakeside pair have.
+- Scripts share `street/timeline.ts`; `street/voice.ts` (`said`) answers for
+  every speaker, so `Speech` and `Articulation` serve anyone.
+
+## 2026-12-03 — Recorded steps and splashes; no ambience
+
+- Walking cadence 130 steps a minute (was 110).
+- Removed the rustling leaves, the sound field (`field.ts`) and its tests: the only sounds
+  left are the walker's own.
+- Pavement steps (stone, concrete, asphalt) replay four takes cut from a CC0 recording of
+  footsteps on concrete slabs; splashes replay four takes from a public-domain recording.
+  `acoustics/bank.ts` picks a different take each time and varies its speed by ±6 %.
+  A wading stride is a quiet take cut to 0.5 s; a plunge plays whole, louder and lower with
+  strength. Planks, grass and leaves are still synthesised. The synthesised splash is gone.
+- `leaves.mp3` and `water.mp3` are no longer played but remain in `public/sounds`.
+
+## 2026-12-03 — Finnegans Wake, Jensen's leather
+
+- Yudhister holds Finnegans Wake in his left hand: a smaller green book with a
+  hand-lettered cover and a wavy "riverrun" line. Both his books share `Book`.
+- Jensen's jacket and sleeves are pebbled black leather, from ambientCG
+  Leather 031 (CC0). The colour map is greyed and contrast-stretched so the
+  jacket colour tints it, and the normal map breaks the cel bands into grain.
+  `Paint` takes a `normalMap`, and `textures.ts` loads photo tiles (`photo`).
+
+## 2026-12-03 — Spawn on the lake shore
+
+- A first visit to walk mode starts on the east shore of the lake, about 6 m south of Alexey and
+  Yudhister, looking north along the bank (was the south end of the mall). A remembered location
+  still takes precedence.
+
+## 2026-12-03 — Climbing trees
+
+- Face a tree trunk and hold W to climb it (1.4 m/s). S climbs down (2.2 m/s),
+  and with neither held you cling (`physics/climb.ts`, `Relief.grip`).
+- Trees whose crown clears a walker's head (banyan, camphor, orchid, palm)
+  have a floor of boughs in the lower crown: 0.6 of the crown radius up, 0.8
+  of it wide. Their trunks end there, so a climb comes out among the leaves.
+  Orange trees are climbed to their top.
+- Solids can overhang (`Solid.bottom`): a crown is a wall only between your
+  feet and the top of your head, so you can still walk beneath it.
+- Trunks are now `wood` underfoot; the boughs are `foliage`.
+- Mouse-drag look moved to `scene/dragLook.ts`, which brings `WalkControls`
+  back under the 200-line limit. `tests/climb.test.ts`: 4 tests.
+
+## 2026-12-03 — Headwear and Yudkowsky
+
+- `Look.headwear` and `scene/Headwear.tsx`: hijab (a shell with a face opening, and a shawl on
+  the shoulders), turban (a bulb with two crossing bands), keffiyeh (white cloth over the crown
+  falling to the shoulders, under a doubled black cord) and yarmulke (a cap on the hair).
+  All but the yarmulke replace the hair. They turn with the head.
+- Eight pedestrians wear one, set by index in `crowd.ts` so nobody else's looks changed:
+  two yarmulkes, two turbans, two hijabs, two keffiyehs.
+- `Yudkowsky.tsx`: a third sitter on the lake's edge (a third seat in `water.ts`) in a black
+  wide-brimmed hat, black coat over a white shirt, beard and sidelocks.
+- `Paint` takes `doubleSided` for open cloth.
+- Jensen gains a ninth line: "My friend, do you have sufficient VRAM?"
+
+## 2026-12-03 — Jensen's boat, jacket and nod
+
+- `Cargo.tsx` fills the lake boat: three server cabinets under the canopy (fronts drawn on a
+  canvas in `hardware.ts`, status lights that flicker), graphics cards stacked at the stern,
+  bow and on 
+
+, circuit boards leaning on the cabinets and lying on the roof.
+- The jacket uses `Leather.tsx`, a lit glossy material instead of flat cel paint, in a lighter
+  charcoal with the grain drawn about twice as large and its relief deepened; wider lapels,
+  a ribbed hem and slanted pocket zips added.
+- `Nod.tsx`: his head dips twice when the viewer comes within 9 m; leaving past 12 m re-arms it.
+
+## 2026-12-03 — Leaf outlines follow the curved torus
+
+- The material that stands in for leaf cards in the ink pass's normal buffer was a hand-written
+  shader, which `curvature.ts` skips, so on the curved torus the outlines of modelled trees would
+  have been drawn where the trees stood before bending (about 10 m off at 80 m). It is now built
+  on a stock material and bends with everything else. Not checked in a browser.
+
+## 2026-12-03 — Flat-style leather; hat over the hair
+
+- Jensen's jacket moved to `Jacket.tsx` and no longer uses a photographed grain or a glossy
+  material (`Leather.tsx` removed, leather textures no longer loaded). It is flat black with
+  unlit, hard-edged streaks of shine on the chest, shoulders and sleeves, plus epaulettes with
+  snaps, cuff seams and a belt buckle: how a flat cartoon shows glossy leather.
+- Yudkowsky's hair is cropped (`crop`) and his hat is wider, oval and pulled down over the
+  crown, so no hair stands above the brim; it shows below it at the back.
+
+## 2026-12-03 — Faster LOD 2
+
+- The six plant models went from 11.4 MB to 1.2 MB (`scripts/slim.ts`,
+  `pnpm models:slim`, glTF-Transform + sharp, dev-only). Normal, occlusion and
+  roughness maps are removed (about 5.5 MB the toon paint never read). Bark is
+  shrunk to 256 px and leaves to 512 px as WebP (EXT_texture_webp). Vertices
+  are quantized (KHR_mesh_quantization). three.js reads both natively.
+- Bounds match the originals to within 0.002%. Checked in Chrome: every model
+  loads and renders; see `examples/lod2-slim.png`.
+
+## 2026-12-03 — Recorded grass and bushes
+
+- Walking on a planter lawn replays four takes of a CC0 recording of boots on grass; walking
+  on hedge tops and tree crowns replays four 0.45 s bursts cut from a CC0 recording of walking
+  through dry bushes. Both replace the synthesised sounds; only planks are synthesised now.
+
+## 2026-12-03 — Jensen watches you
+
+- Jensen's head tracks the player within 15 m of him (`Gaze` with
+  `mode="track"` and the new `range` prop). It wraps his `Nod`, so a greeting
+  nod dips towards you rather than straight ahead.
+
+## 2026-12-03 — Reflective black jacket
+
+- Removed the grey highlight shapes from Jensen's jacket. The hide is now near-black
+  (`#08080a`) `meshPhysicalMaterial` with a full clear coat, reflecting `reflection.ts`: a
+  canvas-painted panorama that is dark all round with two light panels and a sun. A bright sky
+  all round was tried first and turned the jacket silver.
+- Body and belt have 28 sides so the reflection is smooth and the two no longer intersect.
+
+## 2026-12-03 — Curved torus: seams, bubbles, culling
+
+- The torus street is drawn bent (320 m along the mall, 640 m across), with large meshes refined
+  to 6 m triangles so the ground bends; that work had no entry here.
+- Seams: copies were cut by the renderer's clipping planes, which act where a surface is drawn.
+  Bending draws far things nearer, so each copy stopped short of its neighbour: a strip about 6 m
+  wide at 250 m across, wider along the mall. Curved materials now cut in the fragment shader by
+  where the surface is on the flat street.
+- A neighbouring copy was skipped when the flat cell was off screen, though its bent shape could
+  reach into view. The test now uses a box round the bent cell (`bentBox` in `images.ts`).
+- Speech bubbles' ink material is built on a stock material, so bubbles bend with their speakers.
+- The bend's sum lives in `physics/bend.ts` with four tests; the shader repeats it.
+- Still open: three.js culls each mesh by its flat position, so small things can drop out near
+  the top of the screen when looking steeply down. Nothing here was checked in a browser.
+
+## 2026-12-03 — Torus curved inwards
+
+- The bend is inverted: the viewer stands inside the torus, so the street climbs away and curls
+  overhead into the haze, as in Inception, instead of falling over a horizon. Same radii (320 m
+  along, 640 m across); the tallest tower (292 m) stops short of the axis, and anything taller is
+  held 5 m from it rather than turning inside out.
+- Per-mesh frustum culling is off while the world is bent and back on when it is flat: it tests
+  flat positions, and the bend lifts distant people and trees into view. Whole copies of the cell
+  are still skipped when their bent box is off screen.
+- Not checked in a browser.
+
+## 2026-12-03 — Phones
+
+- Half the crowd is on their phones (`Look.phone`, assigned by position in
+  `crowd.ts`: exactly 15 of 30, spread across the origin groups). Nine are
+  reading, with the phone held out below the chin and the head bowed (`Gaze`
+  `bow`). Six are on calls, with the phone at the ear inside the head's pivot.
+- `Phone.tsx` draws the raised right arm, the mitten hand and a 0.32 m phone
+  gripped at its lower end. A life-size phone would vanish in the 17 cm hand.
+- People on their phones don't glance at you, but a bump still makes them look up.
+
+## 2026-12-03 — Published at adiabatic.garden/walk
+
+- Built with `pnpm exec vite build --base=/walk/` and copied to `../garden/walk/`, which the garden
+  site passes through; pushing that repo deploys it.
+- Sound clips and the favicon were addressed from the site root and would have been missing under
+  `/walk/`; they now follow the base path like the models and textures.
+
+## 2026-12-03 — Gliding on the torus
+
+- On the torus, double-tap Space spreads a wing (`physics/aerofoil.ts`): a point mass under
+  L = ½ρV²S·C_L and D = ½ρV²S·(C_D0 + k·C_L²), integrated in wind axes at 240 Hz substeps.
+  Stall speed 16 m/s sits between the walk (6) and the run (24), so only a run takes off.
+- Pitch follows the gaze (angle of attack = pitch + 0.1 rad incidence − path angle); heading
+  follows by a coordinated bank; S is the airbrake; a second double tap folds the wing.
+- `physics/flight.ts` moves the glide through the relief and crowd, takes speed on walls,
+  lands on any floor. The readout shows airspeed, α, bank, load factor, L/D and frame time.
+- `tests/aerofoil.test.ts`: walk launch hops < 1.5 s; run launch climbs > 5 m, > 6 s, > 120 m;
+  steady L/D 10–16; airbrake steepens; turns follow the gaze; < 50 µs per frame.
+
+## 2026-12-03 — Glide from the air
+
+- On the torus, a double tap of Space in the air (hovering, falling, on a trunk) now spreads the
+  wing instead of dropping; gliding, it folds the wing and you fall. From the ground a walk's
+  double tap is still powered flight and a run's is a take-off (`flight.ts` `wingTap`).
+- The wing is pitch-stable: angle of attack is capped at the stall, so a wing spread at zero
+  airspeed noses over, dives about 40 m and recovers into a glide rather than falling stalled.
+- `tests/wingtap.test.ts`: the four cases, and a 60 m hover glides > 15 s.
+
+## 2026-12-03 — Ziplines between roofs
+
+- `street/ropeway.ts`: one building in ten (seeded) strings a cable to a lower roof 40–320 m
+  away at a mean grade of 6–60 %, over the roofs between with 9 m to spare; no roof holds two
+  masts; masts stay inside the torus's cell. On this map: four cables, 43 m to 229 m.
+- `physics/trolley.ts`: a point mass on the cable under gravity, rolling resistance, air drag,
+  a hand brake (S) and a spring arrester at the low mast. E clips on within 1.6 m of raised
+  hands and lets go; Space also lets go.
+- `scene/Ropeway.tsx` draws cable, masts and a trolley that follows the rider. The walk
+  camera's resume-and-save effect moved to `scene/resume.ts` to keep WalkControls under 200 lines.
+- `tests/ropeway.test.ts`: count, distinct roofs, monotone descent, clearance, every ride
+  arrives at about 2 m/s, the brake holds, < 50 µs per frame.
+
+## 2026-12-03 — Torus on by default, with a horizon
+
+- The torus is on in Walk mode unless switched off, and the choice is remembered.
+- Nothing past 364 m (as drawn, round the bend) is rendered; things dissolve from 130 m into the
+  sky itself rather than a flat horizon colour (`physics/horizon.ts`, a sky-only target in
+  `InkPass.tsx`, a far cut in `curvature.ts`). `haze.ts` is gone. The reach was 470 m.
+- Per-mesh culling is back while bent (`cull.ts`): a ball round each mesh is bent with it and
+  tested against the frustum, the horizon, and a three-pixel size limit. The decision is made
+  once per copy per frame and serves both the paint and the normal pass.
+- The shadow map is rendered on its own, once, before the copies, so culling the picture does not
+  remove shadows of things behind you; casters under half a shadow texel are left out.
+- Plant detail ranges on the torus are 60 m and 150 m (80 m and 240 m flat).
+- `Paint` shares one material per distinct paint instead of making one per mesh.
+- The Walk readout gained a `drawn` line: renders per pass, draw calls, triangles, submit time.
+- Measured in Chrome on an Apple M3, 1689 × 865 at 2.2×, standing on the mall: torus went from
+  88 ms a frame (2503 calls, 8.0 M triangles) to about 61 ms (1323 calls, 6.7 M); flat mode was
+  38 to 53 ms over the same session, while other work was changing the scene, so read the figures
+  as rough. Neither mode reaches 60 fps at this size.
+
+## 2026-12-03 — Help button
+
+- The top-right "Hide/Show text" toggle is now "Help (H)". The HUD (views, detail, weather, sound
+  and torus, controls text, debug readout) is closed by default and opens as a black panel at
+  30 % transparency with square corners. Its open/closed state is remembered under `help`.
+
+## 2026-12-03 — A quarter of roofs, and executives on the lines
+
+- Share raised from 10 % to 25 %: ten cables. A roof still launches one cable but may now
+  receive several. A cable's own buildings block it only at their top decks, which lets the
+  292 m 赛格广场 launch a 276 m line. Hand brake raised to 0.8 so it holds on the steepest cable.
+- Five executives in white shirts and ties ride the lines (`physics/commute.ts`,
+  `street/executives.ts`, `scene/Executives.tsx`); `Cutout` gained a `hanging` pose.
+- Checked in a headless browser: clip-on prompt, a ride across the mall, an executive passing
+  (`examples/zipline-*.png`).
+
+## 2026-12-03 — "Swing by anytime!"
+
+- A sign beside each zipline's launch mast (`scene/invitation.ts`, mounted in `Ropeway.tsx`):
+  a cartoon executive hanging from the trolley bar with a speech bubble, and "E to clip on".
+  Unlit, like the shop boards. E was already the key that clips on and lets go.
+
+## 2026-12-03 — Five rooftop shacks
+
+- The five salvage shacks of old electronics are in the scene: `Shacks` mounted in `Scene.tsx`,
+  their walls, lintel, roof, floor and fittings added to the relief (`furniture` in
+  `physics/enclosure.ts`), and `Occupancy.tsx` sets `ambience.enclosed` so steps take on the tin
+  room's reverb inside. Placement keeps off masts, the solar-row sites and the torus seams.
+- `scene/Stock.tsx` (was imported but missing) and `scene/shelving.ts`: four shelf tiers on the
+  back wall, one line of each trader's stock per tier, labelled; screens as CRT casings with
+  glass, boards as textured slabs racked three deep, everything else as cartons in the
+  trader's colour. A spare line or a set on test stands on the bench. About nine draw calls
+  for all five shacks.
+- Fixed: shack spots were shuffled with a random sort comparator, which draws a different
+  number of random values per engine, so Node and Chrome placed the shacks differently.
+  Now a Fisher–Yates shuffle.
+- Fixed: roofs are drawn with a 0.9 m cap slab, but walkers, masts and cables stood at the bare
+  building height, 0.9 m inside it. `massing.ts` now exports `CAP` and `surface(building)`;
+  relief, ropeway masts and decks (so the solar rows and executives' landings too) and the
+  shacks use it.
+- `Executives.tsx` caught up with `commute()`'s new signature (all staff at once, with a
+  random source), which had left the page blank: hanging while riding or gliding, standing
+  on a roof, hidden indoors. `ropeway.test.ts` checks that every executive lands.
+- `Substation`'s parameter properties rewritten as fields (`erasableSyntaxOnly`).
+- `tests/shacks.test.ts`: five shacks on five roofs, clear of masts and rows, open doorway.
+- Screenshots: `examples/shack-door.png`, `examples/shack-phones.png`.
+
+## 2026-12-03 — The executives' Markov chain, seen and tested
+
+- `street/routine.ts` gained `occupancy()`: the long-run share of *time* at each activity
+  (πᵢ·hᵢ normalised), alongside `stationary()`, which counts transitions. The stationary
+  distribution over ride, roof, chat, office, glide is exactly 7 : 7 : 3 : 14 : 2 out of 33.
+- `tests/routine.test.ts`: rows sum to 1, `next()` draws each transition with its probability,
+  π = πP and equals the hand-solved 7 : 7 : 3 : 14 : 2 / 33, time shares, and every chat or call
+  fits in its 60 s dwell.
+- Gliding executives now hang under a drawn wing (`scene/Glider.tsx`, 10.5 m², against
+  aerofoil.ts's 10 m²), not under nothing.
+- Roof chats and calls are shown: a bubble per line from `watercooler.spoken()` (until now
+  unused), and a phone at the ear on a call (a third mounted pose, hidden otherwise).
+- A chat's minute and lines start when the two colleagues meet, not while one is still
+  walking up to 30 m across the roof (`physics/commute.ts`).
+- `Shout` takes a `line()` getter instead of a scooter `Heckle`, so executives can use it too.
+
+## 2026-12-03 — Electric scooters
+
+- Nine helmeted riders on kick scooters weave along the crowd's lanes (`swerve.ts`, `fleet.ts`,
+  `Scooters.tsx`). Each one that reaches the end of its lane is replaced on a random lane, so the stream never stops.
+- A scooter whose lane passes within 1.3 m of the walker in the next 2.5 s honks twice
+  (`horn.ts`) and its rider shouts in Mandarin with English in the bubble (`Shout.tsx`, `shout.ts`). Once per approach.
+- A hit stops the scooter for 0.9 s, the rider complains, and the view wobbles for 1 s
+  (`jolt.ts`, `Shake.tsx`). WalkControls is untouched; scooters do not block the walker.
+- `cues.ts` gains an `alarms` channel; `crowd.ts` exports `routes`; bubble drawing moved to `bubble.ts`.
+- `tests/swerve.test.ts`. Screenshot: `examples/scooter-warning.png`.
+
+## 2026-12-03 — No black trails on the river (torus)
+
+- Cause: the basin walls are an inside-out extrusion whose lid (the cap at paving level) faces
+  down and was never meant to be seen. Its triangles are long slivers with nearly collinear
+  corners. On the torus each corner is bent on its own, which turned some slivers over to face up,
+  and they showed through the water as streaks of downward normals that the ink pass traced as
+  dotted black lines.
+- `Water.tsx` drops the lid (`uncapped`). The basin floor and walls are unchanged.
+- Removed the earlier `folds` gate ("lopsided" depth steps) from `ink.glsl.ts` and `InkPass.tsx`:
+  with the lid gone it made no visible difference, and it weakened depth lines across the whole torus.
+
+## 2026-12-03 — Stealing Jensen's GPU
+
+- Within 4 m of Jensen's card, "Steal Jensen's GPU (G)" is offered. Taken, the
+  card leaves his hand for good and he says only "I wish upon you ample doses of
+  pain and suffering.", on repeat (`street/custody.ts`, `voice.ts`, `Jensen.tsx`).
+- Within 4 m of any shop window (not a building entrance) with a card on hand,
+  "Resell the GPU for ¥9,800 (R)" is offered (`scene/Fence.tsx`).
+- I opens the inventory, top right: cards on hand and cash (`src/Pockets.tsx`).
+- `tests/custody.test.ts`.
+
+## 2026-12-03 — No outcome line after the phone remark
+
+- `Retort.tsx` no longer prints how the phone user took the remark ("They laugh it off and start
+  chatting −3"): their reply shows over their head, and the cost in the irresponsibility score.
+  The `summary` field in `retort.ts` and the `.retort .answer` style went with it.
+
+## 2026-12-03 — A louder scooter horn
+
+- The scooter horn is now AmishRob's CC0 small car horn honking twice (`horn-1.wav`) in place of
+  the faint e-bike beep, plus two more takes picked at random: etcd_09's car horn honked twice
+  (`horn-2.wav`, CC BY 3.0, credited in `public/sounds/SOURCES.md`) and craigsmith's vintage
+  "beep beep" (`horn-3.wav`, CC0).
+- `horn.ts`: peak gain 0.4 → 0.9, and the full-volume radius 3 m → 8 m, so a warning from 14 m
+  plays at about half volume instead of 9 %.
+
+## 2026-12-03 — "You climbed the tree. +6"
+
+- Climbing a tree shows "You climbed the tree. +6" at the bottom centre for 3 s (`Notice.tsx`),
+  from a `notice` the ledger now keeps beside the score (`street/conduct.ts`).
+
+## 2026-12-03 — "You fell off the tree. Skill issue."
+
+- After "You climbed the tree.", a free fall of 2 m or more while up a tree (letting go of the
+  trunk partway up, or walking off the boughs) lands with the notice "You fell off the tree.
+  Skill issue." and +1 on the irresponsibility score (`Ledger.fell`, `FALL`).
+- Not a fall: climbing down the trunk, hopping on the boughs, a drop off a planter, gliding off on
+  the wing or riding a zipline away.
+- `physics/tumble.ts` watches the walker each frame (called from `WalkControls.tsx`);
+  `Conscience.tsx` charges each fall. `tests/tumble.test.ts`: 6 tests, driving the real climb and
+  gravity.
+
+## 2026-12-03 — Civic loudspeaker post
+
+- A red civic-responsibility board (文明华强北 · 平安你我他) on the lake shore, with a pole carrying
+  two horn loudspeakers (`street/civic.ts`, `scene/Loudspeaker.tsx`, `scene/proclamation.ts`).
+  It is a solid the walker cannot pass through, placed clear of every crowd and scooter lane.
+- The loudspeakers play bodawei's CC0 recording of Huaqiangbei's public security announcement
+  (`public/sounds/psa.mp3`) every five minutes, level and pan following the walker
+  (`acoustics/airtime.ts`, `acoustics/broadcast.ts`; `Mixer.announce`, called from Soundscape).
+- `tests/airtime.test.ts`. Screenshot: `examples/civic-post.png`.
+
+## 2026-12-03 — More TikTok music: disco, and three Chinese pop styles
+
+- The phone songs move to `acoustics/songbook.ts` (plain data; `SONGS` in `street/vigil.ts` is
+  its length, now 8). `pop.ts` gained disco voices: octave-bouncing bass, open hats on the
+  offbeat, claps, a pumping pad, and flute (dizi-like, with vibrato) and pluck (guzheng-like,
+  pressed up into pitch) leads. The five chart loops are now more disco.
+- Three new originals in Chinese pop styles: 广场舞 disco (132 bpm, gong-mode flute), a Mandopop
+  disco on the Royal Road progression (王道进行) with a plucked hook, and 抖音-style electro
+  (minor, pumping pad, saw riff). No melody copies a real song.
+- Checked in Chrome: all eight render 5 s of continuous sound at one normalised level.
+- Not done: CC0 recordings from OpenGameArt (Funky House, Disco Bits, Funked Up) were approved
+  for download, but the download was blocked by this session's permission check.
+- The board is pared down to two slogans with their English, 文明华强北 (Civilised Huaqiangbei)
+  and 平安你我他 (Safety for you, me and everyone), over a smiling family of four holding hands,
+  drawn on the canvas. Screenshot: `examples/civic-board.png`.
+
+## 2026-12-03 — The Chinese bangers play more often
+
+- Songs now carry a `weight` (`acoustics/songbook.ts`); 广场舞, 王道 and 抖音 weigh 3, the five
+  generic chart/disco loops 1. `choose(u)` picks by weight, so the three Chinese songs play about
+  9 clips in 14 (64 %) instead of 3 in 8 (38 %), on walkers' phones (`street/scroll.ts`) and on
+  the rooftop guards' (`street/vigil.ts`).
+- `tests/songbook.test.ts`: the weights hold for a draw, for walkers scrolling, and for guards.
+- The family is now five (a grandmother joins) and drawn in warm brown instead of red.
+
+## 2026-12-03 — Cicadas in the trees, crickets in the shrubs
+
+- Near the planting the insects sing. Cicadas sit in the avenue trees' crowns (0.7 of height),
+  full level within 4 m and gone by 35 m, louder under a row of trees. Crickets sit along the
+  whole length of each planter bed and in the kumquat pots, full level within 1.5 m and gone by
+  12 m. Each chorus is panned toward its side.
+- `acoustics/chorus.ts` (pure: `singers(planting)`, `chorus(...)` → level and pan, summed and
+  capped), `acoustics/insects.ts` (two looped layers through gain and stereo panner, one take
+  drawn at random per visit), `Mixer.chorus()`, Soundscape (now given `street`). `image()` in
+  `physics/torus.ts`: the minimum-image offset as a vector. `tests/chorus.test.ts`.
+- Recordings: four CC0 Freesound previews (two cicadas, two crickets) and the user's Pixabay
+  cicada, cut to seamless 6 s mono loops; credited in `public/sounds/SOURCES.md`. Checked in
+  Chrome: the loops decode and join cleanly; a render panned right is right-only.
+
+## 2026-12-03 — Things to do, in the help panel
+
+- In Walk mode the help panel lists things to do, ordered by what they add to the irresponsibility
+  score: climb a tree +6, run into people +5, run into scooters +5, tell someone to stop
+  scrolling −3 to +5 (by how they take it), then the unscored ones (find a rooftop shack, swing
+  by the offices on a zipline, steal and resell Jensen's GPU), and the 5 a minute that time takes
+  off. The scores are read from the ledger's and retort's constants, so they cannot drift.
+  `src/Deeds.tsx`, `src/deeds.css`; one mount in `App.tsx`.
+
+## 2026-12-03 — Jensen's GPU manifests again
+
+- After the walker steals Jensen's card, his hand is empty for 2 s, then a new card grows into it
+  over 0.8 s, spinning twice and swelling slightly past full size before it settles
+  (`manifested` in `street/custody.ts`, `Jensen.tsx`). Once whole it can be stolen again, so
+  theft is no longer one-shot; he keeps cursing from the latest theft.
+- `tests/custody.test.ts`: no taking from an empty hand; a new card can be taken once whole.
+
+## 2026-12-03 — Yudkowsky's hair outside his head
+
+- His beard was a ball with its back half buried in the jaw and its top cutting
+  across the mouth. It is now shrink-wrapped (`scene/beard.ts`): every vertex
+  that would sink into the head is pushed out radially to 1.02× the skin, so it
+  hugs the chin and jaw, and it sits under the mouth so the mouth shows.
+- The sidelock geometry moved to `beard.ts` too. `tests/beard.test.ts` checks that
+  no beard vertex and no point of either sidelock is inside the head ellipsoid.
+  The cropped hair was already outside (1.07× the head).
+
+## 2026-12-03 — TikTok clips play the Spotify playlist
+
+- `acoustics/catalogue.ts`: the 40 tracks of Spotify playlist 2jiP9YAYCMEQJLhnxmO2ZW (ids,
+  titles, artists, lengths, read from its public embed) after the eight synthesised songs. `draw(u)`
+  makes 80 % of clips playlist tracks (`SHARE`); `chop(track, key)` picks a fixed 5 s start per
+  clip, at least 20 s in. Guards (`street/vigil.ts`) and walkers (`street/scroll.ts`) draw from it.
+- `acoustics/relay.ts`: a hidden Spotify embed (iFrame API, loaded on the first clip in reach)
+  plays the chop while the walker is within 6 m of the phone, and pauses when the clip ends, the
+  walker leaves, a caller is nearer, or sound is muted. `Mixer.feed` routes tracks to it, and plays
+  a synthesised stand-in only if the API fails to load.
+- `src/Credit.tsx`: "♪ title · artist Spotify" bottom-left while a track plays; it is the
+  attribution for the hidden player. Screenshot: `examples/spotify-credit.jpg`.
+- Checked in Chrome (logged in to Spotify): full tracks play from the chop point while the player
+  is off-screen and pause when the phone goes out of reach. `tests/songbook.test.ts` rewritten.
+
+## 2026-12-03 — Scooter horn rhythms
+
+- Riders now honk in one of five rhythms (`acoustics/klaxon.ts`): a double tap, one long lean,
+  an irritated run of 5–7 jabs, beep-beep-BEEEP, and the "shave and a haircut, two bits" knock.
+- The three horn takes are now steady ~2 s tones (the same AmishRob, etcd_09 and craigsmith
+  recordings, stretched by crossfading their steady middles), so any press length can be cut
+  from them; `horn.ts` plays each press with its own attack and release.
+- `tests/klaxon.test.ts`.
+
+## 2026-12-03 — Spotify moves from the phones to store loudspeakers
+
+- Phones play only the eight synthesised songs again (`vigil.ts`, `scroll.ts` use `choose`).
+- `street/amplifiers.ts`: 40 % of store bays (never building entrances), chosen by a fixed hash,
+  get a speaker cabinet 1.5 m beside the door centre and 0.9 m out on the paving. Each has its
+  own place in the playlist loop and its own tempo (118–132 bpm). `cue()` picks the nearest
+  within 10 m. `scene/speakers.ts` works the list out once per street.
+- `acoustics/catalogue.ts` now loops the 40-track playlist end to end (`programme(time)`); each
+  store plays from wall-clock time plus its phase, so it keeps its place across reloads.
+  `Mixer.amplify(cue)` drives the Spotify relay from `Soundscape.tsx`; `Mixer.feed` is phones only.
+- `scene/Amplifiers.tsx`: instanced cabinets, woofers and tweeters. Every frame the cones swell
+  18 % and push out 5 cm on each kick, the cabinet hops 2 cm, and it shivers 8 mm sideways at 23 Hz.
+- Checked in Chrome: a cabinet stands beside a phone-repair shop's door, its woofer visibly
+  swelling between frames; standing 4 m away played "UP" by ATEEZ through the relay, with the
+  caption. Screenshot `examples/store-speaker.jpg` (replaces `examples/spotify-credit.jpg`).
+  `tests/songbook.test.ts`: phones, the loop, speaker share and placement, nearest cue.
+
+## 2026-12-03 — Distant crowd chatter
+
+- A crowd talking in the distance plays under everything while walking: a 90 s seamless loop cut
+  from lastraindrop's CC0 recording of a pedestrian street in Liuzhou, China
+  (`public/sounds/crowd.wav`), low-passed at 1.8 kHz so no voice sounds near (`murmur.ts`).
+- Its level (`hubbub.ts`) is full at street level, fades as the walker climbs or flies (gone 60 m
+  up), and drops to 35 % inside a shack. `Mixer.chatter`, called from Soundscape each frame.
+- `tests/hubbub.test.ts`.
+
+## 2026-12-03 — New playlist for the store speakers
+
+- `acoustics/catalogue.ts` now holds playlist 5MAhp5mkVZ9yAP2cv4rA5U: 100 tracks of 抖音 DJ
+  remixes (古风 ballads, Mandopop, DJ 沈念 / 名龙 / 默涵 versions), read from its public embed.
+  The embed lists at most 100 tracks, so a longer playlist would be cut there.
+- None of its tracks has a preview file in the embed, so there is no audio for Web Audio to filter.
+
+## 2026-12-03 — Store speakers: from the middle, louder, and shown
+
+- Every store speaker plays each song from its middle: the playlist loop schedules
+  only second halves (`entry()` in `acoustics/catalogue.ts`; `songbook.test.ts` updated).
+- Debugging: a beam and spinning ring over the speaker in reach (`scene/Playing.tsx`),
+  green while the Spotify embed reports playing, amber while silent; a `speaker` line in
+  the readout with store, distance, song, due position and what the embed reports
+  (`relay.playback`, from its `playback_update` events).
+- Louder: the embed has no volume control and already plays at full, so the game's
+  own sound ducks to 30 % while a store speaker is heard (`mixer.ts`).
+- Spotify starts only after a click inside its frame. If a due song stays silent
+  for 2.5 s, the player card appears bottom right to be pressed once (`relay.ts`).
+  Checked in Chrome: after one press, songs started on their own, even after a reload.
+
+## 2026-12-03 — `pnpm deploy:garden`
+
+- `scripts/deploy.ts`: builds with `--base=/walk/`, checks no file exceeds Cloudflare Pages'
+  25 MiB limit, replaces `../garden/walk` with `dist/`, commits that folder alone and pushes the
+  garden's `main`, which Pages builds to adiabatic.garden/walk/. `--dry-run` stops after staging.
+  It refuses if the garden is off `main` or has other uncommitted changes. Named `deploy:garden`
+  because `pnpm deploy` is pnpm's own workspace command.
+
+## 2026-12-03 — The help panel's text is a Markdown file
+
+- `src/help.md` holds the help text: the controls and the scored things-to-do list, under
+  `# Walk` and `# Overview` (each shown in its view). It's plain Markdown, rendered with `marked`
+  (pnpm add marked). Scores are placeholders (`{climb}`, `{bump}`, `{remark}`, `{minute}`) filled
+  from `conduct.ts` and `retort.ts`, so editing the text can't make the scores wrong. A comment at
+  the top of the file explains this. `Deeds.tsx` and `deeds.css` became `Help.tsx` and `help.css`.
+  The buttons (views, detail, weather, sound) stay in `App.tsx`.
+
+## 2026-12-03 — Ride the boats (no steering)
+
+- Stand on a sampan and it carries you as it drifts and bobs. You can't steer it. Its bow and
+  stern hold the feet (hull top 0.10 m, deck 0.14 m above the paving), so you board by jumping
+  from the bank. The canopy is too low to walk under and stops the body; its roof holds anyone
+  who lands on it. Footsteps aboard are planks. Standing still while carried is silent, because
+  speed is measured after the carry.
+- `physics/deck.ts` (pure: `pose()`, the boat's motion moved out of Sampan.tsx so the drawn boat
+  and the floor agree; `floor()`; `walled()`; the hull plan). `scene/ferry.ts` (`Ferry`: carries a
+  grounded walker by the boat's change in pose each frame, adds the boats' floors and canopy
+  walls, and swaps planks into the footing; `harbour`, the boats afloat, set by Water.tsx).
+  WalkControls has three new calls and stays at 198 lines. `footfall` now takes any ground with
+  `wet` and `material`. Help lists "Ride a boat" at 0. `tests/deck.test.ts`.
+- Checked in Chrome: placed on the stern of Jensen's lake boat, the walker stays on the planks for
+  30 s through the boat's turn, carried along the shore with no keys held.
+
+## 2026-12-03 — Store speakers play local files, with modelled propagation
+
+- Spotify is gone (`relay.ts` deleted, `.relay` CSS removed). The eight mp3s in
+  `public/sounds/music` play through Web Audio (`catalogue.ts`, `loudspeaker.ts`, `onair.ts`),
+  each from its middle; reach is now 30 m. Autoplay blocks are retried on the next click or key.
+- `propagation.ts`: clean within 10 m, crossfading to the street-PA chain (`lofi.ts`, with a
+  limiter) by 25 m. Direct sound plus up to four first-order facade echoes
+  (`reflections.ts`, image-source method, bounce must land on the wall below its roof) plus a
+  convolved street-canyon tail, all into a soft tanh ceiling.
+- `ray.ts`: each path has a delay at 343 m/s that glides with the walker (Doppler), an air
+  low-pass, a distance gain and an HRTF `PannerNode`; the listener turns with the camera.
+  The resting delay is rounded to a whole sample (fractional delays cost 2–4 dB above 10 kHz)
+  and a +2 dB shelf at 5 kHz evens out Chrome's HRTF treble loss (diffuse-field EQ).
+- The rest of the mix ducks only while the speaker is loud at the ear (level > 0.25).
+- Readout, beam (`Playing.tsx`) and caption (`Credit.tsx`) read `onAir`.
+- `tests/reflections.test.ts` (6). Recordings: `examples/audio/store-speaker-near.mp3` (3 m,
+  facing it) and `store-speaker-far.mp3` (19 m): about 20 dB quieter and 7 dB darker above 6 kHz.
+
+## 2026-12-03 — Developer mode
+
+- The help panel (H) now shows only the title, the sound switch and `help.md`'s text. The
+  Overview/Walk, plant-detail, weather and torus switches, the map facts and the debug readout
+  appear only in developer mode: the ` key or the "Developer mode" button, remembered across reloads.
+- `help.md`'s `# Controls` section was not showing in Walk mode (only `# Walk` and `# Overview`
+  were matched). Every top-level section other than `# Overview` now shows in Walk mode, heading and all.
+
+## 2026-12-03 — Buttons: translucent grey, square corners
+
+- One rule for every button in `index.css`: translucent grey (`rgb(120 122 128 / 0.55)`, lighter
+  on hover), white text, a faint white border, no corner rounding. A pressed one (aria-pressed)
+  is a darker, more opaque grey. `.views button` keeps only its size. The speech-bubble prompts
+  ("Stop scrolling your phone!" and steal/resell in `pockets.css`) lose their cream fill, heavy
+  black border and 22 px rounding and take the same style; their key caps use the text colour.
+- The vertical beam over the playing speaker is gone; only the spinning ring at its foot remains.
+
+## 2026-12-03 — Help in Computer Modern; sound switch in developer mode
+
+- The help panel and its button are set in CMU Serif (Computer Modern), from the copy installed on
+  the machine, else bundled woff2 in `public/fonts/` (regular, bold, italic, bold italic; about
+  770 KB; SIL OFL, `public/fonts/OFL.txt`). Chinese falls back to Songti. The readout stays
+  monospace. The score column is widened to 6.5em so "−3 to +5" fits.
+- help.md is shown again: text above its first heading now counts as the walk's help (the
+  current file starts with no heading, so the panel was empty).
+- The panel opens on a first visit (closing it with H is remembered). Sound on/off moved into
+  developer mode with the other switches.
+
+## 2026-12-03 — Help panel in Ubuntu instead of Computer Modern
+
+- The help panel and its button are set in Ubuntu, downloaded from Google Fonts' repository and
+  bundled as woff2 in `public/fonts/` (four styles, about 0.5 MB; Ubuntu Font Licence 1.0 in
+  `public/fonts/UFL.txt`). An installed copy is used first. The title's Chinese falls back to
+  PingFang. The CMU files, their OFL.txt and the x-height adjustment are gone. The score column
+  is 5.8em.
+
+## 2026-12-03 — Help panel in Catppuccin, purple on green
+
+- The help panel is Mocha green (#a6e3a1, 92 % opaque) instead of translucent black. Its title,
+  headings (any level in help.md) and scores are Latte mauve (#8839ef, the deeper purple, which
+  reads on light green), and its body text is Mocha base (#1e1e2e). Buttons in the panel and the
+  Help toggle keep their square corners but turn translucent mauve, solid mauve when pressed.
+  The palette is in CSS variables at the end of `help.css`. Buttons outside the help panel stay
+  translucent grey.
+
+## 2026-12-03 — Help as a centred square over a darkened street
+
+- The help panel opens as a square in the middle of the screen (up to 640 px, or 90 % of the
+  width or 86 % of the height if smaller), with text left-aligned. It scrolls if help.md grows
+  past it. A shade (`.shade`, Catppuccin crust at 60 %) darkens everything outside it,
+  including the score and prompts. Clicking the shade closes the help, as do the Help button,
+  which stays lit above the shade, and H.
+
+## 2026-12-03 — Default settings
+
+- Walk mode is the default (Overview only via developer mode or `/#overview`); the torus stays on
+  by default. A first visit spawns on the lake's east bank level with Jensen's boat, facing it
+  (`START` in `scene/resume.ts`); reloads still resume where the walker was.
+
+## 2026-12-03 — Help purple is #7d8eff
+
+- The help panel's title, headings, scores and buttons are #7d8eff instead of Latte mauve.
+  Pressed buttons are a solid fill with dark (Mocha base) text, which shows on the lighter
+  colour. `--ctp-mauve` in `help.css`.
+
+## 2026-12-03 — Help: transparent, light grey, #83a1eb
+
+- The help has no green panel any more: it is transparent over the darkened street, with light
+  grey text (#d4d6dc). The title, headings, scores and buttons are #83a1eb, and pressed buttons
+  are solid #83a1eb with dark text. Variables in `help.css` are renamed from `--ctp-*` to
+  `--help-accent`, `--help-text` and `--help-ink`. A hand edit had left `--ctp-mauve` without
+  its semicolon, which broke the rules after it; that is fixed.
+
+## 2026-12-03 — No scroll bar on the help
+
+- The help square shows no scroll bar (`scrollbar-width: none`, plus `::-webkit-scrollbar` for
+  older Safari). It still scrolls with the wheel or a trackpad if help.md outgrows it.
+
+## 2026-12-03 — Robbed, Jensen curses, then goes back to his quotes at random
+
+- Before, once his card was taken, Jensen said nothing but the curse, on repeat. Now he curses
+  once (0.6 s after the theft), then goes back to his roster of quotes in a random order: a
+  Fisher–Yates shuffle seeded by the moment of the theft, so each theft draws a new order and
+  every engine draws the same one. The curse comes round again with the rest. Before any theft
+  he keeps his usual fixed round.
+- `street/voice.ts` (`aftermath()`, one timeline per theft, kept), `street/monologue.ts` (exports
+  `QUOTES` and `QUIET`). The custody test now checks curse first, then every other quote once,
+  in an order different from the usual one.
+
+## 2026-12-03 — Yudkowsky's long hair restored
+
+- Long hair again, down the sides and back. No hair model fits inside the hat, so the
+  crop stays under it. Below the brim, `MANE` in `Yudkowsky.tsx` adds an open oval shell
+  of hair round the sides and back, open at the face, falling to below the ears.
+  `hairFall: 0.25` carries the length past the collar.
+- The full beard and sidelocks are unchanged. Checked in Chrome: `examples/yudkowsky-hair.png`.
+
+## 2026-12-03 — Music caption above the OpenStreetMap line
+
+- The "♪ title · artist" caption (`Credit.tsx`) now stacks just above "Data from OpenStreetMap"
+  at the bottom left, on the same 16 px edge (bottom 30 px), instead of overlapping it.
+- `index.css` had passed 200 lines; the caption and the phone-remark styles moved to
+  `src/credit.css` and `src/retort.css`, imported by their components. The unused green
+  "Spotify" label style is gone.
+
+## 2026-12-03 — Keffiyeh: cap and fall as one piece
+
+- The falling cloth (`scene/Headwear.tsx`) was a 0.43 m round cylinder set 2 cm back, wider than
+  the crown's shell where they met. It now starts at exactly the shell's girth at that height,
+  is oval like the head, sits centred, and flares 8 % to the shoulders.
+- The black cord now lies on the cloth; it had been sized to the bare head, inside the cloth.
+- Straight after the curse he now says "Our company is thirty days from going out of business."
+  (`RUIN` in `street/monologue.ts`), then the shuffled rest. Recorded in
+  `examples/jensen-robbed.gif` / `.mp4` (VRAM line → theft → curse → thirty days, walker in the
+  lake) and the still `examples/jensen-thirty-days.jpg`.
+
+## 2026-12-03 — Nothing cut open at the torus seams
+
+- At the cell's north seam a planter (35–55 m along the mall) and the shrubs on its end were
+  sliced open, and a tree at 30 m showed half a crown. `plant()` now finds the cell itself:
+  beds crossing a seam are shortened a metre at a time to end inside (left out below 10 m),
+  their carpets, topiary and kumquats following; a plant whose crown (height × spread from
+  `scene/flora.ts`, + 0.5 m) would cross is left out.
+- The canal stopped at 394 m, 2 m short of the south seam at 396 m, so a strip of paving lay
+  across the water there, facing the canal running on across the north seam. `canal()` now
+  carries water that stops just past a seam on to the seam (`exit` in `physics/torus.ts`).
+  Its first try, running to the next 4 m station, pushed the outline off the paving surface,
+  which broke the paving's hole and laid paving over 240 m of the canal; hence the short step.
+- Bridges and boats keep their places. `tests/seam.test.ts`; `examples/seam-north.png`.
+
+## 2026-12-03 — Tab icon
+
+- `public/favicon.svg`: the Vite logo replaced by an NVIDIA-style mark: a swirling white eye on the
+  card's green (#76b900), drawn as a likeness rather than NVIDIA's own artwork.
+
+## 2026-12-03 — Pedestrians and riders cross the torus seam
+
+- On the torus every copy of the street draws only the cell, so anyone whose flat-map route
+  ran past a seam was cut away and vanished. `fold()` (`physics/torus.ts`) brings a point into
+  the cell; `Throng.step` and `Fleet.step` take the cell (from `topology`, via `Crowd.tsx` and
+  `Scooters.tsx`) and fold each position, with velocity taken the short way round (`image()`),
+  so crossing a seam is a step, not a 360 m leap. Routes and planters stay on the flat map.
+- Checked in Chrome: 30 walkers and 9 riders all inside the cell; a walker 222 m north on his
+  route (past the cell) is drawn near the south seam, on the canal path. Test in `torus.test.ts`.
+
+## 2026-12-03 — Buildings closed at the torus seams; position in the readout
+
+- `street/closure.ts`: every building reaching within `INSET` = 3 m of the cell's edges is
+  cut back to that line (Sutherland–Hodgman against the four inset walls) and extruded with a
+  wall on the cut, so the seam no longer slices it open. The same inset on every side makes the
+  closure symmetric: across any seam, a 6 m lane between two closed walls. Five buildings at
+  the north seam are cut; none is dropped (remnants under 20 m² would be). Buildings wholly
+  outside the cell are kept, for the flat map. Applied in `street.ts`, so the scene, collisions,
+  shops, rooftops and echoes all see the same footprints.
+- Debug readout (developer mode, Walk): `point  E · N · up m · cell across · along m · seam m`,
+  from `scene/Fix.tsx` writing `instruments.fix` each frame and `locate` in `physics/torus.ts`.
+- `tests/seam.test.ts`: buildings stop `INSET` short of every seam or lie wholly outside.

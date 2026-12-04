@@ -39,3 +39,18 @@ test('a line keeps one id while it lasts, and elapsed time only grows', () => {
     if (a && b && a.id === b.id) assert.ok(b.elapsed > a.elapsed && a.text === b.text)
   }
 })
+
+test('Jensen says each of his 5 to 10 quotes in turn, alone and with pauses', async () => {
+  const { said } = await import('../src/street/voice.ts')
+  const heard = new Set<string>()
+  let silent = 0
+  for (let t = 0; t < 600; t += 0.1) {
+    const now = said('jensen', t)
+    if (now) heard.add(now.text)
+    else silent++
+    assert.equal(said('jensen', t)?.speaker ?? 'jensen', 'jensen')
+    assert.equal(said('guzey', t)?.text === now?.text && now !== null, false)
+  }
+  assert.ok(heard.size >= 5 && heard.size <= 10, `${heard.size} quotes`)
+  assert.ok(silent > 1000, 'he pauses between quotes')
+})

@@ -2,8 +2,9 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import type { Group, Mesh } from 'three'
-import { PER_CHAR, utterance } from '../street/dialogue.ts'
-import type { Speaker } from '../street/dialogue.ts'
+import { PER_CHAR } from '../street/timeline.ts'
+import type { Speaker } from '../street/timeline.ts'
+import { said } from '../street/voice.ts'
 import { MOUTH, skin } from './figure.ts'
 import { Paint } from './Paint.tsx'
 
@@ -35,8 +36,8 @@ export function Articulation({ speaker, children }: { speaker?: Speaker; childre
 
   useFrame(({ clock }, delta) => {
     if (!speaker || !rest.current || !open.current) return
-    const now = utterance(clock.elapsedTime)
-    const target = now?.speaker === speaker ? aperture(now.text, now.elapsed) : 0
+    const now = said(speaker, clock.elapsedTime)
+    const target = now ? aperture(now.text, now.elapsed) : 0
     jaw.current += (target - jaw.current) * (1 - Math.exp(-RATE * Math.min(delta, 0.1)))
     const talking = jaw.current > 0.05
     rest.current.visible = !talking

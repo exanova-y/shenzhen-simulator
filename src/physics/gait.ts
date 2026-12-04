@@ -1,7 +1,8 @@
 /**
- * When the walker's feet make a sound: a step each stride while moving on a
- * surface, in the sound of what is underfoot; a plunge on entering water, then
- * a wading splash each stride. Standing still or in the air is silent. No
+ * When the walker's feet make a sound. Each surface is a domain: paving, road,
+ * planks, grass, water. Moving within a domain sounds its step every stride;
+ * crossing into another sounds the new one once, at once (a plunge, for
+ * water). Standing still or in the air is silent. No
  * three.js, no Web Audio; the acoustics turn these cues into sound.
  */
 import type { Material } from './relief.ts'
@@ -13,8 +14,8 @@ export type Footing = Material | 'water' | null
 export type Cue =
   { kind: 'plunge'; strength: number } | { kind: 'step'; footing: Material | 'water' }
 
-// Steps per minute, as a metronome counts them: an easy walk, and a jogger's cadence.
-export const WALK_BPM = 110
+// Steps per minute, as a metronome counts them: a brisk walk, and a jogger's cadence.
+export const WALK_BPM = 130
 export const RUN_BPM = 180
 // Slower than this is shuffling or standing, which makes no sound.
 const MOVING = 0.5 // m/s
@@ -35,19 +36,26 @@ export interface Frame {
 
 export class Gait {
   private footing: Footing = null
-  // Half a stride in, so the first sound comes a half stride after setting off or landing.
+  /** the domain last stood in; kept through a jump, so landing where you left is no crossing */
+  private domain: Footing = null
+  // Half a stride in, so the first sound comes a half stride after setting off.
   private stride = 0.5
 
   step({ footing, speed, fall, running }: Frame, dt: number): Cue | null {
-    const previous = this.footing
+    const airborne = this.footing === null
+    const from = this.domain
     this.footing = footing
-    if (footing === 'water' && previous !== 'water') {
-      this.stride = 0.5
+    if (footing === null) return null
+    this.domain = footing
+    // Crossing a boundary rings the new domain once. Not at the very start: nothing was crossed.
+    if (from !== null && from !== footing) {
+      // A full stride until the next, so the crossing and a step do not double up.
+      this.stride = 0
+      if (footing !== 'water') return { kind: 'step', footing }
       return { kind: 'plunge', strength: Math.min(1, Math.max(SOFT, -fall / HARD_LANDING)) }
     }
-    if (footing === null) return null
-    if (previous === null && -fall > LANDING) {
-      this.stride = 0.5
+    if (airborne && -fall > LANDING) {
+      this.stride = 0
       return { kind: 'step', footing }
     }
     if (speed < MOVING) {

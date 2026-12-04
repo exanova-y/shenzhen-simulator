@@ -1,10 +1,14 @@
 ## Walking street
 
 The first main agent created should spin up subagents that handle the below:
-
-- textures
-- chinese correction
+- chinese 
 - physics
+- materials/texture
+- acoustics
+
+### humans
+- humans use the port 5173. do not edit in this port
+- agents may open other ports
 
 ## Delineation
 

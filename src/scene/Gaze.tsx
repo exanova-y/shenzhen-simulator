@@ -25,12 +25,20 @@ const TRACK = { maxYaw: 1.2, maxPitch: 0.35, range: 25, ease: 3 }
 // Being bumped is a quick look round, not a slow settle.
 const STARTLE = { ...TRACK, ease: 9 }
 const GLANCE = { maxYaw: MAX_YAW, maxPitch: MAX_PITCH, range: RANGE, ease: EASE }
+// Looking round after walking into someone: the head sweeps side to side, chin up off the phone.
+const SCAN = { yaw: 0.9, sweep: 1.1, ease: 9 } // rad either side, seconds per sweep, 1/s
 
 interface GazeProps {
   /** glance: now and then; track: continuously; omitted: the head stays still. */
   mode?: 'glance' | 'track'
   /** Clock time until which the head turns to the viewer whatever the mode, e.g. after a bump. */
   heed?: () => number
+  /** Clock time until which the head sweeps round, looking for what was hit, e.g. after walking into someone. */
+  scan?: () => number
+  /** rad; how far the head hangs when not looking at anyone (+ tips the face down, e.g. over a phone) */
+  bow?: number
+  /** metres; how near the viewer must be to be looked at, in place of the mode's own */
+  range?: number
   /** Given to share the head's pivot, e.g. with hair hanging below it. */
   pivot?: RefObject<Group | null>
   children: ReactNode
@@ -43,7 +51,7 @@ interface GazeProps {
  * that tracks keeps its head on the viewer for as long as they are in range.
  * Anyone bumped looks round at the viewer for a moment, whatever their habit.
  */
-export function Gaze({ mode, heed, pivot: shared, children }: GazeProps) {
+export function Gaze({ mode, heed, scan, range, bow = 0, pivot: shared, children }: GazeProps) {
   const own = useRef<Group>(null)
   const head = shared ?? own
   const viewer = useMemo(() => new Vector3(), [])
@@ -54,13 +62,20 @@ export function Gaze({ mode, heed, pivot: shared, children }: GazeProps) {
   useFrame(({ camera, clock }, delta) => {
     const pivot = head.current
     // Figures that can be bumped keep running, so a head turned by a bump comes back.
-    if ((!mode && !heed) || !pivot?.parent) return
+    if ((!mode && !heed && !scan) || !pivot?.parent) return
+    if (scan && clock.elapsedTime < scan()) {
+      const k = 1 - Math.exp(-SCAN.ease * Math.min(delta, 0.1))
+      const yaw = SCAN.yaw * Math.sin((2 * Math.PI * (clock.elapsedTime + phase)) / SCAN.sweep)
+      pivot.rotation.z += (yaw - pivot.rotation.z) * k
+      pivot.rotation.y += (0 - pivot.rotation.y) * k
+      return
+    }
     const startled = heed !== undefined && clock.elapsedTime < heed()
     const tracking = startled || mode === 'track'
     const limit = startled ? STARTLE : tracking ? TRACK : GLANCE
     let yaw = 0
-    let pitch = 0
-    const near = pivot.getWorldPosition(seen).distanceTo(camera.position) < limit.range
+    let pitch = bow
+    const near = pivot.getWorldPosition(seen).distanceTo(camera.position) < (range ?? limit.range)
     const attentive =
       tracking || (mode === 'glance' && (clock.elapsedTime + phase) % PERIOD < PERIOD * LOOKING)
     if (near && attentive) {

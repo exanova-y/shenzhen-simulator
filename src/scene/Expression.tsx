@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Color, Matrix4, Quaternion, Vector3 } from 'three'
 import type { Look, Mood } from '../street/looks.ts'
-import type { Speaker } from '../street/dialogue.ts'
+import type { Speaker } from '../street/timeline.ts'
 import { Articulation } from './Articulation.tsx'
 import { EYE_GAP, MOUTH, skin } from './figure.ts'
 import { Paint } from './Paint.tsx'

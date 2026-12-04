@@ -1,32 +1,29 @@
 /**
- * Sound cues from the walker to the soundscape: one-shots, and whether they
- * are in water. Plain module state rather than React state: cues arrive
+ * One-shot sound cues from the street to the soundscape. Plain listener sets rather than React state: cues arrive
  * mid-frame and must not re-render anything.
  */
 import type { Cue } from '../physics/gait.ts'
+import type { Alarm } from '../physics/swerve.ts'
 
-type Listener = (cue: Cue) => void
-const listeners = new Set<Listener>()
-
-export function emit(cue: Cue): void {
-  for (const listener of listeners) listener(cue)
+/** A broadcast with no memory: emit reaches whoever is listening now. */
+function channel<T>() {
+  const listeners = new Set<(item: T) => void>()
+  return {
+    emit(item: T): void {
+      for (const listener of listeners) listener(item)
+    },
+    /** Subscribes; returns the unsubscribe. */
+    listen(listener: (item: T) => void): () => void {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+  }
 }
 
-// Whether the walker is standing in water; updated by the walker each frame.
-let wet = false
+/** The walker's own feet. */
+const feet = channel<Cue>()
+export const emit = feet.emit
+export const listen = feet.listen
 
-/** Records whether the walker is in water. */
-export function immerse(inWater: boolean): void {
-  wet = inWater
-}
-
-/** True while the walker stands in water: the rustle of the trees is not heard there. */
-export function immersed(): boolean {
-  return wet
-}
-
-/** Subscribes; returns the unsubscribe. */
-export function listen(listener: Listener): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+/** Scooter horns and their riders' shouts. */
+export const alarms = channel<Alarm>()

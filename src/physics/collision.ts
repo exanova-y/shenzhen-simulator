@@ -10,6 +10,9 @@ import type { Material, Solid } from './relief.ts'
 // Highest rise climbed without jumping: a kerb or bridge deck, not a planter (0.5 m).
 export const STEP = 0.35
 const RADIUS = 0.3 // metres; shoulder half-width
+const STATURE = 1.85 // metres, feet to crown of the head: what an overhang must clear
+// How far past the shoulders a hand reaches round a trunk.
+const REACH = 0.25
 // Longest stride tested at once. Thinner than a rail (0.12 m) plus the body
 // samples' spacing, so a sprint cannot tunnel through one between frames.
 const SUBSTEP = 0.1
@@ -98,7 +101,22 @@ export class Relief {
   private wall(p: Point, feet: number): boolean {
     const solids = this.at(p)
     if (this.ground(solids) > feet + STEP) return true
-    return solids.some((s) => s.kind === 'mass' && s.top > feet + STEP)
+    // An overhang (a crown) is a wall only where it meets the body, not above the head.
+    return solids.some(
+      (s) => s.kind === 'mass' && s.top > feet + STEP && (s.bottom ?? -Infinity) < feet + STATURE,
+    )
+  }
+
+  /** The centre of a climbable trunk within arm's reach that still rises above the feet, if any. */
+  grip([x, y]: Point, feet: number): Point | null {
+    const r = RADIUS + REACH
+    for (const s of this.around(x - r, y - r, x + r, y + r)) {
+      if (!s.climbable || s.top <= feet + STEP) continue
+      const centre: Point = [(s.box[0] + s.box[2]) / 2, (s.box[1] + s.box[3]) / 2]
+      const radius = (s.box[2] - s.box[0]) / 2
+      if (Math.hypot(centre[0] - x, centre[1] - y) <= radius + r) return centre
+    }
+    return null
   }
 
   /** How many of the body's nine probes (centre and eight round the rim) are inside a wall. */

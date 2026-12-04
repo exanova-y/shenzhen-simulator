@@ -41,8 +41,8 @@ function cover(): CanvasTexture {
 const LOOK: Look = {
   origin: 'russian',
   skin: '#f2cdb4',
-  // Short and blond, as he wears it.
-  hair: 'parted',
+  // Cropped close and blond, as he usually wears it.
+  hair: 'crop',
   hairColor: '#d9b46a',
   glasses: 'round',
   tracks: true,

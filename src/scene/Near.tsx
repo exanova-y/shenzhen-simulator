@@ -22,7 +22,7 @@ export function Near({ range, position, children }: NearProps) {
     const detail = group.current
     if (detail) {
       const { x, y, z } = detail.getWorldPosition(scratch).sub(camera.position)
-      detail.visible = apart(x, y, z, topology.period) < range
+      detail.visible = apart(x, y, z, topology.cell) < range
     }
   })
   return (

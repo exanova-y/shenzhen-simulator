@@ -148,10 +148,262 @@
 - Initial state: the street ended at the slab's edge; the walker was held there.
 - Goal state: a street that goes on for ever. Possibly a visibly curved one, bending away over a
   horizon like the surface of a torus seen from inside it.
-- Obstacle: the slab is a clipped piece of a city, not a repeating unit. Buildings, roads and
-  paving are cut at its edges, so the seams are real breaks in the street, hidden only when they
-  are far away. Curvature would mean bending every vertex in every material, including the
+- Obstacle: the map is a clipped piece of a city, not a repeating unit. Along the mall the cell
+  is now chosen so the designed rhythm (planters, trees, paving) repeats, but the buildings on
+  either side are real ones and change abruptly at each seam; a building cut by a seam shows its
+  open inside. Across the mall the seams lie in the district, 250 m out, behind buildings and haze. Curvature would mean bending every vertex in every material, including the
   normal pass, which the ink lines depend on.
 - Scale: up to nine renders of the scene per pass, two passes per frame. Copies out of view are
   skipped, but looking along the street at an edge still draws about four. Sound, collision and
   the crowd stay in the central slab: a pedestrian walking off the edge does not reappear.
+
+## LOD 2 was paying for maps the paint never reads
+
+- Initial state: 11.4 MB of plant models, about half of it bark normal maps the toon material
+  ignores, and the same three 1024 px textures downloaded separately for camphor, orange and
+  orchid. Every tree waited on this before swapping its ball for the model, and each 1024 px map
+  was uploaded to the GPU at the moment of the swap.
+- Goal state: LOD 2 arrives within the 500 ms budget on a reasonable connection.
+- Obstacle: at 1.2 MB it is closer, but the three species with the same textures still embed a
+  copy each (about 35 kB each now, so cheap). Geometry is now most of each file. Meshopt
+  compression (EXT_meshopt_compression) would roughly halve it again, at the cost of a decoder
+  module at runtime. Serving .glb with Brotli on Cloudflare is free and would help as well.
+- Scale: six files fetched in parallel. The banyan (364 kB) is the slowest to arrive.
+
+## Gliding stays short near the ground
+
+- Initial state: a running take-off (24 m/s) can only trade its kinetic energy, V²/2g ≈ 29 m,
+  for height, so a glide from the street lasts about 9 s and 175 m — half a torus cell.
+- Goal state: glides that "stay in the air for a long time", ideally laps of the torus.
+- Obstacle: with no thrust, a 15:1 wing loses 1.3 m/s; staying up needs a source of energy.
+  Candidates: launching from a roof or a banyan's boughs (already reachable), ridge lift on
+  the windward face of the towers, thermals over the sunlit paving, or a slope on the curved
+  torus (the bend is only drawn, not felt by the physics — should gravity follow the bend?).
+- Scale: one module (aerofoil.ts) gains a vertical air velocity field w(x, y, h); the
+  equations already take it if V is made airspeed relative to moving air.
+
+## Ziplines carry speed the walker cannot keep
+
+- Initial state: roofs were reachable only by powered flight, and nothing joined them.
+- Goal state: ziplines from one roof in ten (then one in four) to other roofs, ridden under gravity. The request
+  ended mid-sentence ("ride along at …"), so the speed is whatever the physics gives:
+  10–23 m/s on this map. A fixed speed would be one constant in `trolley.ts`.
+- Obstacle: the walker has no horizontal momentum, so letting go mid-span drops straight
+  down, and a double tap then spreads the wing from rest instead of at the ride's speed.
+  22 of the 38 buildings share the 20 m default height, so only the towers and the 32 m
+  blocks can launch a cable that falls; which roofs are "selected" was not specified.
+  Riding ignores collision (the cable is checked against roofs when strung, not trees).
+  The executives' way back up is not shown: after a rest they appear at the next line's
+  high mast. With ten lines wanted, only ten roofs in the torus's cell can launch a falling
+  cable at all, so 25 % is the ceiling on this map without launch towers on level roofs.
+- Scale: ten spans, five riders at about thirty draw calls each, about 70 ms to string at load (a clearance march per candidate pair);
+  the ride is under 50 µs a frame. Should Space Space on the cable hand the ride's speed to
+  the wing? Should masts be marked in the overview, or a stair reach the roofs?
+
+## The torus costs about what the flat street does; the flat street is the problem now
+
+- Initial state: on the torus every mesh was drawn in every copy in view (four, typically), twice
+  (paint and normals), with three.js's culling off because it tests flat positions: 2500 draw
+  calls and 8 M triangles a frame, 88 ms against 38 ms flat (M3, 3716 × 1903 device pixels).
+- Goal state: 16.7 ms a frame with the torus on.
+- Obstacle: with a 364 m horizon, bent-ball culling and speck culling the torus is within about
+  15 % of flat, but flat is itself 35 to 50 ms. Three things remain, in order of likely gain.
+  (1) Every frame draws the scene twice, for paint and for normals; one pass writing both to two
+  render targets would halve calls and triangles in both modes, but every material in the scene,
+  hand-written ones included, must then write the second output. (2) Resolution: at 1× the frame
+  drops by about 15 to 20 ms; the 2× floor exists for the ink lines, so rendering paint and
+  normals at 1× and inking at 2× is worth trying. (3) Whole-street instanced batches (61 000
+  pavers, the ground, plant batches) have one ball round all their copies, so each extra copy of
+  the cell redraws about 0.65 M triangles that are then clipped; splitting them into tiles along
+  the mall would let them be culled.
+- Scale: a draw call costs roughly 20 µs here, so 1300 calls is most of the CPU side. bend() is
+  contractive (stretches by under 0.2 %), which is what makes a ball test valid for a bent mesh.
+  One level of detail per plant holds for every copy only while the horizon is not much over a
+  period (360 m): at 364 m the second copy of a full-detail plant is 82 % dissolved.
+
+## Roof furniture stood on a different roof from the one drawn
+
+- Initial state: `massing.ts` caps every shaft with a 0.9 m roof slab, while relief, masts,
+  cables and solar rows used `building.height`; the walker's eye was 0.8 m above the visible
+  roof and anything placed there was sunk.
+- Goal state: one roof level, `surface(building)`, used by everything that stands on a roof.
+- Obstacle: the plant room on top is still not solid, and the relief extrudes the whole
+  footprint to the roof, though towers are drawn set back.
+- Scale: every roof; noticed at the shacks, where the bench and bottom shelf were buried.
+
+## Seeded randomness must not depend on the engine
+
+- Initial state: `sort(() => random() - 0.5)` with a seeded `random`.
+- Goal state: the same seed gives the same layout in Node tests and in every browser.
+- Obstacle: how many times a sort calls its comparator is up to the engine, so the stream
+  of random draws after it diverges. Any other seeded layouts using this idiom are suspect.
+- Scale: placed the shacks up to 15 m apart between Node and Chrome.
+
+## Scooters judge danger along the lane, not the weave
+
+- Initial state: the collision course was predicted from the scooter's instantaneous velocity.
+- Goal state: a warning about 2.5 s ahead, the reaction time a rider needs.
+- Obstacle: the zigzag swings the velocity ±3 m/s sideways, so a straight-line prediction
+  kept missing the walker until about 1 s out. Predicting along the lane's direction fixed it.
+- Scale: every scooter, every frame. Open questions: should scooters steer round pedestrians
+  and block the walker as people do (needs a `bodies` hook in WalkControls)? Should
+  `speechSynthesis` be replaced by recorded shouts, since voices vary by OS?
+
+## Bent slivers turn over
+
+- Initial state: dotted black trails across the canal in torus mode only. A depth-edge gate
+  for triangle folds was tried first and made no difference.
+- Goal state: the water inks like the flat street.
+- Obstacle: the bend is applied per vertex and is non-linear, so a near-degenerate triangle (from
+  earcut on a long, thin outline) can change winding and flip from back- to front-facing. Hidden
+  surfaces then leak through in slivers. The fix removed the one surface that should never show
+  (the basin's lid). Any other capped or earcut shape seen at a grazing angle could do the same: the
+  water surface itself, and roofs seen from below. Should `refine.ts` also split triangles whose
+  aspect ratio is extreme, not only long edges?
+- Scale: the lid was 17 279 triangles out of 28 552 in the large basin. To find the culprit, read
+  the normal target back and hide meshes in groups; colour alone cannot tell it, because ink adds
+  lines on top of paint that hides nothing.
+
+## The guards' chain has no memory
+
+- Initial state: every row of the guards' matrix is ⅓ ⅓ ⅓, as asked.
+- Goal state: if the guards should feel like people, rows could differ: a smoke more often
+  followed by TikTok, a call by a smoke. The stationary shares would then no longer be equal.
+- Obstacle: what the shares should be is a design question, not a technical one.
+- Scale: one table in `street/vigil.ts`; the tests check rows sum to 1 and the stationary
+  distribution, so changing it means updating the uniform-share assertions.
+
+## A stale hot-module Mixer blanked the page
+
+- Initial state: after edits to `acoustics/mixer.ts`, the page kept an old Mixer instance while
+  Soundscape was hot-replaced, calling a method the old instance lacked every frame (10 000
+  exceptions), and the shared dev server on 5199 then stopped answering.
+- Goal state: a full reload recovers; the 5199 server needed restarting.
+- Obstacle: several sessions edit the same audio files under one dev server.
+- Scale: development only; a production build is unaffected.
+
+## Boats and the cell
+
+- Initial state: boats drifted along a straight line from a planned berth, with no check on where
+  their hull went. One canal boat drifted across the torus's seam and was cut in two.
+- Goal state: every boat stays in its basin and in the cell.
+- Obstacle: basins are cut by roads into separate regions, and the cell cuts basin 0 (18 of its 68
+  outline points are outside it). The water past the seam is drawn on one side only.
+- Scale: three boats, checked by hull corners at 0.25 m steps; settled once at load. Boats still
+  move in straight lines; following the curve of the canal would let them use a longer stretch.
+
+## Distant horns: how often, how loud
+
+- Initial state: the street's only horns were the nearby scooters' e-bike beeps; the roads
+  round the mall were silent. A first pass at the layer was judged too light.
+- Goal state: a city across the block, heard but not intrusive: mostly full-bodied car horns,
+  quiet but with their 300–800 Hz body kept, irregular rather than rhythmic.
+- Obstacle: Shenzhen has banned honking in most of the city since 2016, so real Huaqiangbei
+  is quieter than this; the layer trades accuracy for a sense of traffic. Building occlusion
+  is faked by a distance-dependent low-pass and one shared slap, not by the actual towers;
+  horns never come from the direction of a real road. No recording is of a Chinese vehicle.
+- Scale: one event every ~10 s (about 6 a minute, 30 % answered). If it still reads as too
+  light or too busy, `LEVEL` and `MEAN_GAP` in `farfield.ts` are the two knobs; a future pass
+  could place sources on the OSM roads and pan from the walker's heading.
+
+## Talking back to the crowd
+
+- Initial state: the walker could bump people and lose points, but not speak to anyone.
+- Goal state: a remark to a phone user, answered one of four ways, each worth points.
+- Obstacle: who answers how is a fair die for now; it could depend on the person (a reader vs a
+  caller, their stature or origin in `looks.ts`) or on the walker's score. The walker's own words
+  appear only as the button, not as a bubble in the street, because there is no body to hang it on.
+- Scale: one survey of the crowd per frame (a distance per phone user); the answer reuses Shout.
+
+## Falls off trees
+
+- Initial state: climbing a tree was charged, but leaving one was not told apart from climbing down.
+- Goal state: "You fell off the tree. Skill issue." +1, only for real falls.
+- Obstacle: the walker takes no damage and never slips; every fall is a choice (stepping away or
+  off a bough). Should a long climb risk a slip, or a fall from the crown stun the walker?
+- Scale: one comparison per frame; up a tree lasts from gripping a trunk until street level
+  (floor ≤ 1 m), and a fall is ≥ 2 m of free fall in that time.
+
+## What the phones play
+
+- Initial state: eight synthesised loops, equally likely; five generic, three in Chinese styles.
+- Goal state: the Chinese "bangers" heard far more often than the generic loops.
+- Obstacle: every song is still written for this project; none is a real Chinese funk or pop
+  recording. The CC0 funk recordings found earlier (OpenGameArt: Funky House, Disco Bits, Funked
+  Up) were never downloaded. A real C-pop or 抖音 hit would need a licence we do not have.
+- Scale: weight 3 against 1 gives 64 %; one constant (`BANGER`) moves it.
+
+## Spotify on the phones
+
+- Initial state: phones played eight synthesised loops through a 15 mm-driver filter chain.
+- Goal state: TikTok clips are chops of real 抖音 bangers from the user's Spotify playlist.
+- Obstacle: Spotify's embed is cross-origin and DRM-protected, so its audio never reaches Web Audio:
+  no phone filter, no distance falloff, no panning, and Web Audio recordings miss it. It plays
+  only within 6 m, at the embed's level. Logged out, the embed plays 30 s previews, or nothing
+  where Spotify has none. Spotify's terms expect attribution, hence the caption. Other
+  routes: local files the user owns, which could go through the speaker chain.
+- Scale: one embed for one phone speaker (the nearest clip); a load takes about 1 s of the 5 s clip.
+
+## Store loudspeakers
+
+- Initial state: playlist chops played from TikTok phones.
+- Goal state: select stores play the playlist from speakers by the door that visibly vibrate.
+- Obstacle: one Spotify embed means one store heard at a time (the nearest within 10 m), at one
+  level whatever the distance. Speakers are not solid; walkers and crowds pass through them. All
+  34 vibrate to a synthetic kick, not to the song actually playing, which Spotify does not expose.
+- Scale: 34 speakers, 3 instanced batches, 102 matrix writes a frame.
+
+## Filtering the Spotify sound
+
+- Initial state: store speakers play through the hidden embed, clean and at one level.
+- Goal state: a cheap-loudspeaker sound (band-limited, crushed, distorted) on the Spotify songs.
+- Obstacle: the embed's audio is cross-origin and DRM-protected: no Web Audio node can take it,
+  and the embed gives no preview files to load instead. The one route left is capturing the tab's
+  own audio (getDisplayMedia with suppressLocalAudioPlayback) and re-playing it through a filter
+  chain: a share prompt every visit, Chrome only, it filters every sound in the tab, and
+  processing Spotify's stream sits badly with its terms.
+- Scale: the speaker chain (speaker.ts) would carry over as is; the capture is the open question.
+- Resolved 2026-12-03: the songs are now local files, so the filter is an ordinary Web Audio chain.
+
+## Store-speaker propagation
+
+- Initial state: a stereo pan and a 1/r gain; no delay, echoes or spatial cue for front/back.
+- Goal state: clean near the speaker, street-PA far; Doppler, facade reflections and distance
+  attenuation, each path HRTF-placed.
+- Obstacle: Web Audio's per-node costs. Five HRTF panners and a 1.6 s convolver run
+  continuously; DelayNode reads fractional delays by linear interpolation (a low-pass), and
+  Chrome's HRTF set darkens the treble. Only first-order image sources off footprint edges:
+  no occlusion of the direct path by buildings, no second-order bounces, no ground reflection.
+  Echoes are chosen per frame, so a ray switching walls jumps its delay from silence.
+- Scale: about 1,000 facade edges are tested per frame (cheap); 1 direct + 4 echo rays.
+  Open question: occlusion (is the speaker round a corner?) by casting the direct path
+  against the same walls, and whether the second nearest speaker should also be heard.
+
+## Buildings cut by the torus seams
+
+_Resolved 2026-12-03 by clipping to a 3 m inset and closing the cut (`street/closure.ts`).
+Open: in the flat map a straddling building loses the part beyond the seam; and a narrower
+cell would avoid cutting real buildings at the east and west edges altogether._
+
+- Initial state: the cell is as wide as the map, so each north–south seam crosses the whole
+  map; 2–7 buildings straddle it wherever the seam is put (5 at the current start, 36 m), and
+  the per-fragment cut in `curvature.ts` slices them open.
+- Goal state: no building reads as hollow at a seam.
+- Obstacle: buildings are real footprints and cannot be moved or dropped. Options: cap the cut
+  by drawing back faces in a flat wall colour (needs double-sided materials: double the fill,
+  and the ink pass's outlines); or clip a building's footprint to the cell and close the cut
+  face with a new wall; or narrow the cell so its east and west seams fall in open ground.
+- Scale: off the mall (25–240 m to either side), mostly seen at a distance, but visible from
+  the air.
+
+## Crowd across the torus seam
+
+- Initial state: walkers and riders follow flat-map routes that run past the cell's ends;
+  past a seam they are cut from the drawing and vanish.
+- Goal state: they cross the seam and keep walking, like the viewer.
+- Obstacle: only the drawn position is folded. Encounters (giving way, jostling, bumps,
+  scooter warnings) still compare positions directly, so two people a metre apart across a
+  seam do not notice each other until one crosses. A figure straddling the seam has the part
+  beyond the edge cut, since every copy cuts at the same cell.
+- Scale: 30 walkers, 9 riders. Minimum-image distances in contact.ts/jostle.ts would fix the
+  first; drawing a straddler's second image would fix the second.

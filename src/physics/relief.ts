@@ -4,11 +4,13 @@
  * physics and the picture cannot disagree. No three.js.
  */
 import { BED, plant } from '../street/planting.ts'
+import type { Species } from '../street/species.ts'
+import { surface } from '../street/massing.ts'
 import type { Point, Street } from '../street/types.ts'
 import { canal, WATER_DEPTH } from '../street/water.ts'
 
 /** What a foot lands on, which decides how a step sounds. */
-export type Material = 'stone' | 'asphalt' | 'wood' | 'grass' | 'foliage' | 'concrete'
+export type Material = 'stone' | 'asphalt' | 'wood' | 'grass' | 'foliage' | 'concrete' | 'metal'
 
 /**
  * A vertical prism rising from street level to `top`; or, for a pit, ground
@@ -21,6 +23,10 @@ export interface Solid {
   material?: Material
   ring: Point[]
   top: number
+  /** for a mass that overhangs (a tree's crown): its underside, which can be walked beneath */
+  bottom?: number
+  /** a trunk the walker can grip and climb */
+  climbable?: boolean
   /** axis-aligned bounds: minX, minY, maxX, maxY */
   box: [number, number, number, number]
 }
@@ -33,6 +39,20 @@ const TRUNK_RATIO = 0.03
 // Shrub collision sits a little inside the drawn foliage (bougainvillea crowns
 // spread 0.62 × height in flora.ts), so leaves brush past before the body stops.
 const SHRUB_RATIO = 0.5
+// Bare trunk and crown radius as fractions of height, mirroring flora.ts. Bougainvillea is a shrub.
+const CROWN: Partial<Record<Species, { trunk: number; spread: number }>> = {
+  banyan: { trunk: 0.28, spread: 0.4 },
+  camphor: { trunk: 0.38, spread: 0.32 },
+  orchid: { trunk: 0.38, spread: 0.32 },
+  orange: { trunk: 0.3, spread: 0.34 },
+  palm: { trunk: 0.8, spread: 0.2 },
+}
+// A crown is only a floor where the walker fits under it (eye 1.7 m plus the head
+// above it): a 2.5 m orange tree's crown would wall off its whole planter.
+const HEADROOM = 1.85
+// The floor of branches sits in the lower crown, and inside it, so whoever stands
+// there stands among leaves, not on air at the crown's rim.
+const BOUGHS = { depth: 0.6, reach: 0.8 } // fractions of the crown radius
 const TOPIARY_SQUEEZE = 0.8
 // Hedge tiers mirror Greenery.tsx: each is inset from the bed and stands on its soil.
 const HEDGE = [
@@ -40,7 +60,7 @@ const HEDGE = [
   { inset: [8, 3], top: BED.height + 1.3 },
 ]
 
-function solid(kind: Solid['kind'], ring: Point[], top: number, material?: Material): Solid {
+export function solid(kind: Solid['kind'], ring: Point[], top: number, material?: Material): Solid {
   const xs = ring.map((p) => p[0])
   const ys = ring.map((p) => p[1])
   return {
@@ -88,7 +108,7 @@ export function relief(street: Street): Solid[] {
   const planting = plant(street)
   const solids: Solid[] = []
   for (const building of street.buildings) {
-    solids.push(solid('mass', building.footprint, building.height, 'concrete'))
+    solids.push(solid('mass', building.footprint, surface(building), 'concrete'))
   }
   for (const surface of street.surfaces) solids.push(solid('skin', surface.outline, 0, 'stone'))
   for (const basin of water.basins) solids.push(solid('pit', basin, -WATER_DEPTH))
@@ -113,10 +133,31 @@ export function relief(street: Street): Solid[] {
     solids.push(solid('mass', ball, position[2] + radius, 'foliage'))
   }
   for (const { species, position, height } of planting.plants) {
-    const ratio = species === 'bougainvillea' ? SHRUB_RATIO : TRUNK_RATIO
-    const top = position[2] + height
-    // Whoever stands on a tree stands in its crown.
-    solids.push(solid('mass', circle([position[0], position[1]], height * ratio), top, 'foliage'))
+    const [x, y, soil] = position
+    const crown = CROWN[species]
+    if (!crown) {
+      solids.push(solid('mass', circle([x, y], height * SHRUB_RATIO), soil + height, 'foliage'))
+      continue
+    }
+    const base = soil + height * crown.trunk
+    const radius = height * crown.spread
+    const boughs = base + radius * BOUGHS.depth
+    // A trunk with a crown floor ends at it, so climbing it comes out among the branches;
+    // one without (a small tree) is climbed to the top of the tree.
+    const roomy = base - soil >= HEADROOM
+    const trunk = solid(
+      'mass',
+      circle([x, y], height * TRUNK_RATIO),
+      roomy ? boughs : soil + height,
+      'wood',
+    )
+    // Crown first: where both tops meet, a footstep there takes the first match, and should rustle.
+    if (roomy)
+      solids.push({
+        ...solid('mass', circle([x, y], radius * BOUGHS.reach), boughs, 'foliage'),
+        bottom: base,
+      })
+    solids.push({ ...trunk, climbable: true })
   }
   return solids
 }

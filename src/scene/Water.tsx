@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
-import { useMemo } from 'react'
-import { ExtrudeGeometry } from 'three'
+import { useEffect, useMemo } from 'react'
+import { BufferAttribute, BufferGeometry, ExtrudeGeometry } from 'three'
 import type { Bridge } from '../street/water.ts'
 import { WATER_DEPTH } from '../street/water.ts'
 import type { Water as WaterBodies } from '../street/water.ts'
@@ -10,14 +10,46 @@ import { Paint } from './Paint.tsx'
 import { Guzey } from './Guzey.tsx'
 import { PIGMENT } from './pigment.ts'
 import { Sampan } from './Sampan.tsx'
+import { harbour } from './ferry.ts'
 import { TEXTURE } from './textures.ts'
 import { Yudhister } from './Yudhister.tsx'
-dddd
+import { Yudkowsky } from './Yudkowsky.tsx'
 const SURFACE = -0.25 // water level below the paving, metres
 const COPING_TOP = 0.1 // metres above the paving
 // Who takes the seats on the lake's edge, in order.
-const SITTERS = [<Guzey key="guzey" />, <Yudhister key="yudhister" />]
+const SITTERS = [
+  <Guzey key="guzey" />,
+  <Yudhister key="yudhister" />,
+  <Yudkowsky key="yudkowsky" />,
+]
 const DRIFT = 0.012 // texture tiles per second; a slow current
+
+/**
+ * The basin without its lid, the cap at paving level. The lid faces down, so
+ * from above it was never drawn, but it is cut into long slivers whose corners
+ * are all but in line. On the torus each corner is bent on its own, which turns
+ * some slivers over to face up; they then showed through the water as streaks
+ * of downward normals, which the ink pass traced as black trails.
+ */
+function uncapped(geometry: BufferGeometry): BufferGeometry {
+  const position = geometry.attributes.position
+  const kept: number[] = []
+  for (let i = 0; i < position.count; i += 3) {
+    const lid = [i, i + 1, i + 2].every((v) => Math.abs(position.getZ(v)) < 1e-6)
+    if (!lid) kept.push(i, i + 1, i + 2)
+  }
+  const result = new BufferGeometry()
+  for (const [name, attribute] of Object.entries(geometry.attributes)) {
+    const { itemSize } = attribute
+    const array = new Float32Array(kept.length * itemSize)
+    kept.forEach((v, j) => {
+      for (let k = 0; k < itemSize; k++) array[j * itemSize + k] = attribute.getComponent(v, k)
+    })
+    result.setAttribute(name, new BufferAttribute(array, itemSize))
+  }
+  geometry.dispose()
+  return result
+}
 
 function Basin({ outline }: { outline: Point[] }) {
   const shape = useMemo(() => toShape(outline), [outline])
@@ -27,7 +59,7 @@ function Basin({ outline }: { outline: Point[] }) {
     const geometry = new ExtrudeGeometry(shape, { depth: WATER_DEPTH, bevelEnabled: false })
     geometry.scale(1, 1, -1)
     geometry.computeVertexNormals()
-    return geometry
+    return uncapped(geometry)
   }, [shape])
   return (
     <>
@@ -76,6 +108,11 @@ function Footbridge({ bridge }: { bridge: Bridge }) {
 
 /** The canal, its lake, stone edges, footbridges and boats. */
 export function Water({ water }: { water: WaterBodies }) {
+  // The walker rides these; cleared when the water goes, so no ghost boat stays underfoot.
+  useEffect(() => {
+    harbour.boats = water.boats
+    return () => void (harbour.boats = [])
+  }, [water])
   // Two layers sliding at different speeds, the upper one also swaying
   // sideways, make the strokes cross and part like moving water.
   useFrame(({ clock }, delta) => {
@@ -100,7 +137,7 @@ export function Water({ water }: { water: WaterBodies }) {
         </group>
       ))}
       {water.boats.map((boat, i) => (
-        <Sampan key={i} boat={boat} level={SURFACE} phase={i * 2.1} />
+        <Sampan key={i} boat={boat} index={i} />
       ))}
     </>
   )

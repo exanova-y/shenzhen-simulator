@@ -2,21 +2,14 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { ExtrudeGeometry } from 'three'
 import type { Group } from 'three'
+import { HULL, pose } from '../physics/deck.ts'
 import type { Boat } from '../street/water.ts'
+import { Cargo } from './Cargo.tsx'
 import { toShape } from './geometry.ts'
 import { Jensen } from './Jensen.tsx'
 import { Paint } from './Paint.tsx'
 import { PIGMENT } from './pigment.ts'
 
-// Plan of the hull, bow towards +x: 4.4 m long, 1.3 m in the beam.
-const HULL: [number, number][] = [
-  [-2.1, 0],
-  [-1.5, 0.6],
-  [1.2, 0.65],
-  [2.3, 0],
-  [1.2, -0.65],
-  [-1.5, -0.6],
-]
 const POSTS: [number, number][] = [
   [-0.8, 0.5],
   [-0.8, -0.5],
@@ -26,14 +19,13 @@ const POSTS: [number, number][] = [
 
 interface SampanProps {
   boat: Boat
-  /** height of the water surface */
-  level: number
-  /** offsets its motion so the boats do not move in step */
-  phase: number
+  /** which boat it is: offsets its motion so the boats do not move in step */
+  index: number
 }
 
-/** A small covered wooden boat that bobs and wanders along its heading. */
-export function Sampan({ boat, level, phase }: SampanProps) {
+/** A small covered wooden boat that bobs and wanders along its heading; stand on
+ * its bow or stern and it carries you (scene/ferry.ts). */
+export function Sampan({ boat, index }: SampanProps) {
   const group = useRef<Group>(null)
   const hull = useMemo(
     () => new ExtrudeGeometry(toShape(HULL), { depth: 0.5, bevelEnabled: false }),
@@ -42,14 +34,10 @@ export function Sampan({ boat, level, phase }: SampanProps) {
 
   useFrame(({ clock }) => {
     if (!group.current) return
-    const t = clock.elapsedTime + phase
-    const travel = boat.drift * Math.sin(t * 0.12)
-    group.current.position.set(
-      boat.center[0] + Math.cos(boat.angle) * travel,
-      boat.center[1] + Math.sin(boat.angle) * travel,
-      level - 0.15 + 0.04 * Math.sin(t * 1.3),
-    )
-    group.current.rotation.set(0.05 * Math.sin(t * 0.9), 0, boat.angle)
+    // The same motion the walker is carried by (physics/deck.ts), so a rider stays on the boards.
+    const { at, z, roll } = pose(boat, index, clock.elapsedTime)
+    group.current.position.set(at[0], at[1], z)
+    group.current.rotation.set(roll, 0, boat.angle)
   })
 
   return (
@@ -73,9 +61,13 @@ export function Sampan({ boat, level, phase }: SampanProps) {
       </mesh>
       {/* At the bow, forward of the canopy, which is too low to stand under. */}
       {boat.passengers?.includes('jensen') && (
-        <group position={[1.4, 0, 0.5]}>
-          <Jensen />
-        </group>
+        <>
+          <group position={[1.4, 0, 0.5]}>
+            <Jensen />
+          </group>
+          {/* His boat carries what he sells. */}
+          <Cargo />
+        </>
       )}
     </group>
   )
