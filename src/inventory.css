@@ -1,0 +1,84 @@
+/* A sale's takings: low and centred, above the inventory bar and clear of the crosshair's prompt. */
+.pockets {
+  position: fixed;
+  bottom: 150px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.pockets .answer {
+  padding: 6px 12px;
+  background: rgb(0 0 0 / 0.7);
+  color: #fff;
+  font-size: 14px;
+}
+
+.pockets .answer strong {
+  margin-left: 6px;
+  color: #f5c542;
+}
+
+/* The inventory bar: bottom centre, above the charge notice (.notice, bottom 12px). */
+.inventory {
+  position: fixed;
+  bottom: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: rgb(0 0 0 / 0.55);
+  pointer-events: none;
+}
+
+.inventory li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: rgb(20 22 20 / 0.7);
+}
+
+.inventory li.full {
+  border-color: rgb(245 197 66 / 0.6);
+}
+
+.inventory svg {
+  width: 46px;
+  height: 31px;
+}
+
+.inventory .count {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* The slot in hand: a bright frame, lifted a little, as a hotbar marks the selection. */
+.inventory li.held {
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.6);
+  transform: translateY(-3px);
+}
+
+.inventory .key {
+  position: absolute;
+  top: 1px;
+  left: 4px;
+  color: rgb(255 255 255 / 0.55);
+  font-size: 10px;
+  font-weight: 700;
+}

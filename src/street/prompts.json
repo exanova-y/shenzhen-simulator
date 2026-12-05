@@ -1,0 +1,26 @@
+{
+  "objectives": [
+    {
+      "shown until": "Jensen's GPU is stolen",
+      "lines": [
+        "Welcome to Shenzhen!",
+        "Press WASD to walk. Use arrows to look around. Try to find Jensen"
+      ]
+    },
+    {
+      "shown until": "the first sale",
+      "lines": ["What can you do with these GPUs?"]
+    }
+  ],
+  "hints": {
+    "screw set": "Time to tear it down! Look for a screw set",
+    "tear down": "Tear down the {phone}",
+    "tearing down": "Tearing down the {phone}…",
+    "pockets full": "Pockets full: sell something to make room for the parts"
+  },
+  "game over": {
+    "title": "You can’t afford Shenzhen",
+    "body": "Out of cash at ¥{daily} a day. 华强北 waits for no one.",
+    "restart": "Start again with ¥{stake}"
+  }
+}

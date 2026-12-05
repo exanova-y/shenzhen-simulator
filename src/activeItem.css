@@ -1,0 +1,24 @@
+/* The held item: bottom right, cut off by the screen's edge as a first-person hand is. */
+.held {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 280px;
+  height: 320px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.held figcaption {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  padding: 3px 8px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font:
+    600 12px 'Avenir Next',
+    Helvetica,
+    Arial,
+    sans-serif;
+}

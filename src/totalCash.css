@@ -1,0 +1,51 @@
+/* The walker's cash: top left, above the irresponsibility score (.conduct). */
+.wallet {
+  position: fixed;
+  top: 12px;
+  left: 16px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgb(0 0 0 / 0.7);
+  color: #fff;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.wallet .currency {
+  color: #f5c542;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.wallet strong {
+  display: inline-block;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wallet small {
+  opacity: 0.7;
+}
+
+/* A sale: the figure flashes gold and settles back to white. */
+.wallet strong.gained {
+  animation: gained 900ms ease-out;
+}
+
+@keyframes gained {
+  0% {
+    color: #f5c542;
+    transform: scale(1.25);
+  }
+  100% {
+    color: #fff;
+    transform: scale(1);
+  }
+}
+
+/* The score moves down a row while the cash is shown (walk mode only). */
+body:has(.wallet) .conduct {
+  top: 56px;
+}
