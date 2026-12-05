@@ -1,0 +1,40 @@
+{
+  "sun": {
+    "azimuth": 231,
+    "elevation": 57,
+    "strength": 6,
+    "color": "#fff4e0"
+  },
+  "sky": {
+    "fill": 0.35,
+    "haze": 0.55
+  },
+  "shadow": {
+    "bias": -0.0003,
+    "normalBias": 0.02
+  },
+  "occlusion": {
+    "radius": 0.6,
+    "strength": 1.4
+  },
+  "bounce": {
+    "radius": 10,
+    "intensity": 10
+  },
+  "water": {
+    "ripple": 1,
+    "skyReflectance": 6
+  },
+  "reflection": {
+    "intensity": 0.7,
+    "distance": 40,
+    "thickness": 0.3
+  },
+  "grade": {
+    "exposure": 1,
+    "contrast": 1.08,
+    "saturation": 0.92,
+    "warmth": 0.035,
+    "shadeCool": 0.05
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "guzey": {
+    "Has category theory ever predicted anything?": 2.88,
+    "That's compression, not discovery.": 2.32,
+    "Grothendieck left mathematics to grow vegetables.": 3.84,
+    "Science is slowing down. Ideas are getting harder to find.": 4,
+    "Same thing, measured in researchers per idea.": 2.32,
+    "Fund the abstraction people, then. Small grants, fast.": 3.52,
+    "A forgetful one. Most of the world gets dropped.": 3.28,
+    "The free paper. Nobody reads that either.": 3.12,
+    "Why are the best labs always small?": 2.48,
+    "Translate, please.": 0.96,
+    "Coordination cost. Bell Labs knew that.": 2.88,
+    "That is a terrible argument for peer review.": 2.64,
+    "I'd rather read the lab notebook.": 1.76,
+    "They already write the proofs nobody wants to check.": 2.32,
+    "Then the bottleneck is taste.": 2
+  },
+  "yudhister": {
+    "It predicted that a lot of different proofs were the same proof.": 4.08,
+    "Compression is discovery. Ask Grothendieck.": 3.44,
+    "Reaping and sowing. He was consistent.": 2.56,
+    "Or the easy ones are already found.": 2.16,
+    "Then the fix is better abstractions, not more people.": 3.52,
+    "And let them be wrong for ten years.": 2.4,
+    "Science is a functor from the world to papers.": 3.12,
+    "Every forgetful functor has a free one beside it.": 2.88,
+    "Composition is cheap in small categories.": 2.72,
+    "Fewer people, fewer arrows to keep commuting.": 2.64,
+    "The Yoneda lemma: you are how everything else sees you.": 4.64,
+    "It's a fine argument for reading the citations.": 2.24,
+    "Will machines do mathematics soon?": 2,
+    "Lean checks them. Nobody has to.": 2.32,
+    "Maybe taste is a universal property too.": 2.32
+  },
+  "rider": {
+    "借过借过！": 1.2,
+    "让一让！": 1.21,
+    "小心啊！": 0.96,
+    "靓仔，让一下！": 1.52,
+    "喂喂喂！": 0.88,
+    "看路啊！": 1.28,
+    "哎哟！": 0.96,
+    "走路不看路啊？": 1.44,
+    "我赶时间啊！": 1.93,
+    "没事没事！": 1.12
+  }
+}

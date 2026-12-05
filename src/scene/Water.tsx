@@ -1,4 +1,5 @@
 import { useFrame } from '@react-three/fiber'
+import { PHOTOREAL } from '../rendering/regime.ts'
 import { useEffect, useMemo } from 'react'
 import { BufferAttribute, BufferGeometry, ExtrudeGeometry } from 'three'
 import type { Bridge } from '../street/water.ts'
@@ -64,17 +65,19 @@ function Basin({ outline }: { outline: Point[] }) {
   return (
     <>
       <mesh geometry={walls} receiveShadow>
-        <Paint color={PIGMENT.granite} />
+        <Paint color={PIGMENT.granite} surface="concrete" />
       </mesh>
       <mesh position-z={SURFACE}>
         <shapeGeometry args={[shape]} />
-        <Paint color="#ffffff" map={TEXTURE.water} />
+        <Paint color="#ffffff" map={TEXTURE.water} surface="water" />
       </mesh>
-      {/* Unlit and see-through: only its strokes show, moving against the layer below. */}
-      <mesh position-z={SURFACE + 0.03}>
-        <shapeGeometry args={[shape]} />
-        <meshBasicMaterial map={TEXTURE.ripples} transparent depthWrite={false} />
-      </mesh>
+      {!PHOTOREAL && (
+        <mesh position-z={SURFACE + 0.03}>
+          {/* Unlit and see-through: only its strokes show, moving against the layer below. */}
+          <shapeGeometry args={[shape]} />
+          <meshBasicMaterial map={TEXTURE.ripples} transparent depthWrite={false} />
+        </mesh>
+      )}
     </>
   )
 }

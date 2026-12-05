@@ -17,11 +17,19 @@
     "test": "node --test 'tests/**/*.test.ts'",
     "hair": "node scripts/hair.ts",
     "models:slim": "node scripts/slim.ts",
-    "deploy:garden": "node scripts/deploy.ts"
+    "deploy:garden": "node scripts/deploy.ts",
+    "voice": "node scripts/voice.ts",
+    "cast": "node scripts/cast.ts",
+    "viraj": "node scripts/viraj.ts",
+    "pbr": "node scripts/pbr.ts",
+    "hdri": "node scripts/hdri.ts"
   },
   "dependencies": {
+    "@elevenlabs/elevenlabs-js": "^2.81.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "dotenv": "^18.0.10",
+    "lil-gui": "^0.21.0",
     "marked": "^18.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

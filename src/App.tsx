@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
+import { PHOTOREAL, switchOptics } from './rendering/regime.ts'
+import { Rheostat } from './rendering/Rheostat.tsx'
 import { Conduct } from './Conduct.tsx'
 import { Notice } from './Notice.tsx'
 import { Retort } from './Retort.tsx'
 import { Credit } from './Credit.tsx'
 import { Help } from './Help.tsx'
+import { Loader } from './Loader.tsx'
 import { Pockets } from './Pockets.tsx'
+import { Keycaps } from './Keycaps.tsx'
 import { Readout } from './Readout.tsx'
 import type { Detail } from './scene/flora.ts'
 import { Scene } from './scene/Scene.tsx'
@@ -66,6 +70,7 @@ export default function App() {
       {walk && <Credit />}
       <Notice />
       {walk && <Pockets />}
+      {walk && <Keycaps />}
       {/* The world outside the help, dimmed while it is open; a click on it closes the help. */}
       {hudShown && <div className="shade" onClick={() => setHudShown(false)} />}
       <nav className="views hud-toggle">
@@ -73,6 +78,7 @@ export default function App() {
           Help (H)
         </button>
       </nav>
+      {developer && PHOTOREAL && <Rheostat />}
       <header className="hud" hidden={!hudShown}>
         <h1>华强北步行街 - Huaqiangbei walking street</h1>
         <Help walk={walk} />
@@ -103,6 +109,12 @@ export default function App() {
                   {kind === 'clear' ? '☀ Clear' : '☁ Cloudy'}
                 </button>
               ))}
+              <button
+                aria-pressed={PHOTOREAL}
+                onClick={() => switchOptics(PHOTOREAL ? 'ink' : 'photoreal')}
+              >
+                {PHOTOREAL ? '◐ Photoreal' : '◐ Ink'}
+              </button>
               {walk && (
                 <button aria-pressed={torus} onClick={() => setTorus(!torus)}>
                   {torus ? '∞ Torus on' : '∞ Torus off'}
@@ -128,6 +140,7 @@ export default function App() {
         </nav>
       </header>
       <footer className="attribution">Data from OpenStreetMap</footer>
+      <Loader />
     </>
   )
 }

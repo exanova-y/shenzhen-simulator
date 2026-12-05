@@ -24,7 +24,7 @@ function Paving({ surface, holes }: { surface: Surface; holes: Point[][] }) {
     <mesh position-z={LIFT.paving} receiveShadow>
       <shapeGeometry args={[shape]} />
       {/* The bedding: it shows only in the joints between the stones laid over it. */}
-      <Paint color={PIGMENT.grout} />
+      <Paint color={PIGMENT.grout} surface="concrete" />
     </mesh>
   )
 }
@@ -34,7 +34,11 @@ function Ribbon({ path }: { path: Path }) {
   const geometry = useMemo(() => toRibbon(path.line, path.width), [path])
   return (
     <mesh geometry={geometry} position-z={LIFT[kind]} receiveShadow>
-      <Paint color={PATH_COLOR[kind]} />
+      <Paint
+        color={PATH_COLOR[kind]}
+        surface={kind === 'road' ? 'asphalt' : 'pavers'}
+        metresPerUV={path.width}
+      />
     </mesh>
   )
 }
@@ -63,7 +67,7 @@ export function Ground({ street, holes }: GroundProps) {
     <>
       <mesh receiveShadow>
         <shapeGeometry args={[slab]} />
-        <Paint color={PIGMENT.sand} />
+        <Paint color={PIGMENT.sand} surface="concrete" />
       </mesh>
       {street.surfaces.map((surface) => (
         <Paving key={surface.id} surface={surface} holes={holes} />

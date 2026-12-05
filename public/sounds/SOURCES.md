@@ -162,6 +162,42 @@ about every five minutes, which the loudspeaker post on the lake shore reproduce
 high-quality MP3 preview, whole (82.6 s), mono, re-encoded at 96 kb/s, peak −1 dBFS. The street
 echoes are in the recording, so the app only takes off the bottom below 180 Hz.
 
+## Generated: the phone scold and the phone reader
+
+| File               | Text                                                           | Voice                      | Model     |
+| ------------------ | -------------------------------------------------------------- | -------------------------- | --------- |
+| stop-scrolling.mp3 | `[shouting] Stop scrolling your phone!`                        | ElevenLabs premade "Adam"  | eleven_v3 |
+| viraj/*.mp3 (20)   | the Indian phone reader's English lines (`src/street/cast.ts`) | ElevenLabs library "Viraj" | eleven_v3 |
+
+Synthesised by `scripts/voice.ts` and `scripts/viraj.ts` (the scold 1.7 s, mono, 44.1 kHz, 128 kb/s). ElevenLabs output is usable
+under the account's plan terms; free-tier output requires attribution to ElevenLabs.
+
+## Played: recorded speech (`voices/`)
+
+Every lakeside line and every scooter rider's shout, recorded by `scripts/cast.ts` (`pnpm cast`)
+with ElevenLabs `eleven_v3`, mp3 at 44.1 kHz, 128 kb/s. Each file is named
+`<voice>-<hash of the text>.mp3`; lengths are in `src/street/diction.json`. All are library
+voices, used under the account's paid plan.
+
+| Files           | Part                               | ElevenLabs voice (id)                                                         | Delivery                              |
+| --------------- | ---------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------- |
+| guzey-*.mp3     | Alexey Guzey, 15 lines             | Serghei, Russian accent (VWn5H8QtWmGveRyuuGU7)                                | as written                            |
+| yudhister-*.mp3 | Yudhister, 15 lines                | Nathan (g2W4HAjKvdW93AmsjsOx)                                                 | as written                            |
+| rider-*.mp3     | scooter riders, 10 Mandarin shouts | Jerry Lin (YBS7vt5CeZiqlZYGamwR) and Yang (frg6uDhHqwcCUe0XBbpp), alternating | `[shouting] [impatient]`, stability 0 |
+
+## Played: the flautist's tune
+
+| File                 | Recording                                       | Source               | Licence                               |
+| -------------------- | ----------------------------------------------- | -------------------- | ------------------------------------- |
+| butterfly-lovers.mp3 | Butterfly Lovers (梁祝), dizi cover, 2 min 14 s | supplied by the user | not recorded; check before publishing |
+
+From the user's file "Butterfly Lovers Dizi Cover｜《梁祝》破茧为重生，化蝶终相逢…". Mono, 44.1 kHz,
+96 kb/s, a 0.8 s fade-in and a 3 s fade-out so the rounds join without a click:
+
+```sh
+ffmpeg -i in.mp3 -ac 1 -ar 44100 -af "afade=t=in:d=0.8,afade=t=out:st=130.6:d=3" -b:a 96k butterfly-lovers.mp3
+```
+
 ## Played: cicadas and crickets
 
 | Files         | Recording                        | Author                        | Licence                 | Page                                                                                                        |

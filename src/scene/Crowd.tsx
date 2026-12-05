@@ -4,6 +4,8 @@ import type { Group } from 'three'
 import type { Viewer } from '../physics/contact.ts'
 import type { Throng } from '../physics/throng.ts'
 import { ambience } from '../acoustics/ambience.ts'
+import { voices } from '../acoustics/cues.ts'
+import { LINES, voiced } from '../street/cast.ts'
 import { retort } from '../street/retort.ts'
 import { apology, reaction, scrolling } from '../street/scroll.ts'
 import { Cutout } from './Cutout.tsx'
@@ -46,6 +48,17 @@ export function Crowd({ throng }: { throng: Throng }) {
   const last = useRef<[number, number] | null>(null)
   // The clock, for bubbles read outside the frame loop.
   const now = useRef(0)
+  // What each voiced walker last said, so a line plays once rather than every frame.
+  const spoken = useRef<(string | null)[]>([])
+
+  // A reader says sorry while looking round after a bump, else reacts to the feed now and then.
+  // An answer to the walker's remark comes first; a caller has nothing else to say aloud.
+  const said = (i: number) => {
+    const { reader, startledUntil } = throng.agents[i]
+    const answer = retort.line(i, now.current)
+    if (answer || !reader) return answer
+    return now.current < startledUntil ? apology(i, startledUntil) : reaction(i, now.current)
+  }
 
   useFrame(({ camera, clock }, delta) => {
     const dt = Math.min(delta, 0.1)
@@ -65,6 +78,15 @@ export function Crowd({ throng }: { throng: Throng }) {
       phone: !!walker.look.phone,
     }))
     retort.survey(people, viewer && here, clock.elapsedTime)
+    // The voiced walker says each new bubble aloud, once, as it appears.
+    throng.agents.forEach(({ walker, position }, i) => {
+      if (!voiced(walker.look)) return
+      const line = said(i)
+      if (line === spoken.current[i]) return
+      spoken.current[i] = line
+      if (line && LINES.includes(line))
+        voices.emit({ line, distance: Math.hypot(position[0] - here[0], position[1] - here[1]) })
+    })
 
     throng.agents.forEach(({ walker, position, pose }, i) => {
       const group = groups.current[i]
@@ -75,15 +97,6 @@ export function Crowd({ throng }: { throng: Throng }) {
       group.rotation.set(0.07 * Math.sin(step), 0, Math.atan2(pose.heading[1], pose.heading[0]))
     })
   })
-
-  // A reader says sorry while looking round after a bump, else reacts to the feed now and then.
-  // An answer to the walker's remark comes first; a caller has nothing else to say aloud.
-  const said = (i: number) => {
-    const { reader, startledUntil } = throng.agents[i]
-    const answer = retort.line(i, now.current)
-    if (answer || !reader) return answer
-    return now.current < startledUntil ? apology(i, startledUntil) : reaction(i, now.current)
-  }
 
   return throng.agents.map((agent, i) => (
     <group key={i} ref={(group) => void (groups.current[i] = group)}>

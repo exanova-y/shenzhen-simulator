@@ -1,5 +1,9 @@
 import { Canvas } from '@react-three/fiber'
 import { Atmosphere } from './Atmosphere.tsx'
+import { Daylight } from '../rendering/Daylight.tsx'
+import { Pipeline } from '../rendering/Pipeline.tsx'
+import { PHOTOREAL } from '../rendering/regime.ts'
+import { photoreal } from '../rendering/renderer.ts'
 import { useEffect, useMemo } from 'react'
 import { Relief } from '../physics/collision.ts'
 import { relief, solid } from '../physics/relief.ts'
@@ -10,6 +14,7 @@ import { Throng } from '../physics/throng.ts'
 import { crowd, routes } from '../street/crowd.ts'
 import { riders } from '../street/fleet.ts'
 import { footprint, post } from '../street/civic.ts'
+import { FLAUTIST, footprint as spread } from '../street/flautist.ts'
 import { ropeways } from '../street/ropeway.ts'
 import { canal } from '../street/water.ts'
 import type { Street } from '../street/types.ts'
@@ -26,6 +31,7 @@ import { Greenery } from './Greenery.tsx'
 import { Ground } from './Ground.tsx'
 import { InkPass } from './InkPass.tsx'
 import { Loudspeaker } from './Loudspeaker.tsx'
+import { Pitch } from './Pitch.tsx'
 import { Occupancy } from './Occupancy.tsx'
 import { OverviewControls } from './OverviewControls.tsx'
 import { Ropeway } from './Ropeway.tsx'
@@ -62,7 +68,8 @@ const SEAM_MARGIN = 5 // m
 export function Scene({ model, walk, detail, weather, muted, torus }: SceneProps) {
   const reach = Math.max(model.extent.width, model.extent.length)
   const frame = useMemo(() => cellOf(model), [model])
-  const cell = torus ? frame : null
+  // The torus bends the world in hand-written GLSL, which WebGPU cannot run.
+  const cell = torus && !PHOTOREAL ? frame : null
   // Masts stand inside the torus's cell even when it is off, so the same cables hang in
   // both modes and none is cut by a seam.
   const spans = useMemo(
@@ -88,6 +95,7 @@ export function Scene({ model, walk, detail, weather, muted, torus }: SceneProps
         ...relief(model),
         ...roofs.solids,
         solid('mass', footprint(civic), 4.4, 'metal'),
+        solid('mass', spread(FLAUTIST), 1.3, 'wood'),
       ]),
     [model, roofs, civic],
   )
@@ -103,8 +111,18 @@ export function Scene({ model, walk, detail, weather, muted, torus }: SceneProps
     // extra samples to stay smooth. The governor trades that down toward 1×
     // when frames run over budget. `flat` skips filmic tone mapping, which
     // would grey out the flat pigments.
-    <Canvas shadows flat dpr={governed.dpr} camera={{ far: 5000 }}>
-      <Atmosphere weather={weather} reach={reach} />
+    <Canvas
+      shadows={PHOTOREAL ? 'percentage' : true}
+      flat={!PHOTOREAL}
+      gl={PHOTOREAL ? photoreal : undefined}
+      dpr={governed.dpr}
+      camera={{ far: 5000 }}
+    >
+      {PHOTOREAL ? (
+        <Daylight weather={weather} reach={reach} />
+      ) : (
+        <Atmosphere weather={weather} reach={reach} />
+      )}
       {/* Street data is x east / y north / z up; three.js wants y up, north = −z. */}
       <group rotation-x={-Math.PI / 2}>
         <Ground street={model} holes={water.basins} />
@@ -124,11 +142,14 @@ export function Scene({ model, walk, detail, weather, muted, torus }: SceneProps
         <Guards guards={roofs.guards} />
         <Executives spans={spans} />
         <Loudspeaker post={civic} />
+        <Pitch />
         <Greenery street={model} detail={detail} />
       </group>
-      <InkPass cell={cell} />
+      {PHOTOREAL ? <Pipeline /> : <InkPass cell={cell} />}
       <Governor />
-      {walk && <Soundscape muted={muted} fleet={fleet} civic={civic} street={model} />}
+      {walk && (
+        <Soundscape muted={muted} fleet={fleet} civic={civic} street={model} seats={water.seats} />
+      )}
       {walk && <Occupancy shacks={roofs.shacks} />}
       {walk ? (
         <WalkControls

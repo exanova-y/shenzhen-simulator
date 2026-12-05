@@ -407,3 +407,71 @@ cell would avoid cutting real buildings at the east and west edges altogether._
   beyond the edge cut, since every copy cuts at the same cell.
 - Scale: 30 walkers, 9 riders. Minimum-image distances in contact.ts/jostle.ts would fix the
   first; drawing a straddler's second image would fix the second.
+
+## The flautist's tune
+
+- Initial state: the flautist plays a recorded dizi cover of the Butterfly Lovers that the user
+  supplied, looped with an 8 s rest. The synthesised by-ear score it replaced is in git history.
+- Goal state: a tune that can be published with the site.
+- Obstacle: the concerto (1959; He Zhanhao, Chen Gang) is still in copyright, and so is the
+  cover's performance; the file's licence is unknown. Both need clearing before a deploy to
+  adiabatic.garden, or the deploy should leave the file out. The rest of the soundtrack's
+  synthesised songs are original for this reason.
+- Scale: one 1.6 MB mp3 decoded at load. The ♪ notes drift on the frame clock, not the audio
+  clock, so they keep rising through his rest.
+
+## Recorded speech
+
+- Initial state: 40 ElevenLabs takes (30 lakeside lines, 10 rider shouts). The bubble's time
+  stretches to fit its take, but the mouth (`Articulation.tsx`) still moves at PER_CHAR, so a
+  slow take outlasts the moving mouth.
+- Goal state: mouths that move with the audio, and Jensen voiced too.
+- Obstacle: ElevenLabs refuses library voices over the API on a free plan (402
+  paid_plan_required); credits alone don't unlock them. Takes are keyed by their text, so
+  rewording a line leaves it silent until `pnpm cast` runs again.
+- Scale: about 1.7 MB of mp3, all fetched on load. ElevenLabs' TTS with timestamps could drive
+  the mouth.
+
+## Reflected sky is 6× the environment map
+
+- Initial state: water and glass reflected scene.environment at environmentIntensity 0.35
+  (the shade fill), so a mirror showed a grey sky; even at 1.0 the canal stayed dull, because
+  Daylight bakes the map from a dimmer, Rayleigh-heavy twin of the visible dome.
+- Goal state: reflected sky radiance equal to the visible dome's, from the same map the
+  lighting uses, so an HDRI swap needs no change here.
+- Obstacle: the map and the dome are in different units. `REFLECTANCE.sky` = 6 was set by
+  eye; it should become map-to-dome ratio measured at bake time (e.g. mean radiance of the
+  upper hemisphere of each), so the lighting pass can change the map without retuning.
+- Scale: water, shop glass and curtain-wall facades.
+
+## Leaf transmission is shadow-gated, with no transmitted sky
+
+- Transmission uses the direct light after shadowing, so interior leaves stay dark; only the
+  sun transmits. Sky light through the canopy (diffuse transmission of the env) is not modelled,
+  as it would brighten shade, which the lighting brief rules out. Open: is that the dominant
+  missing term under overcast skies?
+- Simple crowns (LOD 0/1 balls) and the box hedges are still opaque coats.
+
+## SSR speckle on rippled water
+
+- SSR runs at half resolution; on rippled normals its hits shimmer into sparkle, which
+  TRAA only partly settles. Options: full-res SSR on water only, or blur SSR by roughness.
+
+## The sun stands behind the default cameras
+
+- Initial state: `SUN_POSITION` puts the sun south-west and 57° up; both the overview camera and
+  the walker's start look roughly away from it, so the scene is front-lit and every cast shadow
+  falls behind what casts it. Shadows worked for hours before anyone could see them.
+- Goal state: views that show shadow shapes on the paving and the side of each character.
+- Obstacle: the sun is shared with the ink look, so moving it is a design choice, not a fix.
+  A lower (35–40°), more westerly afternoon sun would cross-light the north–south mall.
+- Scale: every default view; one constant in `src/scene/weather.ts`.
+
+## Shadow cost is draw calls, not pixels
+
+- Initial state: 4 cascades × ~600 casters cost ~10 ms each on WebGPU; 55 ms a frame.
+- Goal state: under 16.7 ms at a pixel ratio above 0.5.
+- Obstacle: redrawing one cascade per frame (`cadence.ts`) gets to ~20 ms. The rest needs fewer
+  draws: merge static casters (buildings, planters) per cascade, or cache the far cascades until
+  the camera moves a texel. Small meshes are not the cost (most casters are larger than 0.3 m).
+- Scale: the whole photoreal frame budget; the governor still sheds to 0.5×.

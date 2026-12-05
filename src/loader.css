@@ -1,0 +1,163 @@
+/* The first-load cover (Loader.tsx): a cream page, the runner, and a rounded green bar in a
+ * thick outline, after the look of Anubis' proof-of-work interstitial. */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  background: #fbf3dc;
+  color: #23262b;
+  font-family: 'Ubuntu', 'PingFang SC', sans-serif;
+  text-align: center;
+  opacity: 1;
+  transition: opacity 500ms ease;
+}
+
+.loader[data-done='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader h1 {
+  max-width: 14em;
+  margin: 0 0 8px;
+  font-size: clamp(24px, 4.4vw, 36px);
+  line-height: 1.2;
+}
+
+.loader-status {
+  margin: 4px 0 12px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.loader-status small {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The outline stays put; the fill inside it keeps a gap of cream all round. */
+.loader-track {
+  box-sizing: border-box;
+  width: min(440px, 86vw);
+  height: 44px;
+  padding: 5px;
+  border: 5px solid #5a8f00;
+  border-radius: 999px;
+  background: #fffaf0;
+}
+
+.loader-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: repeating-linear-gradient(-45deg, #76b900 0 12px, #82c70a 12px 24px);
+  background-size: 34px 34px;
+  transition: width 300ms ease-out;
+  animation: loader-stripes 900ms linear infinite;
+}
+
+.loader-item {
+  max-width: 86vw;
+  margin: 10px 0 0;
+  overflow: hidden;
+  font-size: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.7;
+}
+
+/* The runner. Each .limb rotates about its group's origin: the hip or shoulder. */
+.sprinter {
+  width: min(220px, 50vw);
+  height: auto;
+}
+
+.sprinter .body {
+  animation: sprinter-bob 360ms ease-in-out infinite;
+}
+
+.sprinter .leg.near,
+.sprinter .arm.near {
+  animation: sprinter-swing 360ms ease-in-out infinite;
+}
+
+.sprinter .leg.far,
+.sprinter .arm.far {
+  animation: sprinter-swing 360ms ease-in-out infinite reverse;
+}
+
+.sprinter .fan {
+  animation: sprinter-spin 400ms linear infinite;
+}
+
+.sprinter .shadow {
+  transform-origin: 78px 160px;
+  animation: sprinter-shadow 180ms ease-in-out infinite alternate;
+}
+
+.sprinter .dust {
+  animation: sprinter-dust 360ms ease-out infinite;
+}
+
+@keyframes sprinter-swing {
+  0%,
+  100% {
+    transform: rotate(38deg);
+  }
+  50% {
+    transform: rotate(-38deg);
+  }
+}
+
+@keyframes sprinter-bob {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0);
+  }
+  25%,
+  75% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes sprinter-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sprinter-shadow {
+  to {
+    transform: scaleX(0.85);
+  }
+}
+
+@keyframes sprinter-dust {
+  from {
+    opacity: 0.9;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-18px) translateY(-4px);
+  }
+}
+
+@keyframes loader-stripes {
+  to {
+    background-position: 34px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sprinter *,
+  .loader-fill {
+    animation: none !important;
+  }
+}

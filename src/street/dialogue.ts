@@ -1,7 +1,8 @@
 // What Yudhister and Guzey say to each other by the lake, and when.
+import { taken } from './diction.ts'
 import { timeline, type Line } from './timeline.ts'
 
-const EXCHANGES: Line[][] = [
+export const EXCHANGES: Line[][] = [
   [
     ['guzey', 'Has category theory ever predicted anything?'],
     ['yudhister', 'It predicted that a lot of different proofs were the same proof.'],
@@ -50,4 +51,6 @@ const EXCHANGES: Line[][] = [
 export const utterance = timeline(EXCHANGES, {
   quiet: 22, // seconds of silence between conversations: they talk sometimes
   first: 5, // the first conversation starts soon after arriving
+  // A recorded line holds the floor until its take has played out.
+  spoken: ([speaker, text]) => (speaker === 'jensen' ? undefined : taken(speaker, text)),
 })

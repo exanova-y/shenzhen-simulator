@@ -1064,3 +1064,143 @@
 - Debug readout (developer mode, Walk): `point  E · N · up m · cell across · along m · seam m`,
   from `scene/Fix.tsx` writing `instruments.fix` each frame and `locate` in `physics/torus.ts`.
 - `tests/seam.test.ts`: buildings stop `INSET` short of every seam or lie wholly outside.
+
+## 2026-12-04 — The flautist on the corner
+
+- An old man plays the dizi on the south-east corner of the mall and 振中路 (`street/corner.ts`,
+  `scene/Pitch.tsx`, `Grandpa.tsx`, `Notes.tsx`, `alms.ts`): seated cutout with both arms raised
+  (`Cutout` gains `holding`), dizi with bindings, holes and tassel, carton, enamel mug, tip code,
+  lettered sign. Solid footprint added to the relief in `Scene.tsx`.
+- He plays the Butterfly Lovers theme on a loop, synthesised (`acoustics/butterfly.ts`,
+  `acoustics/dizi.ts`), through `Mixer.pipe` from `Soundscape.tsx`.
+- `reception()` in `airtime.ts` takes an optional `Source` (height, peak, near, reach); the horn's
+  values are the default, unchanged.
+- `tests/butterfly.test.ts`.
+
+## 2026-12-04 — First-load cover
+
+- `Loader.tsx` covers the page while the street loads: the street's Jensen seen from the side
+  (`Sprinter.tsx`, flat SVG at the 3D figure's own proportions, hips apart so both legs show)
+  runs with a GPU above a rounded, outlined green bar after Anubis' interstitial.
+- Progress comes from drei's `useProgress`; the cover fades once loading has been idle 600 ms
+  (1.5 s if nothing ever started, as on a cached visit) and then unmounts.
+- Title "Sprinting to 华强北 with the GPUs!". Example: `examples/loader-stride.png`.
+
+## 2026-12-04 — Recorded voices (ElevenLabs)
+
+- `scripts/cast.ts` (`pnpm cast`, `pnpm cast audition`) records every lakeside line and rider
+  shout that has no take yet into `public/sounds/voices/`, measures each with ffprobe and writes
+  `src/street/diction.json`. Alexey: Serghei (Russian accent); Yudhister: the voice the user chose;
+  riders: Jay Gage and Jade, alternating, tagged `[shouting]`. 40 takes, about 1,440 characters.
+- `src/street/diction.ts`: which file holds a line (an FNV hash of its text) and how long it runs.
+- `timeline()` takes `spoken`, so a recorded line holds its slot for the length of its take.
+- `src/acoustics/voices.ts` plays each lakeside line from the speaker's seat (`TALK`, 30 m reach),
+  joining mid-line at the right offset, and plays the riders' shouts; `Mixer.converse`,
+  `Mixer.shout`. A rider's line with no take falls back to the browser's speech synthesiser.
+- `Soundscape` takes the lake `seats`.
+
+## 2026-12-04 — The remark and the phone reader, voiced (ElevenLabs)
+
+- `scripts/voice.ts` (`pnpm voice "<text>" <name> [voiceId]`): one clip into `public/sounds/`;
+  default voice premade "Adam". Made `stop-scrolling.mp3`, played by `Mixer.remark()` when the
+  walker says the remark (F or the bubble).
+- `src/street/cast.ts`: the one Indian walker reading a phone (#17) speaks in "Viraj"; his English
+  answers, scroll reactions and apologies (20 lines; Chinese and pinyin slang stay silent).
+  `scripts/viraj.ts` (`pnpm viraj`) records them into `public/sounds/viraj/`.
+- `src/acoustics/takes.ts`: the bank's clip tables, moved out of `mixer.ts`; `Mixer.utter()` plays
+  a passer-by's line (full within 2 m, silent past 20 m). `Crowd` emits on the `voices` channel when
+  the voiced walker's bubble changes.
+
+## 2026-12-04 — The loading screen alone, at /load
+
+- `load/index.html` → `src/load.tsx` → `Rehearsal.tsx`: the real `Loader`, fed a pretend load of
+  the street's asset names through three's `DefaultLoadingManager`, which `useProgress` reads.
+  Each run reloads the page (the manager never resets its counts), with a 1.8 s pause on the
+  cream page between runs.
+- `vite.config.ts`: builds both pages; in dev, `/load` redirects to `/load/` rather than falling
+  back to the street.
+
+## 2026-12-04 — The flautist plays a recording, by an orchid tree
+
+- He plays the user's dizi cover of the Butterfly Lovers (`public/sounds/butterfly-lovers.mp3`)
+  round after round with an 8 s rest (`acoustics/recital.ts`); `acoustics/dizi.ts` now plays the
+  recording at the right offset. The synthesised score (`butterfly.ts`) and its test are gone;
+  `tests/recital.test.ts` covers the rounds, the reach and where he sits.
+- Moved from the 振中路 corner to the mall's west side, (-14, 28.5), back to an orchid tree,
+  facing north, 39 m from the nearest store speaker (their reach is 30 m). `street/corner.ts` is
+  now `street/flautist.ts` (`FLAUTIST`).
+
+## 2026-12-04 — Riders yell instead of narrate
+
+- Rider shouts re-recorded in two male Mandarin voices the user chose, Jerry Lin and Yang, with
+  `[shouting] [impatient]` and stability 0 (v3's most expressive); the female voices read as
+  narration. Takes are now 0.9–2.3 s, against 1.4–3.1 s before.
+
+## 2026-12-04 — PSA post moved off the bench
+
+- `civic.ts` `SPOT` [12.5, 6.3] → [8, 27]: about three shopfronts north, 28 m from Alexey and
+  Yudhister's bench instead of 7 m, so the broadcast no longer talks over them. The new spot
+  passes the same checks (on paving, nothing else there, 4.3 m off the nearest lane).
+- Riders shout only at a viewer they are heading into: one walking the rider's way (faster than
+  0.3 m/s along the lane) is overtaken with a honk alone (`oncoming` in `physics/warning.ts`).
+  Standing still counts as oncoming. Walkers and the shout after a hit are unchanged.
+- Rider takes for 让一让！ (Make way!) and 我赶时间啊！ (I'm in a hurry!) sped up 1.2× with ffmpeg atempo (pitch kept); `TEMPO` in `scripts/cast.ts` reapplies it to any re-recording.
+- Store loudspeakers kept out of earshot (REACH, 30 m) of the lakeside seats: the three that stood
+  21–26 m from Yudhister and Guzey each move to the nearest store without one beyond 30 m, keeping
+  their song and beat (`amplifiers(bays, doors, quiet)`). Nearest cabinet is now 34 m off.
+- Yudhister re-voiced as Nathan (g2W4HAjKvdW93AmsjsOx, high-pitched nerd); his 15 takes re-recorded.
+
+## 2026-12-04 — Photoreal optics: sun, shadows, occlusion, HDRI (branch webgpu-photoreal)
+
+- New `src/rendering/` domain: a WebGPU path behind `?optics=photoreal`; the ink look is untouched.
+- One sun direction (`SUN_POSITION`) drives the sky disc, the shadow light and the HDRI's rotation.
+- Cascaded shadow maps (4 cascades to 1.5 km); cascades redraw in turn (`cadence.ts`), 48 → ~20 ms.
+- HDRI fill from Poly Haven `canary_wharf` (CC0, `pnpm hdri`): its sun is clipped and measured,
+  the dome is normalised, and it is turned to face the scene's sun. Fill held at 0.35; sun at 6×
+  the dome's irradiance (the photograph's own ratio, bounded to 6–10).
+- Fixed: the fill sky was a clone sharing the sun disc, which baked a second, shadowless sun.
+- GTAO for contact occlusion; SSGI keeps one bounce of light (radius 10 m), its own AO off.
+- SSR composited additively (its alpha is ray length, not coverage): black blots on foliage gone.
+- AgX tone mapping, one grade over street and characters.
+
+## 2026-12-04 — Photoreal water, glass and leaves (rendering agent 2)
+
+- `rendering/specular.ts`: `mirror(material)` swaps in an EnvironmentNode subclass that adds
+  specular sky up to `REFLECTANCE.sky` (6× the map), leaving diffuse fill at the scene's 0.35.
+- `rendering/water.ts`: canal is MeshPhysicalNodeMaterial, ior 1.333, body #0b1210, rough 0.03,
+  normal tilted by four travelling sine waves (3.1 / 1.7 / 0.9 / 0.45 m), faded 15→120 m.
+- `rendering/glazing.ts`: shop glass, ior 1.52, rough 0.02, interior glow × (1 − Fresnel).
+- `rendering/translucency.ts`: `LeafMaterial`, a PhysicalLightingModel with diffuse
+  transmission (0.6, tint 1/1.15/0.45) and a forward lobe (power 3, ×2); `foliage.ts` uses it for cut-out cards.
+- `surfaces.ts`: `Surface` gains `glass`; water and glass return their own materials; facade gets `mirror`.
+- `shopfront.ts` / `Shops.tsx`: window panes moved from `flat` into their own `glazing`
+  batch (`surface="glass"`); the ink look still paints them PIGMENT.glass.
+- Screenshots: `examples/photoreal-{water,glass,leaves-on,leaves-off}`.
+
+## 2026-12-04 — Developer panel for the photoreal optics
+
+- `lil-gui` panel (`Rheostat.tsx`) in developer mode: sun azimuth, elevation, strength, colour;
+  sky fill and haze; shadow bias; GTAO radius and strength; SSGI bounce; SSR; grade.
+- `tuning.ts` holds every value; Daylight and Pipeline read it each frame, so the panel survives
+  pass rebuilds. Edits persist in localStorage (nothing stored while at defaults); Copy / Reset.
+- The sun's direction now comes from azimuth/elevation in `tuning.ts`, defaulting to the ink look's
+  `SUN_POSITION`; sky disc, shadows and HDRI rotation follow it live.
+- `scene/governed.ts`: photoreal pixel ratio pinned at 1× (floor 1, ceiling 1; was ½–1×). The
+  governor hunted between steps every few seconds, which showed as the scene blurring and
+  re-sharpening, with a TRAA history reset at each resize. Frame rate now floats instead.
+- Water and glass folder: ripple strength (`RIPPLE`, water.ts) and sky reflectance
+  (`REFLECTANCE.sky`, specular.ts), bound to agent 2's uniforms without editing their files.
+- Values now live in `src/rendering/rendering.json` (committed). The panel's "Save to
+  rendering.json" writes it via a dev-server route (`scripts/ledger.ts`, POST /__rendering,
+  shape-checked against the current file, no page reload); unsaved edits are a localStorage
+  draft, "Revert" returns to the file. Copy-as-JSON and Reset removed.
+
+## 2026-12-04 — Walk keys tile
+
+- `src/Keycaps.tsx` + `keycaps.css`: a 3×2 keycap tile bottom left in Walk mode (shift W / fly,
+  W, space / rise; A S D), above the song credit. A cap lights while its key is held.
+
+## 2026-12-04 — .gitignore for syncing machines
+
+- Ignored: `.env*` except `.env.op`, `*.tsbuildinfo`, `public/sounds/music/` (commercial, served
+  from R2), `public/sounds/butterfly-lovers.mp3` (unlicensed), raw `src/**/*.mp3|aac` downloads.

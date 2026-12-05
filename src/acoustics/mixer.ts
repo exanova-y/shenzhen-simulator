@@ -2,7 +2,9 @@
 import type { Material } from '../physics/relief.ts'
 import type { Reception } from './airtime.ts'
 import { Broadcast } from './broadcast.ts'
-import { Bank, type Shot } from './bank.ts'
+import { Dizi } from './dizi.ts'
+import { Bank } from './bank.ts'
+import { CLIPS, HEARD, NEAR, RECORDED, SPOKEN, VOICE, WADE } from './takes.ts'
 import { footstep } from './footstep.ts'
 import { Hum } from './hum.ts'
 import { Insects } from './insects.ts'
@@ -16,6 +18,8 @@ import { onAir } from './onair.ts'
 import type { Cue } from '../street/amplifiers.ts'
 import { Speaker, type Playing } from './speaker.ts'
 import { Traffic } from './traffic.ts'
+import { Voices } from './voices.ts'
+import type { Utterance } from '../street/timeline.ts'
 
 const GLIDE = 0.1 // seconds for mute to settle, so it does not click
 // A store speaker near enough to be loud takes the street over: everything else drops to this.
@@ -23,32 +27,6 @@ const DUCK = 0.3
 // Duck only while the store speaker is this loud at the listener, not when it is a faint wash.
 const DUCKED_AT = 0.25
 const DUCKING = 0.4 // seconds to settle, as a DJ rides a fader
-
-const takes = (name: string, count: number) =>
-  // Relative to where the app is served, which is not always the site's root.
-  Array.from({ length: count }, (_, i) => `${import.meta.env.BASE_URL}sounds/${name}-${i + 1}.wav`)
-const CLIPS = {
-  step: takes('step', 4),
-  grass: takes('grass', 4),
-  bush: takes('bush', 4),
-  splash: takes('splash', 4),
-}
-
-/**
- * Which recording each surface plays. Hard ground is the pavement step, slowed
- * a little for duller surfaces; a planter lawn is a step on grass; hedge tops
- * and tree crowns are a push through bushes. Planks have no recording and are
- * synthesised.
- */
-const RECORDED: Partial<Record<Material, Shot & { clip: keyof typeof CLIPS }>> = {
-  stone: { clip: 'step', gain: 0.55 },
-  concrete: { clip: 'step', gain: 0.5, rate: 0.9 },
-  asphalt: { clip: 'step', gain: 0.45, rate: 0.8 },
-  grass: { clip: 'grass', gain: 0.5 },
-  foliage: { clip: 'bush', gain: 0.55 },
-}
-// A wading stride: one quick slosh, cut short so strides do not pile up.
-const WADE: Shot = { gain: 0.3, rate: 1.1, limit: 0.5 }
 
 export class Mixer {
   private context = new AudioContext()
@@ -62,6 +40,8 @@ export class Mixer {
   private phone = new Speaker(this.context, this.master)
   private traffic = new Traffic(this.context, this.master)
   private address = new Broadcast(this.context, this.master)
+  private flute = new Dizi(this.context, this.master)
+  private speech = new Voices(this.context, this.master)
   private crowd = new Murmur(this.context, this.master)
   private insects = new Insects(this.context, this.master)
   // The store speaker bypasses the master so the ducking does not duck it; muting still reaches it.
@@ -75,7 +55,8 @@ export class Mixer {
   constructor() {
     this.master.connect(this.context.destination)
     this.stage.connect(this.context.destination)
-    for (const [name, urls] of Object.entries(CLIPS)) void this.bank.load(name, urls)
+    for (const [name, urls] of Object.entries({ ...CLIPS, ...SPOKEN }))
+      void this.bank.load(name, urls)
     prime(this.context)
   }
 
@@ -93,6 +74,18 @@ export class Mixer {
     const shot =
       strength === undefined ? WADE : { gain: 0.45 + 0.5 * strength, rate: 1 - 0.15 * strength }
     this.bank.play('splash', this.room.input, shot)
+  }
+
+  /** A passer-by saying a recorded line (a slug in SPOKEN) from `distance` metres away. */
+  utter(clip: string, distance: number): void {
+    if (this.context.state !== 'running' || distance > HEARD) return
+    this.bank.play(clip, this.room.input, { gain: VOICE.gain * Math.min(1, NEAR / distance) })
+  }
+
+  /** The walker saying "Stop scrolling your phone!" out loud. */
+  remark(): void {
+    // No running check: the click that says it also wakes audio, and a queued source plays on resume.
+    this.bank.play('remark', this.room.input, VOICE)
   }
 
   /** A scooter's double honk from `distance` metres away. */
@@ -156,6 +149,21 @@ export class Mixer {
     this.address.hear(reception)
   }
 
+  /** Where the walker hears the flautist on the corner from. */
+  pipe(reception: Reception): void {
+    this.flute.hear(reception)
+  }
+
+  /** The lakeside line being said, if any, and where its speaker is heard from. */
+  converse(said: Utterance | null, reception: Reception): void {
+    this.speech.converse(said, reception)
+  }
+
+  /** A rider's recorded shout from `distance` metres; false if the line has no take. */
+  shout(text: string, distance: number): boolean {
+    return this.context.state === 'running' && this.speech.shout(text, distance)
+  }
+
   /** How loud, and from which side, the cicadas in the trees and the crickets in the shrubs are. */
   chorus(cicadas: Reception, crickets: Reception): void {
     this.insects.set(cicadas, crickets)
@@ -183,6 +191,8 @@ export class Mixer {
     this.engine.close()
     this.traffic.close()
     this.address.close()
+    this.flute.close()
+    this.speech.close()
     this.crowd.close()
     this.insects.close()
     void this.context.close()

@@ -167,11 +167,15 @@ seconds; the sunlight dims and shadows soften with the cover.
   Alexey Guzey sits on the lake's edge beside it, legs over the water
   (`Guzey.tsx`: sweater, grey scarf, coffee, Gaidar's Гибель империи). Yudhister sits next to
   him with long hair and a copy of Récoltes et Semailles (`Yudhister.tsx`), and Eliezer
-  Yudkowsky beside them in a black hat and coat, bearded (`Yudkowsky.tsx`). Eight of the thirty
+  Yudkowsky beside them in a black hat and coat, bearded (`Yudkowsky.tsx`). Alexey and Yudhister
+  talk now and then, out loud: every line is a recorded ElevenLabs take, Alexey in a
+  Russian-accented voice (Serghei) and Yudhister in the voice chosen for him, heard from where
+  each sits and gone by 30 m. A bubble stays up until its take has played; arrive mid-line and
+  you hear the rest of it (`acoustics/voices.ts`, `street/diction.ts`). Eight of the thirty
   pedestrians wear something on their heads: turbans, hijabs, white keffiyehs with a black
   cord, and yarmulkes (`Headwear.tsx`). The surface is two texture layers
   sliding at different speeds. Planters step outward around the lake.
-- Civic post: on the lake shore a few metres north of the walk's start, a red board carries
+- Civic post: about three shopfronts north of the lakeside bench, a red board carries
   two slogans with their English, 文明华强北 (Civilised Huaqiangbei) and 平安你我他 (Safety for
   you, me and everyone), over a brown pictogram of a smiling family of five holding hands (grandmother,
   parents, daughter, son). A pole beside it carries two horn loudspeakers that play Huaqiangbei's own
@@ -181,11 +185,28 @@ seconds; the sunlight dims and shadows soften with the cover.
 
   ![the civic post](examples/civic-post.png) ![its board](examples/civic-board.png)
 
+- The flautist: on the mall's west side, 37 m from the walk's start, an old man sits with his
+  back to an orchid tree, on a flattened carton, playing the dizi (`street/flautist.ts`,
+  `scene/Pitch.tsx`, `Grandpa.tsx`). No store speaker reaches him: the nearest is 39 m off,
+  past the 30 m their songs carry. White 老头衫 undershirt, grey trousers, cropped white hair,
+  a wispy goatee, heavy lids; he sways as he plays and notes drift up from the flute's end.
+  The dizi has red silk bindings, six finger holes and the membrane hole, and a red knot and
+  tassel. In front of him: an enamel mug lettered 为人民服务 with a few coins, a green
+  扫码赞赏 ("scan to tip") code on a stand (it decodes to nothing), and a carton flap brushed
+  笛子独奏《梁祝》, "dizi solo: The Butterfly Lovers". He and his things are solid.
+  He plays a recorded dizi cover of the Butterfly Lovers theme (`public/sounds/butterfly-lovers.mp3`,
+  2 min 14 s, supplied by the user), then rests 8 s, round after round on the clock, so
+  walking up mid-tune hears it from where he has got to (`acoustics/recital.ts`, `dizi.ts`).
+  Heard within 45 m, loudest within 3 m, panned to his side.
+
+  ![the flautist under the orchid tree](examples/grandpa-dizi.png)
+
 - Scooters: nine electric kick scooters weave down the mall lanes on a wandering sine
   (`swerve.ts`), each replaced on a random lane when it reaches the end. Riders wear
   helmets. One heading at the walker gives a double honk (synthesised, `horn.ts`) and the
-  rider shouts a line in Mandarin with English in the bubble, spoken by the browser’s
-  speech synthesiser (`shout.ts`). A scooter that hits the walker stops and its rider
+  rider shouts a line in Mandarin with English in the bubble: a recorded ElevenLabs take, two
+  courier voices taking turns (`acoustics/voices.ts`), or the browser’s speech synthesiser for a
+  line with no take (`shout.ts`). A scooter that hits the walker stops and its rider
   complains, and the view wobbles for a second (`jolt.ts`, `Shake.tsx`).
 
   ![a rider shouting 借过借过！](examples/scooter-warning.png)
@@ -357,14 +378,49 @@ seconds; the sunlight dims and shadows soften with the cover.
   (`acoustics/traffic.ts`). Recordings are public domain / CC0 (one cicada take is
   under the Pixabay Content License), credited in `public/sounds/SOURCES.md`.
 
+## Photoreal surfaces: water, glass, leaves
+
+In photoreal optics (`?optics=photoreal`, WebGPU) three surfaces get their own materials:
+
+- **Canal water** (`rendering/water.ts`): dark body, ior 1.333 (F0 ≈ 2 %), with Fresnel doing
+  the work: near-black underfoot, sky toward the far bank. Four travelling wind-ripple waves
+  (deep-water speeds) tilt the normal so facets catch the blue sky overhead; they fade past
+  ~100 m so they don't alias. SSR adds the banks, trees and towers.
+- **Shop windows** (`rendering/glazing.ts`): float glass, ior 1.52, reflecting sky and street,
+  with a faint fluorescent interior showing through face-on (weighted by 1 − Fresnel).
+  Curtain-wall facades get the same full-strength sky reflection.
+- **Leaves** (`rendering/translucency.ts`): sun on the far side of a leaf card comes through,
+  yellower than it went in, plus a forward-scattering glow looking toward the sun.
+
+Reflections read the scene's environment map, so they follow whatever sky or HDRI the
+lighting pass installs. The specular is raised to `REFLECTANCE.sky` (6) times the map
+while diffuse fill stays as the lighting pass set it (`rendering/specular.ts`).
+In dev, `__reflection` in the console holds every live uniform.
+
+| Canal                                      | Shop glass                                 |
+| ------------------------------------------ | ------------------------------------------ |
+| ![water](examples/photoreal-water.jpg)     | ![glass](examples/photoreal-glass.jpg)     |
+| **Backlit crown, transmission on**         | **Off**                                    |
+| ![on](examples/photoreal-leaves-on.png)    | ![off](examples/photoreal-leaves-off.png)  |
+
 ## Run
 
 ```sh
 pnpm install
 pnpm dev          # open the printed localhost URL
+                  # …/load: the loading screen alone, looping under a pretend load
 ```
 
 Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test` (physics on the real street), `pnpm build`, `pnpm format`.
+
+Photoreal optics (WebGPU): open `/?optics=photoreal`, or press ◐ in developer mode (the choice is
+remembered; `?optics=ink` goes back). Assets: `pnpm pbr` (scanned surfaces) and `pnpm hdri` (the
+sky light), both CC0, already in `public/`. Dev-only URL flags: `stage=color|lit|ao|gi|reflected|graded`
+shows one pass of the chain, `nopost` skips post-processing; `__optics` in the console holds the passes.
+In developer mode (the backtick key) a **Photoreal optics** panel (top right) adjusts sun angle and strength, water (ripples, sky reflectance), sky
+fill, haze, shadow bias, occlusion, bounce, reflections and the grade live. Edits persist in this
+browser as a draft until **Save to rendering.json** writes them to `src/rendering/rendering.json`
+(committed; dev server only). **Revert** returns to the file. The field meanings are in `tuning.ts`.
 
 Refresh from OpenStreetMap (only needed to move or resize `SITE` in
 `src/street/site.ts`, or to pick up map edits):
@@ -372,6 +428,16 @@ Refresh from OpenStreetMap (only needed to move or resize `SITE` in
 ```sh
 pnpm osm:fetch    # → data/osm.json (raw)
 pnpm osm:build    # → src/street/street.json (local metres, clipped)
+```
+
+Record the spoken lines with ElevenLabs (lakeside talk and rider shouts; key via 1Password, library
+voices need a paid plan). Only lines with no take are recorded; delete an mp3 to redo it:
+
+```sh
+op run --env-file .env.op -- pnpm cast            # → public/sounds/voices/*.mp3, src/street/diction.json
+op run --env-file .env.op -- pnpm cast audition   # list candidate library voices
+op run --env-file .env.op -- pnpm viraj           # the Indian phone reader's lines → public/sounds/viraj/
+op run --env-file .env.op -- pnpm voice "<text>" <name> [voiceId]   # one clip → public/sounds/<name>.mp3
 ```
 
 Refresh the named stores from AMap (needs a Web 服务 key; `.env.op` holds a
@@ -405,6 +471,7 @@ walking-street/
 ├── examples/                representative renders (overview, walk, sky, depth)
 │   └── audio/               15 s mp3s from the walk: people scrolling, pressing F, a guard on TikTok
 ├── tests/
+│   ├── recital.test.ts      when the flautist plays and rests, how far he is heard, where he sits
 │   ├── physics.test.ts      walks the real relief: walls, planters, canal, bridges
 │   ├── dialogue.test.ts     the lakeside talk: sometimes on, turns alternate
 │   ├── bump.test.ts         a bumped pedestrian looks at you for 2 s, once per bump
@@ -427,6 +494,7 @@ walking-street/
 │   ├── textures.ts          writes the texture tiles
 │   ├── slim.ts              shrinks the plant models for LOD 2 (pnpm models:slim)
 │   ├── deploy.ts            publishes to adiabatic.garden/walk via ../garden (pnpm deploy:garden)
+│   ├── ledger.ts            dev-server route that saves the optics panel to rendering.json
 │   └── texture/             draw.ts (seamless ink helpers), tiles.ts (the four tiles)
 └── src/
     ├── main.tsx, App.tsx    entry, HUD overlay, mode switch
@@ -434,8 +502,14 @@ walking-street/
     ├── retort.css           the remark button's styles
     ├── Credit.tsx           the "♪ title · artist" caption while a store speaker in reach plays
     ├── credit.css           the caption, stacked above the OpenStreetMap line
+    ├── Keycaps.tsx          walk keys tile, bottom left, lit while held (Walk mode)
+    ├── keycaps.css          its six caps
     ├── Pockets.tsx          steal Jensen's GPU (G), resell it at a shop (R), inventory (I)
     ├── help.md              the help panel's text (H): controls and things to do, scored. Edit freely
+    ├── Loader.tsx           first-load cover: green progress bar fed by three's loading manager
+    ├── load.tsx, Rehearsal.tsx  the /load page: the Loader alone, a pretend load, reloading to loop
+    ├── Sprinter.tsx         its SVG cartoon of Jensen running with a GPU
+    ├── loader.css           cream page, outlined bar, run cycle keyframes
     ├── Help.tsx             renders help.md for the current view, filling in {climb}, {bump}, {remark}, {minute}
     ├── help.css             its layout, scores in a column, and the Ubuntu font for the panel
     ├── pockets.css          their prompts and the inventory panel
@@ -463,11 +537,14 @@ walking-street/
     │   ├── murmur.ts        the distant crowd: a looped Chinese pedestrian street, low and dulled
     │   ├── airtime.ts       when the civic announcement is on air; its level and pan for the walker
     │   ├── broadcast.ts     plays the announcement at the right offset, placed by level and pan
+    │   ├── recital.ts       the flautist’s recording, its rounds and rests, how far he carries
+    │   ├── dizi.ts          plays the recording at the right offset, placed by level and pan
     │   ├── chorus.ts        where cicadas (tree crowns) and crickets (beds, pots) sing; their level and pan for the walker
     │   ├── insects.ts       the cicada and cricket loops, set by the chorus every frame
     │   ├── farfield.ts      distant horns as a Poisson process: vehicle, presses, distance, level
     │   ├── traffic.ts       distant car, truck and moped horns across the block, on their own timer
-    │   ├── shout.ts         a rider’s shout through the browser’s speech synthesiser
+    │   ├── shout.ts         a rider’s shout through the browser’s speech synthesiser, when it has no take
+    │   ├── voices.ts        recorded speech: the lakeside lines from where the speaker sits; riders’ shouts
     │   ├── footfall.ts      per frame: what is underfoot → gait → cue and readout
     │   └── telemetry.ts     what the sound model believes now, for the readout
     ├── physics/             walker physics domain (no three.js)
@@ -493,6 +570,25 @@ walking-street/
     │   ├── climb.ts         climbing trunks: up on W, down on S, clinging between
     │   ├── tumble.ts        falling off a tree, as against climbing down it
     │   └── clearance.ts     crowd routes steered round obstacles (1-D LP per point)
+    ├── rendering/           photoreal optics on WebGPU (?optics=photoreal); the ink look stays in scene/
+    │   ├── regime.ts        which optics: ink (WebGL) or photoreal (WebGPU), fixed at load
+    │   ├── renderer.ts      WebGPURenderer factory for <Canvas gl>
+    │   ├── Daylight.tsx     sky dome, one sun with cascaded shadows, HDRI fill, haze
+    │   ├── hdri.ts          loads the HDRI, clips its sun, measures sun/sky balance
+    │   ├── cadence.ts       one shadow cascade redrawn per frame, near one every other
+    │   ├── Pipeline.tsx     takes over drawing with the render pipeline
+    │   ├── chain.ts         MRT G-buffer → GTAO + SSGI → SSR → grade → TRAA → AgX
+    │   ├── occlusion.ts     GTAO contact occlusion under feet, kerbs, corners
+    │   ├── grade.ts         one colour grade for street and characters alike
+    │   ├── rendering.json   saved optics values, written by the panel's Save
+    │   ├── tuning.ts        every adjustable optics value, persisted; read each frame
+    │   ├── Rheostat.tsx     developer panel (lil-gui) over tuning.ts
+    │   ├── surfaces.ts      scanned PBR coats behind <Paint surface>
+    │   ├── foliage.ts       plant models kept physically based
+    │   ├── translucency.ts  light through leaves
+    │   ├── water.ts         canal water
+    │   ├── glazing.ts       shop-window glass
+    │   └── specular.ts      mirrors see the sky at full strength
     ├── street/              data domain (no three.js)
     │   ├── site.ts          SITE extent and lat/lon projection
     │   ├── types.ts         Street, Building, Surface, Path
@@ -512,9 +608,11 @@ walking-street/
     │   ├── looks.ts         who they are: complexion, hair, glasses, clothes
     │   ├── fleet.ts         scooter riders, paint and helmets; what they shout
     │   ├── civic.ts         the loudspeaker post: where it stands, its footprint, its sign's words
+    │   ├── flautist.ts      where the flautist sits, by an orchid tree out of store-speaker range; his footprint
     │   ├── timeline.ts      spoken lines laid out on the clock (pure function of time)
     │   ├── dialogue.ts      what Yudhister and Guzey say, and when by the lake
     │   ├── monologue.ts     nine Jensen lines from the boat’s bow
+    │   ├── diction.ts       which mp3 holds a recorded line, and how long it runs (diction.json)
     │   ├── voice.ts         said(speaker, time): who is saying what, across scripts; a robbed Jensen's curse, then shuffled quotes
     │   ├── species.ts       the six species, their heights, the Plant record
     │   ├── frontage.ts      walls facing paving → shop bays
@@ -528,6 +626,14 @@ walking-street/
     │   ├── street.json      generated by osm:build
     │   ├── closure.ts       cuts buildings back 3 m from the torus seams and closes them
     │   └── street.ts        typed access to street.json, buildings enclosed
+    ├── rendering/           photoreal optics (WebGPU); lighting files belong to the lighting pass
+    │   ├── surfaces.ts      Paint's physically based coats; water and glass branch off here
+    │   ├── specular.ts      mirror(): sky reflection at REFLECTANCE.sky, diffuse fill untouched
+    │   ├── water.ts         canal: Fresnel water, travelling wind ripples
+    │   ├── glazing.ts       shop glass: reflections plus a lit interior behind
+    │   ├── translucency.ts  LeafMaterial: sunlight through leaf cards
+    │   ├── foliage.ts       downloaded plants' own materials; leaf cards use LeafMaterial
+    │   └── …                Daylight, Pipeline, chain, grade, hdri, occlusion, cadence, regime, renderer
     └── scene/               rendering domain
         ├── Scene.tsx        canvas, mode switch
         ├── Soundscape.tsx   plays the walker's step and splash cues
@@ -590,6 +696,10 @@ walking-street/
         ├── figure.ts        head and face proportions shared by body and face
         ├── Guzey.tsx        the cutout figure with sweater, scarf, coffee and book
         ├── Yudhister.tsx    seated cutout with long hair and a lettered textbook
+        ├── Grandpa.tsx      the old man with his dizi raised: both arms, goatee, sway
+        ├── Pitch.tsx        his spot on the corner: carton, mug, payment code, lettered sign
+        ├── alms.ts          canvas art for the sign, the code card and the enamel mug
+        ├── Notes.tsx        ♪ ♫ ♩ drifting up from a flute’s end
         ├── Yudkowsky.tsx    seated cutout in a black hat over cropped hair, coat, beard, sidelocks
         ├── Crowd.tsx        moves each pedestrian out and back along its route
         ├── Scooters.tsx     the scooter stream: frame, rider, helmet, lean; sends horns and shouts

@@ -10,6 +10,7 @@ import { centroid, toShape } from './geometry.ts'
 import { Paint } from './Paint.tsx'
 import { PIGMENT } from './pigment.ts'
 import { TEXTURE } from './textures.ts'
+import type { Surface } from '../rendering/surfaces.ts'
 
 // Wall and trim pairings; the building id picks one so the choice is stable.
 const SCHEMES: Record<Part, string>[] = [
@@ -20,6 +21,13 @@ const SCHEMES: Record<Part, string>[] = [
   { wall: '#d8c7b6', band: PIGMENT.vermilion, roof: PIGMENT.slate },
 ]
 const PARTS: Part[] = ['wall', 'band', 'roof']
+// Photoreal optics: the glass scheme becomes curtain wall; the rest, the tiled
+// facades of 1990s Shenzhen.
+const SURFACE: Record<Part, (scheme: Record<Part, string>) => Surface> = {
+  wall: (scheme) => (scheme.wall === PIGMENT.glass ? 'facade' : 'tiles'),
+  band: () => 'metal',
+  roof: () => 'concrete',
+}
 
 function prism({ ring, base, top }: Tier): BufferGeometry {
   const geometry = new ExtrudeGeometry(toShape(ring), { depth: top - base, bevelEnabled: false })
@@ -47,7 +55,11 @@ function Massing({ building, labelled }: { building: Building; labelled: boolean
           geometry[part] && (
             <mesh key={part} geometry={geometry[part]} castShadow receiveShadow>
               {/* Extruded walls get UVs in metres, which is what the glass tile expects. */}
-              <Paint color={scheme[part]} map={part === 'wall' ? TEXTURE.glass : undefined} />
+              <Paint
+                color={scheme[part]}
+                map={part === 'wall' ? TEXTURE.glass : undefined}
+                surface={SURFACE[part](scheme)}
+              />
             </mesh>
           ),
       )}

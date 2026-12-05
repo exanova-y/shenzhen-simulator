@@ -51,6 +51,8 @@ interface CutoutProps {
   hanging?: boolean
   /** astride a moped: seated, feet down on a floorboard, hands forward on the grips */
   riding?: boolean
+  /** both arms are drawn by the children instead, e.g. raised to hold a flute */
+  holding?: boolean
   children?: ReactNode
 }
 
@@ -72,7 +74,7 @@ function Legs({ look, seated }: { look: Look; seated: boolean }) {
   ))
 }
 export function Cutout(props: CutoutProps) {
-  const { look, speaker, heed, scan, hanging, riding = false, children } = props
+  const { look, speaker, heed, scan, hanging, holding, riding = false, children } = props
   const seated = riding || !!props.seated
   const head = useRef<Group>(null)
   // A feed cuts between clips; a call holds one steady screen, so only readers flicker.
@@ -85,7 +87,7 @@ export function Cutout(props: CutoutProps) {
       {/* Sitting lowers everything above the legs by their height. */}
       <group position-z={seated ? -SEAT_DROP : 0}>
         {/* On a phone, the right arm (−y) is drawn by Phone instead. */}
-        {SIDES.filter((side) => !(look.phone && side < 0)).map((side) =>
+        {SIDES.filter((side) => !holding && !(look.phone && side < 0)).map((side) =>
           riding ? (
             <Reach key={side} look={look} side={side} />
           ) : (

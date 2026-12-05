@@ -15,6 +15,8 @@ function tile(name: string, across: number, up: number): Texture {
   texture.colorSpace = SRGBColorSpace
   texture.anisotropy = 8
   texture.repeat.set(across, up)
+  // Line art: the photoreal optics drop it rather than light its ink as paint.
+  texture.userData.inked = true
   return texture
 }
 

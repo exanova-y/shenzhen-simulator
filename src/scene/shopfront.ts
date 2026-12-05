@@ -12,7 +12,9 @@ const PLATE_HEIGHT = 1.8 // taller than a shop sign: the building's name outrank
 const PORTICO_DEPTH = CANOPY_DEPTH + 1.2
 
 export interface Fittings {
-  /** glazing and doors, flat against the wall */
+  /** shop windows and the glazed sides of entrances */
+  glazing: Placement[]
+  /** door panels, flat against the wall */
   flat: Placement[]
   /** canopies and porticos, which shade the paving */
   canopies: Placement[]
@@ -21,7 +23,7 @@ export interface Fittings {
 }
 
 export function fittings(): Fittings {
-  return { flat: [], canopies: [], boards: new Map() }
+  return { glazing: [], flat: [], canopies: [], boards: new Map() }
 }
 
 function board(fitted: Fittings, text: Texture, placement: Placement) {
@@ -32,16 +34,13 @@ function board(fitted: Fittings, text: Texture, placement: Placement) {
 export function storefront(fitted: Fittings, bay: Bay, sign: Texture) {
   const at = frame(bay)
   const signY = GLASS_HEIGHT + 0.15 + SIGN_HEIGHT / 2
-  fitted.flat.push(
-    {
-      matrix: box(at, [0, GLASS_HEIGHT / 2, 0.08], [bay.width - PIER, GLASS_HEIGHT, 0.16]),
-      color: PIGMENT.glass,
-    },
-    {
-      matrix: box(at, [0, GLASS_HEIGHT / 2, 0.18], [1.8, GLASS_HEIGHT - 0.5, 0.06]),
-      color: '#f6ecd2',
-    },
-  )
+  fitted.glazing.push({
+    matrix: box(at, [0, GLASS_HEIGHT / 2, 0.08], [bay.width - PIER, GLASS_HEIGHT, 0.16]),
+  })
+  fitted.flat.push({
+    matrix: box(at, [0, GLASS_HEIGHT / 2, 0.18], [1.8, GLASS_HEIGHT - 0.5, 0.06]),
+    color: '#f6ecd2',
+  })
   board(fitted, sign, { matrix: box(at, [0, signY, 0.2], [bay.width - 0.2, SIGN_HEIGHT, 0.4]) })
   fitted.canopies.push({
     matrix: box(
@@ -59,13 +58,12 @@ export function entrance(fitted: Fittings, bay: Bay, plate: Texture) {
   const side = (bay.width - PIER - DOOR_WIDTH) / 2
   if (side > 0.3) {
     for (const s of [-1, 1]) {
-      fitted.flat.push({
+      fitted.glazing.push({
         matrix: box(
           at,
           [(s * (DOOR_WIDTH + side)) / 2, GLASS_HEIGHT / 2, 0.08],
           [side, GLASS_HEIGHT, 0.16],
         ),
-        color: PIGMENT.glass,
       })
     }
   }

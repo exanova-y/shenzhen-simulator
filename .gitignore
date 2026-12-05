@@ -22,3 +22,19 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets: only .env.op (1Password op:// references, no values) is committed.
+.env
+.env.*
+!.env.op
+*.tsbuildinfo
+
+# Audio the public repo must not carry (public/sounds/SOURCES.md):
+# store-speaker music is commercial recordings with unchecked rights; deploy.ts withholds it
+# and the site streams it from R2. Copy it between machines by hand or pull it from the bucket.
+public/sounds/music/
+# The dizi cover was supplied without a licence; ignored until its rights are checked.
+public/sounds/butterfly-lovers.mp3
+# Raw downloads that nothing loads; the cut, licensed copies live in public/sounds.
+src/**/*.mp3
+src/**/*.aac

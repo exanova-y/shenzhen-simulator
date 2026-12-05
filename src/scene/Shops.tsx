@@ -34,6 +34,11 @@ export function Shops({ street }: { street: Street }) {
   }, [bays, leases, doors])
   return (
     <>
+      <Batch items={fitted.glazing}>
+        <boxGeometry />
+        {/* Toon-painted glass in the ink look; reflective glazing in photoreal. */}
+        <Paint color={PIGMENT.glass} surface="glass" />
+      </Batch>
       <Batch items={fitted.flat}>
         <boxGeometry />
         <Paint color="#ffffff" />

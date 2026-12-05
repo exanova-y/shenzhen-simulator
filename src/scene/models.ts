@@ -2,6 +2,8 @@ import { Box3, DoubleSide, Matrix4, MeshBasicMaterial, NoBlending, Vector3 } fro
 import type { BufferGeometry, Material, Mesh, MeshStandardMaterial, Object3D, Texture } from 'three'
 import type { Flora } from './flora.ts'
 import { toon } from './toon.ts'
+import { foliage } from '../rendering/foliage.ts'
+import { PHOTOREAL } from '../rendering/regime.ts'
 
 /**
  * What the ink pass draws in place of a leaf card when it gathers normals:
@@ -66,12 +68,17 @@ export function prepare(source: Object3D, { bloom, redLeaves }: Flora): Part[] {
       const flowers = bloom && /flower/i.test(original.name)
       // Untextured models carry their colour on the material; textured ones in the map.
       const color = flowers ? bloom : original.map ? '#ffffff' : `#${original.color.getHexString()}`
-      repainted.set(original, toon(color, original.map, cutout, cutout && redLeaves))
+      repainted.set(
+        original,
+        PHOTOREAL
+          ? foliage(original, cutout, flowers ? bloom : undefined, cutout && redLeaves)
+          : toon(color, original.map, cutout, cutout && redLeaves),
+      )
     }
     parts.push({
       geometry: mesh.geometry,
       material: repainted.get(original)!,
-      ink: cutout && original.map ? leafNormals(original.map) : undefined,
+      ink: cutout && original.map && !PHOTOREAL ? leafNormals(original.map) : undefined,
       matrix: unit.clone().multiply(mesh.matrixWorld),
     })
   })

@@ -47,7 +47,7 @@ export function Pavers({ street }: { street: Street }) {
     <Batch items={items} receiveShadow>
       <planeGeometry args={[1, 1]} />
       {/* White, so each copy shows its own stone's colour. */}
-      <Paint color="#ffffff" />
+      <Paint color="#ffffff" surface="concrete" metresPerUV={0.6} />
     </Batch>
   )
 }

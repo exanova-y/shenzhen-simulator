@@ -1,0 +1,137 @@
+/* The help panel's text, from help.md. */
+
+/*
+ * Ubuntu, the humanist sans of the Ubuntu desktop, bundled as woff2 (Ubuntu
+ * Font Licence 1.0, public/fonts/UFL.txt); an installed copy is used first.
+ * Ubuntu has no Chinese, so the title's characters fall through to PingFang.
+ */
+@font-face {
+  font-family: 'Ubuntu';
+  src:
+    local('Ubuntu'),
+    local('Ubuntu-Regular'),
+    url('/fonts/Ubuntu-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Ubuntu';
+  src:
+    local('Ubuntu Bold'),
+    local('Ubuntu-Bold'),
+    url('/fonts/Ubuntu-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Ubuntu';
+  src:
+    local('Ubuntu Italic'),
+    local('Ubuntu-Italic'),
+    url('/fonts/Ubuntu-Italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'Ubuntu';
+  src:
+    local('Ubuntu Bold Italic'),
+    local('Ubuntu-BoldItalic'),
+    url('/fonts/Ubuntu-BoldItalic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+}
+
+/* Its buttons inherit it; the debug readout keeps its monospace. */
+.hud,
+.hud-toggle {
+  font-family: 'Ubuntu', 'PingFang SC', sans-serif;
+}
+
+.help p {
+  margin: 6px 0;
+}
+
+.help h2 {
+  margin: 10px 0 4px;
+  font-size: 13px;
+}
+
+.help ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* A score in bold at the start of an item: a fixed-width column, so the scores line up. */
+.help li > strong:first-child {
+  display: inline-block;
+  min-width: 5.8em;
+  font-variant-numeric: tabular-nums;
+}
+
+.help em {
+  opacity: 0.7;
+}
+
+/* A top-level section heading from help.md, such as "Controls"; smaller than the panel's title. */
+.help h1 {
+  margin: 10px 0 4px;
+  font-size: 14px;
+}
+
+/*
+ * The help's colours: no panel of its own (the shade behind it darkens the
+ * street instead), light grey text, and the title, headings, scores and
+ * buttons in a soft blue-purple.
+ */
+:root {
+  --help-accent: 131 161 235; /* #83a1eb */
+  --help-text: #d4d6dc; /* light grey */
+  --help-ink: #1e1e2e; /* dark text on a filled accent */
+}
+
+.hud {
+  background: transparent;
+  color: var(--help-text);
+}
+
+.hud h1,
+.help :is(h1, h2, h3, h4),
+.help li > strong:first-child {
+  color: rgb(var(--help-accent));
+}
+
+/* Inside the help and on its toggle the buttons keep their square corners but take the accent. */
+.hud button,
+.hud-toggle button {
+  border-color: rgb(var(--help-accent) / 0.6);
+  background: rgb(var(--help-accent) / 0.18);
+  color: var(--help-text);
+}
+
+.hud button:hover,
+.hud-toggle button:hover {
+  background: rgb(var(--help-accent) / 0.32);
+}
+
+.hud button[aria-pressed='true'],
+.hud-toggle button[aria-pressed='true'] {
+  border-color: rgb(var(--help-accent));
+  background: rgb(var(--help-accent) / 0.9);
+  color: var(--help-ink);
+}
+
+.hud .readout {
+  border-color: rgb(212 214 220 / 0.3);
+}
+
+/* An italic heading in help.md stays full accent, not faded like the hints. */
+.help :is(h1, h2, h3, h4) em {
+  opacity: 1;
+}

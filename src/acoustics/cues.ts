@@ -27,3 +27,6 @@ export const listen = feet.listen
 
 /** Scooter horns and their riders' shouts. */
 export const alarms = channel<Alarm>()
+
+/** A recorded line said by someone in the crowd, `distance` metres from the walker. */
+export const voices = channel<{ line: string; distance: number }>()
