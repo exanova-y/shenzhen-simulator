@@ -1374,3 +1374,14 @@
   `tests/walker.test.ts` walks the real relief without an audio stack.
 - Recovered 58 source files overwritten with stale editor buffers at 23:09 from the
   headless browser's cached source maps; no work lost.
+
+## 2026-12-04 — Resumable full-video splat pipeline
+
+- `photogrammetry/work/hd-full.sh` runs the whole 1080p walk (422 s, ~4.2k frames at 10 fps)
+  with the `hd-0-5` settings, and skips finished stages on rerun.
+- `stages/registration.py` calls COLMAP's extractor and sequential matcher directly with
+  ns-process-data's flags, skipping its throwaway mapper (hours at this frame count); caches
+  `matched.db` and marks each finished focal prior. The mapper now reads `ns/images`, whose
+  1-based names match the database (it was reading 0-based `images/`, one frame off).
+- `stages/training.py` resumes splatfacto from its latest checkpoint and trains only the
+  missing steps (nerfstudio counts `--max-num-iterations` from the resumed step).

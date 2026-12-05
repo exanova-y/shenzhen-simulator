@@ -142,7 +142,12 @@ All cost in US dollars
 They can assemble a hackerfab and play monopoly!
 
 ### ideas:
-gaussian splatting of many street camera footages
+gaussian splatting of many street camera footages. and then can do style transfer
+422.5s -> 4225 frames at 1920 x 1080
+1. sampling
+2. feature finding
+3. colmap to solve for camera
+4. gaussian splat
 nerfstudio, colmap, gsplat
 COLMAP is a classical photogrammetry pipeline that estimates camera poses and builds 3D point clouds/meshes from photos, whereas Nerfstudio is a modular framework for training neural radiance fields (NeRFs) and 3D Gaussian Splatting models for novel-view synthesis. Rather than competing head-to-head, they usually work together: COLMAP often computes camera poses and initial points that Nerfstudio uses to train 3D scenes.
 

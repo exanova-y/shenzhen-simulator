@@ -443,6 +443,14 @@ op run --env-file .env.op -- pnpm viraj           # the Indian phone reader's li
 op run --env-file .env.op -- pnpm voice "<text>" <name> [voiceId]   # one clip → public/sounds/<name>.mp3
 ```
 
+Gaussian splat of the walking-street video (`photogrammetry/`, uv; COLMAP on CPU). Stages:
+`sampling` → `registration` → `training` → `exporting`. The full-video run is one resumable
+script; rerun it after a reboot or crash and it continues where it stopped:
+
+```sh
+photogrammetry/work/hd-full.sh   # → work/hd-full/export/splat.ply; progress in work/hd-full/progress.log
+cd photogrammetry && uv run python -I acoustic_emission.py   # needs a mic; 3 spectrograms + telemetry → work/acoustics/
+```
 
 Publish: the app is served at https://adiabatic.garden/walk/ from the garden repo (`../garden`).
 
