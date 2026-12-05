@@ -3,9 +3,9 @@
  * solar rows and their battery cabinets. Laid out in the same local frames the
  * scene draws, so the picture and the walls agree. No three.js.
  */
-import { local, rectangle } from '../street/plot.ts'
+import { local, rectangle } from '../street/plotter.ts'
 import { contains } from '../street/polygon.ts'
-import { PANEL, row, type Photovoltaic } from '../street/photovoltaic.ts'
+import { PANEL, row, type Photovoltaic } from '../street/ziplineSolarCells.ts'
 import { FITTINGS, SHACK, type Shack } from '../street/shacks.ts'
 import type { Chair, Post } from '../street/posts.ts'
 import type { Point } from '../street/types.ts'

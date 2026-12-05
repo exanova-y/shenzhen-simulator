@@ -5,7 +5,7 @@ import { climb } from '../src/physics/climb.ts'
 import { stepVertical, type Vertical } from '../src/physics/motion.ts'
 import { Tumble } from '../src/physics/tumble.ts'
 import type { Point } from '../src/street/types.ts'
-import { FALL, Ledger } from '../src/street/conduct.ts'
+import { FALL, Ledger } from '../src/street/irresponsibilityScore.ts'
 
 const DT = 1 / 60
 const AT: Point = [0, 0]

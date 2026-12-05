@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { contains } from '../src/street/polygon.ts'
-import { COURSE, tessellate } from '../src/street/tessellation.ts'
+import { COURSE, tessellate } from '../src/street/pavement.ts'
 import type { Point, Street } from '../src/street/types.ts'
 import { canal } from '../src/street/water.ts'
 

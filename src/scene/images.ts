@@ -1,7 +1,6 @@
 import { Box3, Frustum, Matrix4, Vector3 } from 'three'
 import type { Camera, Scene, WebGLRenderer } from 'three'
-import { corners, images } from '../physics/torus.ts'
-import type { Cell } from '../physics/torus.ts'
+import { corners, images, type Cell } from '../physics/index.ts'
 import { castShadows, drawnAt, inView, show, survey } from './cull.ts'
 
 // Taller than the tallest tower, so a copy whose only visible part is a roof is still drawn.

@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { Relief } from '../src/physics/collision.ts'
 import { jolt, wobble } from '../src/physics/jolt.ts'
 import { Fleet, type Alarm } from '../src/physics/swerve.ts'
-import { riders } from '../src/street/fleet.ts'
+import { riders } from '../src/street/escooters.ts'
 import type { Point } from '../src/street/types.ts'
 
 const FRAME = 1 / 60

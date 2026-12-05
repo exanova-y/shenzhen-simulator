@@ -1,15 +1,20 @@
 import { useEffect, useState } from 'react'
 import { onAir } from './acoustics/onair.ts'
 import { telemetry } from './acoustics/telemetry.ts'
-import { REACH } from './street/amplifiers.ts'
-import { loadFactor } from './physics/aerofoil.ts'
-import { instruments } from './physics/flight.ts'
-import { RUN_BPM, WALK_BPM } from './physics/gait.ts'
-import { gauge, remaining } from './physics/trolley.ts'
-import { grade } from './street/ropeway.ts'
-import { workload } from './scene/workload.ts'
-import { topology } from './scene/topology.ts'
-import { locate, walls } from './physics/torus.ts'
+import { REACH } from './street/audioFilters.ts'
+import {
+  RUN_BPM,
+  WALK_BPM,
+  cellWalls,
+  gauge,
+  instruments,
+  loadFactor,
+  locate,
+  remaining,
+  torus,
+} from './physics/index.ts'
+import { grade } from './street/zipline.ts'
+import { frameCost } from './rendering/frameCost.ts'
 
 const REFRESH = 100 // ms; fast enough to see each step land, slow enough to read
 const MOVING = 0.5 // m/s, as in gait.ts
@@ -54,11 +59,11 @@ function point(): string[] {
   const f = instruments.fix
   if (!f) return []
   const at = `point    E ${f.east.toFixed(1)} · N ${f.north.toFixed(1)} · up ${f.up.toFixed(1)} m`
-  const { cell } = topology
+  const { cell } = torus
   if (!cell) return [at]
   const [across, along] = locate(cell, [f.east, f.north])
   const seam = Math.min(
-    ...walls(cell).map(
+    ...cellWalls(cell).map(
       ({ normal, constant }) => normal[0] * f.east + normal[1] * f.north + constant,
     ),
   )
@@ -105,7 +110,7 @@ function lines(): string {
     speaker(),
     `audio    ${audio}${audio === 'running' ? '' : ' (click or press a key)'}`,
     `frame    ${frame.toFixed(1)} ms (${(1000 / frame).toFixed(0)} fps${frame > BUDGET * 1.1 ? ', over budget' : ''}) · walker ${physics.toFixed(2)} ms`,
-    `drawn    ${workload.views} ${workload.views === 1 ? 'view' : 'views'} · ${workload.calls} calls · ${(workload.triangles / 1e6).toFixed(2)} M triangles · ${workload.submit.toFixed(1)} ms submitting · ${workload.dpr}×`,
+    `drawn    ${frameCost.views} ${frameCost.views === 1 ? 'view' : 'views'} · ${frameCost.calls} calls · ${(frameCost.triangles / 1e6).toFixed(2)} M triangles · ${frameCost.submit.toFixed(1)} ms submitting · ${frameCost.dpr}×`,
   ].join('\n')
 }
 

@@ -166,3 +166,10 @@ export function exit(cell: Cell, from: Point, [dx, dy]: Point, reach: number): P
 export function locate(cell: Cell, [x, y]: Point): Point {
   return toCell(cell, [x - cell.origin[0], y - cell.origin[1]])
 }
+
+/**
+ * The cell in force, or null while the street is flat. Read every frame by
+ * whatever picks a level of detail or a loudness by distance, so that a plant
+ * or voice counts for its nearest image, not for the copy in the cell. Set by Scene.
+ */
+export const torus: { cell: Cell | null } = { cell: null }

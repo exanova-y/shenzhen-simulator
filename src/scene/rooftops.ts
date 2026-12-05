@@ -1,13 +1,11 @@
 // Everything placed on the roofs besides the ziplines: the shacks, the guards and
 // their chairs, and the solids they add. Kept out of Scene.tsx, which only mounts them.
 import { useMemo } from 'react'
-import { furniture, sentinels } from '../physics/enclosure.ts'
-import type { Solid } from '../physics/relief.ts'
-import { inside, type Cell } from '../physics/torus.ts'
-import { arrays, masts, row } from '../street/photovoltaic.ts'
-import { rectangle } from '../street/plot.ts'
+import { furniture, inside, sentinels, type Cell, type Solid } from '../physics/index.ts'
+import { arrays, masts, row } from '../street/ziplineSolarCells.ts'
+import { rectangle } from '../street/plotter.ts'
 import { posts, type Chair, type Post } from '../street/posts.ts'
-import type { Span } from '../street/ropeway.ts'
+import type { Span } from '../street/zipline.ts'
 import { lot, shacks as plots, type Shack } from '../street/shacks.ts'
 import type { Point, Street } from '../street/types.ts'
 

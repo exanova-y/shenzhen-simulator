@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react'
 import { PHOTOREAL, switchOptics } from './rendering/regime.ts'
 import { Rheostat } from './rendering/Rheostat.tsx'
-import { Conduct } from './Conduct.tsx'
-import { Notice } from './Notice.tsx'
-import { Retort } from './Retort.tsx'
-import { Credit } from './Credit.tsx'
+import { IrresponsibilityScore, Notice } from './IrresponsibilityScore.tsx'
+import { Reticle } from './Reticle.tsx'
+import { Credit } from './MusicSource.tsx'
 import { Help } from './Help.tsx'
 import { Loader } from './Loader.tsx'
-import { Pockets } from './Pockets.tsx'
+import { Pockets } from './Inventory.tsx'
+import { Held } from './activeItem.tsx'
+import { Wallet } from './totalCash.tsx'
+import { Agenda } from './Agenda.tsx'
+import { Broke } from './Gameover.tsx'
 import { Keycaps } from './Keycaps.tsx'
 import { Readout } from './Readout.tsx'
-import type { Detail } from './scene/flora.ts'
+import type { Detail } from './scene/lodPlants.ts'
 import { Scene } from './scene/Scene.tsx'
 import { WEATHERS, type Weather } from './scene/weather.ts'
 import { street } from './street/street.ts'
@@ -65,11 +68,15 @@ export default function App() {
         muted={muted}
         torus={walk && torus}
       />
-      <Conduct />
-      {walk && <Retort />}
+      <IrresponsibilityScore />
+      {walk && <Reticle />}
       {walk && <Credit />}
       <Notice />
+      {walk && <Wallet />}
+      {walk && <Agenda />}
+      {walk && <Broke />}
       {walk && <Pockets />}
+      {walk && <Held />}
       {walk && <Keycaps />}
       {/* The world outside the help, dimmed while it is open; a click on it closes the help. */}
       {hudShown && <div className="shade" onClick={() => setHudShown(false)} />}

@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { Color, Matrix4, Quaternion, Vector3 } from 'three'
-import type { Look, Mood } from '../street/looks.ts'
+import type { Look, Mood } from '../street/crowdDemographics.ts'
 import type { Speaker } from '../street/timeline.ts'
-import { Articulation } from './Articulation.tsx'
+import { Articulation } from './FlautistArticulations.tsx'
 import { EYE_GAP, MOUTH, skin } from './figure.ts'
-import { Paint } from './Paint.tsx'
+import { Paint } from '../rendering/Paint.tsx'
 
 const INK = '#15161a'
 const SIDES = [-1, 1] as const

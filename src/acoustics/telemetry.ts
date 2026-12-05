@@ -3,7 +3,7 @@
  * Plain mutable state: written every frame, read a few times a second.
  */
 import type { Cue, Footing } from '../physics/gait.ts'
-import type { Cue as Song } from '../street/amplifiers.ts'
+import type { Cue as Song } from '../street/audioFilters.ts'
 
 export const telemetry = {
   footing: null as Footing,

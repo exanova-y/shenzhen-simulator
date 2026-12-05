@@ -1,7 +1,7 @@
 import { Box3, DoubleSide, Matrix4, MeshBasicMaterial, NoBlending, Vector3 } from 'three'
 import type { BufferGeometry, Material, Mesh, MeshStandardMaterial, Object3D, Texture } from 'three'
 import type { Flora } from './flora.ts'
-import { toon } from './toon.ts'
+import { toon } from '../rendering/southPark.ts'
 import { foliage } from '../rendering/foliage.ts'
 import { PHOTOREAL } from '../rendering/regime.ts'
 

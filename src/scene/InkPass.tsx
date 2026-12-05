@@ -12,14 +12,13 @@ import {
   Vector2,
   WebGLRenderTarget,
 } from 'three'
-import { HORIZON } from '../physics/horizon.ts'
-import type { Cell } from '../physics/torus.ts'
+import { HORIZON, type Cell } from '../physics/index.ts'
 import { curve, curveAll, flattenAll, setBend } from './curvature.ts'
 import { tile } from './images.ts'
 import { refineAll } from './refine.ts'
 import { fragment, vertex } from './ink.glsl.ts'
-import { PIGMENT } from './pigment.ts'
-import { workload } from './workload.ts'
+import { PIGMENT } from '../rendering/pigment.ts'
+import { frameCost } from '../rendering/frameCost.ts'
 
 // Line half-width in CSS pixels; multiplied by the device pixel ratio.
 const STROKE = 0.9
@@ -145,11 +144,11 @@ export function InkPass({ cell }: InkPassProps) {
     gl.setRenderTarget(null)
     gl.render(pass.screen, camera)
 
-    workload.interval += (delta * 1000 - workload.interval) * 0.1
-    workload.submit += (performance.now() - began - workload.submit) * 0.1
-    workload.calls = gl.info.render.calls
-    workload.triangles = gl.info.render.triangles
-    workload.views = torus ? torus.views : 1
+    frameCost.interval += (delta * 1000 - frameCost.interval) * 0.1
+    frameCost.submit += (performance.now() - began - frameCost.submit) * 0.1
+    frameCost.calls = gl.info.render.calls
+    frameCost.triangles = gl.info.render.triangles
+    frameCost.views = torus ? torus.views : 1
   }, 1)
 
   return null

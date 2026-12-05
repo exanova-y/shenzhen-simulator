@@ -1,7 +1,14 @@
 // The executives' Markov chain: run with `pnpm test`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ACTIVITIES, DWELL, matrix, next, occupancy, stationary } from '../src/street/routine.ts'
+import {
+  ACTIVITIES,
+  DWELL,
+  matrix,
+  next,
+  occupancy,
+  stationary,
+} from '../src/street/executiveStateTransition.ts'
 import { call, chat, length } from '../src/street/watercooler.ts'
 
 const close = (a: number, b: number, tolerance: number, what: string) =>

@@ -2,11 +2,11 @@
  * Where the ten rooftop security guards stand or sit, what they wear, and the
  * plastic chairs littered round them, some knocked over. No three.js.
  */
-import { look, type Look } from './looks.ts'
-import { surface } from './massing.ts'
-import { fits, plantRoom, rectangle } from './plot.ts'
+import { look, type Look } from './crowdDemographics.ts'
+import { surface } from './buildingSections.ts'
+import { fits, plantRoom, rectangle } from './plotter.ts'
 import { seeded } from './polygon.ts'
-import { centre, deck } from './ropeway.ts'
+import { centre, deck } from './zipline.ts'
 import type { Shack } from './shacks.ts'
 import type { Point, Street } from './types.ts'
 

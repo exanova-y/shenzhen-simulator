@@ -4,7 +4,7 @@ import process from 'node:process'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { ElevenLabsClient } from '@elevenlabs/elevenlabs-js'
-import { LINES, slug, VIRAJ } from '../src/street/cast.ts'
+import { LINES, slug, VIRAJ } from '../src/street/dubbing.ts'
 
 // Usage: op run --env-file .env.op -- pnpm viraj [--force]
 // Records every line in src/street/cast.ts that has no clip yet, in Viraj's voice.
@@ -22,10 +22,10 @@ const SPOKEN: Record<string, string> = {
   'Who asked you?!': '[irritated] Who asked you?!',
   'Hahaha okay, fair': '[laughs] Hahaha, okay, fair.',
   'lol busted': '[laughs] lol, busted.',
-  lol: '[chuckles] lol.',
+  lol: '[chuckles] lolll.',
   hahahah: '[laughing] hahahah!',
   xd: '[laughs] ex dee.',
-  LMAOOO: '[laughing hard] L-M-A-O-O-O!',
+  LMAOOO: '[laughing hard] le maoooo!',
   bruh: 'bruuh.',
   ong: 'on god.',
   iykyk: 'if you know, you know.',

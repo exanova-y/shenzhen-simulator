@@ -6,7 +6,7 @@ import { ascents, climb } from '../src/physics/climb.ts'
 import { Relief } from '../src/physics/collision.ts'
 import { stepVertical, type Vertical } from '../src/physics/motion.ts'
 import { relief } from '../src/physics/relief.ts'
-import { plant } from '../src/street/planting.ts'
+import { plant } from '../src/street/greenery.ts'
 import type { Point, Street } from '../src/street/types.ts'
 
 const street = JSON.parse(

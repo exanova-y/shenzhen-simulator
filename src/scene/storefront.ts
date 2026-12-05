@@ -1,6 +1,6 @@
 // Shared frame for anything mounted on a shop bay. No React.
 import { Matrix4, Quaternion, Vector3 } from 'three'
-import type { Bay } from '../street/frontage.ts'
+import type { Bay } from '../street/storefronts.ts'
 
 // Metres. Local frame of a bay: x along the wall, y up, z out of the building.
 export const GLASS_HEIGHT = 3.2

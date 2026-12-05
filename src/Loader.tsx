@@ -1,6 +1,7 @@
 import { useProgress } from '@react-three/drei'
 import { useEffect, useState } from 'react'
-import { Sprinter } from './Sprinter.tsx'
+import { arrive } from './gameController.ts'
+import { Sprinter } from './JensenLoader.tsx'
 import './loader.css'
 
 // ms the loaders must stay idle before the street counts as loaded: three's loaders start in
@@ -32,6 +33,7 @@ export function Loader() {
 
   useEffect(() => {
     if (!done) return
+    arrive()
     const timer = setTimeout(() => setGone(true), FADE)
     return () => clearTimeout(timer)
   }, [done])

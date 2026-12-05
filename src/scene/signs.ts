@@ -1,5 +1,5 @@
 import { CanvasTexture, SRGBColorSpace } from 'three'
-import { TENANTS } from '../street/tenancy.ts'
+import type { Trade } from '../street/economics.ts'
 
 interface Shop {
   zh: string
@@ -8,8 +8,13 @@ interface Shop {
   ink?: string
 }
 
-// Generic trades found in the Huaqiangbei markets, for bays no named store occupies.
-const SHOPS: Shop[] = [
+interface Trading extends Shop {
+  // Each trade has a row in the tariff, so whatever a sign says, the shop deals in it.
+  en: Trade
+}
+
+// Generic trades found in the Huaqiangbei markets, one to a bay.
+const SHOPS: Trading[] = [
   { zh: '手机维修', en: 'PHONE REPAIR', color: '#e8590c' },
   { zh: '电子元器件', en: 'COMPONENTS', color: '#1864ab' },
   { zh: '数码配件', en: 'DIGITAL ACCESSORIES', color: '#c92a2a' },
@@ -23,6 +28,12 @@ const SHOPS: Shop[] = [
   { zh: '充电宝', en: 'POWER BANKS', color: '#087f5b' },
   { zh: '开发板', en: 'DEV BOARDS', color: '#495057' },
 ]
+
+/** Which trade an unleased bay is given. 5 is coprime with the 12 trades, so neighbours differ. */
+export const signOf = (bay: number) => (bay * 5) % SHOPS.length
+
+/** The trade of an unleased bay's shop, which decides what it buys and sells (tariff.ts). */
+export const tradeOf = (bay: number): Trade => SHOPS[signOf(bay)].en
 
 // 8:1 matches the sign board of a typical 8 m bay closely enough not to look stretched.
 const WIDTH = 1024
@@ -50,14 +61,9 @@ function paint(shop: Shop): CanvasTexture {
   return texture
 }
 
-/** One texture per generic trade; unleased bays cycle through them. */
+/** One texture per generic trade; the bays cycle through them. */
 export function signTextures(): CanvasTexture[] {
   return SHOPS.map(paint)
-}
-
-/** One texture per named store, in TENANTS order. */
-export function tenantTextures(): CanvasTexture[] {
-  return TENANTS.map(paint)
 }
 
 /** Name plate over a building entrance: gilt name on a dark board, 入口 beneath it on the right. */

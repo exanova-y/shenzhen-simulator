@@ -3,9 +3,9 @@
  * (x east, y north). Built from the same generators the scene draws, so the
  * physics and the picture cannot disagree. No three.js.
  */
-import { BED, plant } from '../street/planting.ts'
+import { BED, plant } from '../street/greenery.ts'
 import type { Species } from '../street/species.ts'
-import { surface } from '../street/massing.ts'
+import { surface } from '../street/buildingSections.ts'
 import type { Point, Street } from '../street/types.ts'
 import { canal, WATER_DEPTH } from '../street/water.ts'
 

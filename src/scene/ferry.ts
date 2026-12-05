@@ -4,10 +4,16 @@
  * and walls each frame and is moved with the boat underfoot at the start of
  * the next. No three.js.
  */
-import type { Relief } from '../physics/collision.ts'
-import { keepClear } from '../physics/contact.ts'
-import { floor, pose, walled, type Pose } from '../physics/deck.ts'
-import { grounded, type Vertical } from '../physics/motion.ts'
+import {
+  floor,
+  grounded,
+  keepClear,
+  pose,
+  walled,
+  type Pose,
+  type Relief,
+  type Vertical,
+} from '../physics/index.ts'
 import type { Boat } from '../street/water.ts'
 import type { Point } from '../street/types.ts'
 

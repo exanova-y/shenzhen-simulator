@@ -61,26 +61,6 @@ export const corrugated: () => CanvasTexture = once(() => {
   return texture
 })
 
-/** One photovoltaic module face: 6 × 10 cells, silver busbars, aluminium frame; 1 : 1.7. */
-export const solarCell: () => CanvasTexture = once(() =>
-  canvas(300, 510, (pen) => {
-    box(pen, '#a9adb0', 0, 0, 300, 510)
-    box(pen, '#15191f', 10, 10, 280, 490)
-    const [w, h] = [280 / 6, 490 / 10]
-    for (let row = 0; row < 10; row++)
-      for (let col = 0; col < 6; col++) {
-        const [x, y] = [12 + col * w, 12 + row * h]
-        box(pen, (row + col) % 3 ? '#1f2b3d' : '#243246', x, y, w - 4, h - 4)
-        // Clipped corners mark monocrystalline wafers.
-        pen.fillStyle = '#15191f'
-        for (const c of [0, 1, 2, 3])
-          arc(pen, x + (c % 2) * (w - 4), y + (c >> 1) * (h - 4), 5).fill()
-      }
-    for (let col = 0; col < 6; col++)
-      for (const f of [0.3, 0.7]) box(pen, '#8d949b', 9 + (col + f) * w, 10, 2, 490)
-  }),
-)
-
 function fr4(pen: Pen) {
   box(pen, '#2f6a44', 0, 0, 320, 240)
   pen.strokeStyle = '#6aa57d'
@@ -151,25 +131,6 @@ export const crtScreen: () => CanvasTexture = once(() =>
     pen.strokeStyle = 'rgba(220,232,224,0.28)'
     pen.lineWidth = 10
     arc(pen, 250, 260, 230, Math.PI * 1.08, Math.PI * 1.32).stroke()
-  }),
-)
-
-/** Battery cabinet front: grey steel door, louvres, a lightning-bolt hazard triangle; 0.6 : 1. */
-export const cabinetFace: () => CanvasTexture = once(() =>
-  canvas(240, 400, (pen) => {
-    box(pen, '#8c9093', 0, 0, 240, 400)
-    box(pen, '#a3a7a9', 10, 10, 220, 380)
-    for (let i = 0; i < 16; i++) box(pen, '#55595c', 40, 30 + i * 12 + (i >> 3) * 164, 160, 5)
-    box(pen, '#3c3f42', 200, 180, 10, 50)
-    pen.fillStyle = '#d9b23a'
-    pen.strokeStyle = '#1e1c1a'
-    pen.lineWidth = 5
-    trace(pen, [120, 140, 170, 230, 70, 230])
-    pen.closePath()
-    pen.fill()
-    pen.stroke()
-    pen.fillStyle = '#1e1c1a'
-    trace(pen, [126, 165, 106, 198, 120, 198, 112, 222, 136, 188, 122, 188]).fill()
   }),
 )
 

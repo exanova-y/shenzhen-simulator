@@ -5,7 +5,7 @@
  * wandering sine and honk at anyone in the way, shout too at a viewer, and stop
  * dead if they hit the viewer anyway. No three.js.
  */
-import { COMPLAINTS, WARNINGS, type Heckle, type Rider } from '../street/fleet.ts'
+import { COMPLAINTS, WARNINGS, type Heckle, type Rider } from '../street/escooters.ts'
 import { seeded } from '../street/polygon.ts'
 import type { Point } from '../street/types.ts'
 import type { Relief } from './collision.ts'

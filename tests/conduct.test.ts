@@ -1,7 +1,7 @@
 // The walker's irresponsibility score: run with `pnpm test`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { Ledger } from '../src/street/conduct.ts'
+import { Ledger } from '../src/street/irresponsibilityScore.ts'
 
 const minutes = (l: Ledger, m: number) => {
   for (let t = 0; t < m * 60; t += 1 / 60) l.accrue(1 / 60)

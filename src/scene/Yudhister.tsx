@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
-import type { Look } from '../street/looks.ts'
+import type { Look } from '../street/crowdDemographics.ts'
 import { Cutout } from './Cutout.tsx'
-import { Paint } from './Paint.tsx'
+import { Paint } from '../rendering/Paint.tsx'
 
 const LOOK: Look = {
   origin: 'indian',

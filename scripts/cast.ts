@@ -6,7 +6,7 @@ import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { ElevenLabsClient } from '@elevenlabs/elevenlabs-js'
 import { EXCHANGES } from '../src/street/dialogue.ts'
-import { COMPLAINTS, WARNINGS } from '../src/street/fleet.ts'
+import { COMPLAINTS, WARNINGS } from '../src/street/escooters.ts'
 import { takeFile, type Voice } from '../src/street/diction.ts'
 
 // Usage:

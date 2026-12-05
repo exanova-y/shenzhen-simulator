@@ -1,4 +1,4 @@
-import { Paint } from './Paint.tsx'
+import { Paint } from '../rendering/Paint.tsx'
 import { APRON, BLACK, BODY, BRIGHT, CRATE_BOX, HEADLIGHT, TAILLIGHT, type Kit } from './chassis.ts'
 
 const INK = '#15161a'

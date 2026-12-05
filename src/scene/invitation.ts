@@ -1,5 +1,5 @@
 import { CanvasTexture, SRGBColorSpace } from 'three'
-import { PIGMENT } from './pigment.ts'
+import { PIGMENT } from '../rendering/pigment.ts'
 
 /** The board's proportions in metres; the canvas keeps the same ratio. */
 export const BOARD = { width: 2.4, height: 1.5 }

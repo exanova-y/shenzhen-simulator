@@ -78,7 +78,7 @@ test('the eight neighbouring copies are whole cells away, the cell first', () =>
 
 test('the second copy of a plant in full detail is mostly dissolved, and every level is used inside the horizon', async () => {
   const { HORIZON } = await import('../src/physics/horizon.ts')
-  const { DETAIL_RANGE_TORUS } = await import('../src/scene/flora.ts')
+  const { DETAIL_RANGE_TORUS } = await import('../src/scene/lodPlants.ts')
   const [full, accented] = DETAIL_RANGE_TORUS
   // Its next copy is at least a period less its own distance away.
   const next = Math.min(width, length) - full

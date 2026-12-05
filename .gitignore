@@ -38,3 +38,7 @@ public/sounds/butterfly-lovers.mp3
 # Raw downloads that nothing loads; the cut, licensed copies live in public/sounds.
 src/**/*.mp3
 src/**/*.aac
+
+# photogrammetry scratch: frames, COLMAP db, training runs (~3 GB)
+photogrammetry/.venv
+photogrammetry/work

@@ -1204,3 +1204,173 @@
 
 - Ignored: `.env*` except `.env.op`, `*.tsbuildinfo`, `public/sounds/music/` (commercial, served
   from R2), `public/sounds/butterfly-lovers.mp3` (unlicensed), raw `src/**/*.mp3|aac` downloads.
+
+## 2026-12-04 — S sinks in flight
+
+- While flying (double-tapped Space), S now descends like Shift instead of backing up;
+  W/A/D still steer. Walking, ziplining, gliding (S airbrake) and tree-climbing are unchanged.
+
+## 2026-12-04 — One key, a crosshair
+
+- A `+` crosshair sits at the centre of the screen (`Reticle.tsx`). E acts on whoever it
+  is on within reach: tell a phone user to stop scrolling (was F, 3 m along the sight line,
+  was 2.5 m around you), or steal Jensen's GPU, leaving a CPU from the back of the boat (was G,
+  4 m). With nobody under it, E sells at a shop window (was R), else still catches a zipline.
+- Aiming is a sight line against an upright cylinder per figure (`physics/boresight.ts`),
+  not a ray cast through meshes; no vertical radius, the cylinder's height does that job.
+- After a theft Jensen holds an AMD FX-9590, the 220 W "space heater" (`scene/Decoy.tsx`),
+  until the next card grows in.
+
+## 2026-12-04 — Tallies that outlive the visit; theft is charged
+
+- The irresponsibility score and the pockets (cards in hand, takings) now carry over
+  between visits via localStorage (`street/nonvolatile.ts`); the inventory shows
+  "Takings, all visits".
+- Swapping Jensen's GPU for a CPU adds 20 to the score, with a notice (`THEFT` in `conduct.ts`).
+
+## 2026-12-04 — Wallet and inventory bar
+
+- Cash in yuan is always shown top left while walking (`Wallet.tsx`); it flashes gold on
+  each resale (+¥9,800). The irresponsibility score moves down a row beneath it.
+- The inventory is now a bar of eight slots, bottom centre (`Pockets.tsx`), one card icon
+  per GPU taken from Jensen; past eight the last slot shows ×N for the rest. The I-key
+  panel at the top right is gone.
+- Jensen now holds the CPU for a minute (`RESTOCK` 2 → 60 s) before a new card manifests.
+  `manifested()` compares elapsed time before dividing, so a card is exactly whole at
+  RESTOCK + MANIFEST (at 60 s, (70.8 − 70) / 0.8 rounded to just under 1).
+
+## 2026-12-04 — Phones: lift, tear down, sell for parts
+
+- With the `+` on someone on their phone, two numbered choices: **1** "Stop scrolling your
+  phone!" (readers only, so callers are no longer told off) and **2** steal it. Robbed, they
+  cry "!!", lower an empty hand and stop reading; +50 irresponsibility (`SNATCH`).
+- Several choices are taken with 1, 2…; a single one still with E (`Reticle.tsx`).
+- With a phone and no screw set: "Time to tear it down! Look for a screw set". Shops that
+  stock one offer it; with one, hold E for 30 s under a green bar (`Dismantle.tsx`,
+  `street/teardown.ts`). Letting go resets it. Out come seven parts.
+- Shops deal by the trade on their sign: a price matrix of trade × item, + paid to the
+  walker, − paid by them (`street/tariff.ts`). Each counter buys everything it deals in at
+  once. GPUs now fetch ¥8,600–11,800 depending on the shop; the phone repair row carries the
+  DESIGN.MD part prices, with the logic board at ¥600.
+- Pockets hold any item (`custody.ts` `stock`), kept between visits; the hotbar has a slot
+  per kind (`Glyphs.tsx`).
+
+## 2026-12-04 — Stake, burn rate, objectives
+
+- Newcomers arrive with ¥200 (`STAKE` in `custody.ts`). Cash is now kept under `cash`; a
+  returning walker's old takings (`yuan`) are added on top of the stake, so nobody starts broke.
+- Living costs ¥45 a day, a day being 2 real minutes, paid a whole yuan at a time while
+  walking (`street/burn.ts`, `scene/Expenses.tsx`). At ¥0, a game-over screen ("You can't
+  afford Shenzhen") offers a restart with ¥200 and empty pockets (`Broke.tsx`).
+- An objective banner, top centre (`Agenda.tsx`, `street/agenda.ts`): the welcome and
+  "find Jensen" until his GPU is stolen, then "What can you do with these GPUs?" until the
+  first sale. The stage is remembered between visits; a restart shows the welcome again.
+
+## 2026-12-04 — Game prompts in JSON; two-minute days
+
+- A Shenzhen day is now 2 real minutes (¥45 each), so the ¥200 stake lasts about 9 minutes.
+- The objective banner, the screw set and teardown hints, and the game-over card read their
+  words from `src/street/prompts.json`. `{stake}`, `{daily}` and `{phone}` are filled in from
+  the game's own numbers; a test fails on any other `{name}`.
+
+## 2026-12-04 — One prompt at a time
+
+- Prompts claim the player's attention and only the most salient is drawn (`src/salience.ts`):
+  game over > crosshair choices > teardown bar mid-hold > score notice > sale takings >
+  standing hints (screw set, "hold E") > objective banner. Hidden prompts keep their state
+  and reappear when the one above is done; choices' keys only work while they are shown.
+
+## 2026-12-04 — Eight-slot hotbar; the held item in the corner
+
+- The inventory is a hotbar of 8 slots (`street/hand.ts`), one kind of thing to a slot. A
+  steal, deal or teardown that would need a ninth kind is refused (`custody.restock` returns
+  false) and greyed at the crosshair with "(pockets full)".
+- 1–8 or the mouse wheel pick the slot in hand; it is outlined and lifted in the bar.
+- The held item is drawn in 3D bottom right (`Held.tsx`, models in `scene/Viewmodel.tsx`),
+  in its own canvas so it sits over the street in either rendering regime; it rises into view on each pick.
+- "Tear down the iPhone 13" shows only with your own phone in hand and nobody under the
+  crosshair, so it no longer appears near pedestrians on their phones. With no room for the
+  seven parts, a "pockets full" hint shows instead of a 30 s hold that would fail.
+
+## 2026-12-04 — Sell from the hand; part previews; a ball of a fist
+
+- A shop buys only the item in hand (the selected hotbar slot), every one of it in one sale,
+  and only if its trade deals in it (`deals(…, held)` in `tariff.ts`). Picking another slot
+  re-reads the counter's offers.
+- Inventory slots show a drawing of each part instead of a text chip (`Glyphs.tsx`).
+- The held item is gripped by a ball of a fist on top of a sleeve, replacing the mitten (`Held.tsx`).
+- Jensen's restock timing moved to `street/manifest.ts` to keep `custody.ts` under 200 lines.
+
+## 2026-12-04 — Selling needs the + on the shop
+
+- A shop deals only when the crosshair is on its window (wall line, 0–5 m up: glass and sign)
+  within 4 m, not whenever one stands near it (`intercept()` in `physics/boresight.ts`, used by
+  `Fence.tsx`). The crosshair turns yellow over a shop that has a deal.
+- A held key no longer jumps to the bottom-right corner: the lit keycap's class `held` collided
+  with the held-item panel's `.held` (fixed, bottom right); it is now `lit`.
+
+## 2026-12-04 — File names say what they hold
+
+- Imports repointed after the renames in `src/street` and `src/scene` (268 of them).
+  `polygon.ts` and `plotter.ts` are back in `src/street` (the game imports them at run time);
+  `tenancy.ts`, `placard.ts` and `Rehearsal.tsx` restored, as they are still imported.
+- One file per subject, overflow in a sibling with the same prefix:
+  `IrresponsibilityScore.tsx` (score, notice, conscience), `Flautist.tsx` + `FlautistAlms.tsx`
+  + `FlautistNotes.tsx`, `Headwear.tsx` + `HeadwearDrapes.tsx`, `PsaLoudspeaker.tsx`,
+  `Jensen.tsx` + `JensenJacket.tsx` + `JensenDecoyCPU.tsx` + `JensenNod.tsx`,
+  `Lod.tsx` + `lodPlants.ts`, `Greenery.tsx` + `GreenerySpecies.tsx`.
+- To `src/rendering`: `Paint.tsx`, `pigment.ts`, `southPark.ts`, the pixel-ratio governor
+  (`pixelRatioGovernor.ts`, `PixelRatioGovernor.tsx`) and `frameCost.ts`.
+- `scene/topology.ts` folded into `physics/torus.ts` (`torus.cell`); `resume.ts` is `walkSpawn.ts`.
+- No behaviour changed.
+
+## 2026-12-04 — A game controller
+
+- `gameState.ts`: the game's phase (`loading`, `playing`, `gameover`), changed only along
+  the allowed arrows, and typed announcements (`stole`, `sold`, `bought`, `dismantled`,
+  `charged`, `restarted`, `phase`) anything can listen to with `game.on(kind, …)`.
+- `gameController.ts`: the one game. It watches the stores in `street/` and announces what
+  changed; the stores are untouched. Game over, restart, the notice and the loader's
+  "arrived" now go through it. The prompt ranking it used to hold is `useSalience.ts`.
+- Living costs are no longer charged while the loader is up.
+
+## 2026-12-04 — Subscribers to the game's announcements
+
+- The objective banner moves on, the cash flashes, the sale message shows, and the remark
+  sound plays on hearing `stole` / `sold` / `remarked`; none compares timestamps any more.
+  `burnRate` and `agenda` start over on `restarted`. New announcement: `remarked`.
+- `useListen(kind, lasting?)` is how a component listens (`listen.ts`).
+- `Agenda` no longer watches the pockets: the controller calls `agenda.reach(stage)`.
+
+## 2026-12-04 — Unplugged solar power removed
+
+- Deleted the rooftop power feature that nothing mounted: `physics/dynamo.ts`,
+  `physics/substation.ts`, `scene/Solar.tsx`, `scene/Current.tsx`, `tests/dynamo.test.ts`,
+  and its leftovers (`cellPlate`, `solarCell`, `cabinetFace`, `CELL_PLATE`, `DANGER`).
+  The row sites in `street/ziplineSolarCells.ts` stay: shack placement keeps clear of them.
+- `useAnnounced.ts` is `listen.ts` (`useListen`).
+
+## 2026-12-04 — Frame systems, a door to physics, AMap removed
+
+- Systems: what runs each frame and draws nothing is now a `System` with the phases it
+  runs in (`gameState.ts`), listed in order in `Scene.tsx` and run by one `<Systems>` loop.
+  `Fence`, `Occupancy`, `Shake`, `Fix`, `Expenses` and `PixelRatioGovernor` components are
+  gone: see `scene/frameSystems.ts`, `rendering/pixelRatioSystem.ts`, `livingCosts` in
+  `gameController.ts`, and `conscience` in `street/irresponsibilityScore.ts`.
+  The score, living costs and shop counters now stop at game over and under the loader.
+- `physics/index.ts`: the scene and the page import physics only through it (`walls` of a
+  shack is `shackWalls`, of the torus cell `cellWalls`). Street data and acoustics still
+  import single files, to avoid an import circle.
+- AMap named stores removed (`amap.json` was always empty): `tenancy.ts`, `scripts/amap.ts`,
+  the `amap:fetch` script. Every bay now shows a generic trade, as it already did.
+
+## 2026-12-04 — Walking is a system
+
+- `WalkControls.tsx` is now only input (keys, mouse look, spawn). The movement step is
+  `Walker.step` in `scene/walker.ts`, run as the `walking` system first in the list, in
+  `loading` and `playing`: the walker stands still at game over, and keys do nothing then.
+  The view's shake runs in the same phases.
+- The walker is handed its footstep sound (`Tread`) instead of importing acoustics, so
+  `tests/walker.test.ts` walks the real relief without an audio stack.
+- Recovered 58 source files overwritten with stale editor buffers at 23:09 from the
+  headless browser's cached source maps; no work lost.

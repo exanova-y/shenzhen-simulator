@@ -1,5 +1,5 @@
 import { CanvasTexture, SRGBColorSpace } from 'three'
-import { CELL_PLATE, DANGER, YARDS } from '../street/scrapyard.ts'
+import { YARDS } from '../street/scrapyard.ts'
 
 const HEI = `'PingFang SC', 'Microsoft YaHei', sans-serif`
 const KAI = `'Kaiti SC', 'STKaiti', 'KaiTi', serif`
@@ -129,40 +129,5 @@ export function label(zh: string, en: string): CanvasTexture {
     c.fillText(zh, 128, 52, 228)
     c.font = `600 20px system-ui, sans-serif`
     c.fillText(en, 128, 100, 228)
-  })
-}
-
-/** Battery cabinet nameplate with a hazard band, 512×256 (2:1). */
-export function cellPlate(): CanvasTexture {
-  return memo('cell', 512, 256, (c) => {
-    c.fillStyle = '#d9dee2'
-    c.fillRect(0, 0, 512, 256)
-    c.fillStyle = '#1c3d5a'
-    c.textAlign = 'center'
-    c.textBaseline = 'middle'
-    c.font = `bold 50px ${HEI}`
-    c.fillText(CELL_PLATE.zh, 256, 52, 480)
-    c.font = `600 24px system-ui, sans-serif`
-    c.fillText(CELL_PLATE.en, 256, 100, 480)
-    c.fillStyle = '#f5c400'
-    c.fillRect(0, 136, 512, 120)
-    c.fillStyle = '#111'
-    // Stripes stay in the bottom band so they never cross the DANGER lettering.
-    for (let x = -120; x < 512; x += 48) {
-      c.beginPath()
-      c.moveTo(x, 256)
-      c.lineTo(x + 24, 256)
-      c.lineTo(x + 64, 216)
-      c.lineTo(x + 40, 216)
-      c.fill()
-    }
-    c.fillRect(0, 136, 512, 6)
-    c.font = `bold 46px ${HEI}`
-    c.fillText(DANGER.zh, 256, 168, 480)
-    c.font = `bold 20px system-ui, sans-serif`
-    c.fillText(DANGER.en, 256, 202, 480)
-    c.strokeStyle = '#5c6670'
-    c.lineWidth = 6
-    c.strokeRect(3, 3, 506, 250)
   })
 }

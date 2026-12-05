@@ -1,25 +1,29 @@
-## Walking street
+## Huaqiangbei simulator
 
-The first main agent created should spin up subagents that handle the below:
-- chinese 
-- physics
-- materials/texture
-- acoustics
+## systems thinking
+Systems thinking
+First, reduce complexity by minimizing these three variables:
 
-### humans
-- humans use the port 5173. do not edit in this port
-- agents may open other ports
+1. Reduce change amplification: Seemingly simple changes require code modifications in many different places
+2. Reduce cognitive load: 
+- There needs to be a simple file structure so any developer or agent can understand entire repo within 30 seconds
+- Limit unknown unknowns: It's not obvious which pieces of code must be modified to complete a task
+3. Deep modules: Complex implementations should be hidden behind simple interfaces with sensible defaults that work for the most common use cases. 
+- Reduce the number of places where exceptions must be handled
 
-## Delineation
+### Where do humans write to?
+- Human will write to AGENT.md, DESIGN.md mostly for notes, and README.md
+- Humans use the port 5173. 
+- Agents: README.md, CHANGELOG.md, CONTEXT.md. Agents are free to spin up subagents
+- Any agent handling long tasks should spin up subagents and have them leave comments on their work when they pass it along each other
 
-Include a tree of the files in readme per the directory for easy parsing. until requested
-No authored source file may exceed 200 lines. Aim below 150 when the responsibilities divide naturally. The source-file check includes Astro, CSS, JavaScript, TypeScript, scripts, and tests.
-Comments should be used to explain things that can’t be expressed in code, like the rationale for why a certain decision was made.
-Current state in README.md. Include screenshots. be creative!
-As your context gets filled up, record changes made to CHANGELOG.md. add takeaways, theoretical considerations or future questions to CONTEXT.md. Record in this format: initial state, goal state, obstacle, scale.
-Human will write to AGENT.md and DESIGN.md
-Prefer mutually exclusive, collectively exhaustive domain boundaries. Be precise. Names should be borrowed from physics, cs, engineering or cognitive science.
-Compare existing tools by features, complexity, community size and date published
+## Heuristics
+- Include a tree of the files in readme per the directory for easy parsing
+- Names should be specific and precise, explaining the file without opening it. Prefer mutually exclusive, collectively exhaustive domain boundaries. Be precise. Names should be borrowed from physics, cs, engineering or cognitive science.  A good name sounds kind of like an engineering paper and kind of like Magic the Gathering cards. e.g. `jensenJacket.tsx` is a file constructing a jacket worn by Jensen Huang. Comments should be used to explain things that can’t be expressed in code, like the rationale for why a certain decision was made.
+- No authored source file may exceed 200 lines. Aim below 150 when the responsibilities divide naturally. The source-file check includes Astro, CSS, JavaScript, TypeScript, scripts, and tests.
+- Current state in README.md. Include screenshots. be creative!
+- As your context gets filled up, record changes made to CHANGELOG.md. add takeaways, theoretical considerations or future questions to CONTEXT.md. Record in this format: initial state, goal state, obstacle, scale.
+- When picking new tools, compare possible tools by features, complexity, community size and date published
 
 ## Typescript and Python
 

@@ -2,9 +2,9 @@ import { useMemo } from 'react'
 import { contains } from '../street/polygon.ts'
 import type { Path, Point, Street, Surface } from '../street/types.ts'
 import { toRibbon, toShape } from './geometry.ts'
-import { Paint } from './Paint.tsx'
-import { Pavers } from './Pavers.tsx'
-import { PIGMENT } from './pigment.ts'
+import { Paint } from '../rendering/Paint.tsx'
+import { Pavers } from './Pavement.tsx'
+import { PIGMENT } from '../rendering/pigment.ts'
 
 // Coplanar layers z-fight, so each sits a few centimetres above the last.
 const LIFT = { paving: 0.03, footway: 0.06, road: 0.09 }

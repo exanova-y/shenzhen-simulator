@@ -1,50 +1,54 @@
 import { Canvas } from '@react-three/fiber'
-import { Atmosphere } from './Atmosphere.tsx'
+import { Atmosphere } from './Weather.tsx'
 import { Daylight } from '../rendering/Daylight.tsx'
 import { Pipeline } from '../rendering/Pipeline.tsx'
 import { PHOTOREAL } from '../rendering/regime.ts'
 import { photoreal } from '../rendering/renderer.ts'
 import { useEffect, useMemo } from 'react'
-import { Relief } from '../physics/collision.ts'
-import { relief, solid } from '../physics/relief.ts'
-import { cellOf, inside } from '../physics/torus.ts'
-import { Fix } from './Fix.tsx'
-import { Fleet } from '../physics/swerve.ts'
-import { Throng } from '../physics/throng.ts'
+import {
+  Fleet,
+  Relief,
+  Throng,
+  cellOf,
+  inside,
+  relief,
+  solid,
+  torus as wrapped,
+} from '../physics/index.ts'
 import { crowd, routes } from '../street/crowd.ts'
-import { riders } from '../street/fleet.ts'
-import { footprint, post } from '../street/civic.ts'
+import { riders } from '../street/escooters.ts'
+import { footprint, post } from '../street/psa.ts'
 import { FLAUTIST, footprint as spread } from '../street/flautist.ts'
-import { ropeways } from '../street/ropeway.ts'
+import { ropeways } from '../street/zipline.ts'
 import { canal } from '../street/water.ts'
 import type { Street } from '../street/types.ts'
 import { Buildings } from './Buildings.tsx'
 import { Chairs } from './Chairs.tsx'
-import { Conscience } from './Conscience.tsx'
+import { livingCosts } from '../gameController.ts'
+import { conscience } from '../street/irresponsibilityScore.ts'
+import { fence, fix, occupancy, shake } from './frameSystems.ts'
+import { Systems } from './Systems.tsx'
+import { walking, Walker } from './walker.ts'
+import { footfall } from '../acoustics/footfall.ts'
 import { Crowd } from './Crowd.tsx'
 import { Executives } from './Executives.tsx'
-import type { Detail } from './flora.ts'
-import { Governor } from './Governor.tsx'
+import type { Detail } from './lodPlants.ts'
+import { governed, pixelRatio } from '../rendering/pixelRatioSystem.ts'
 import { Guards } from './Guards.tsx'
-import { governed } from './governed.ts'
 import { Greenery } from './Greenery.tsx'
 import { Ground } from './Ground.tsx'
 import { InkPass } from './InkPass.tsx'
-import { Loudspeaker } from './Loudspeaker.tsx'
-import { Pitch } from './Pitch.tsx'
-import { Occupancy } from './Occupancy.tsx'
+import { PsaLoudspeaker } from './PsaLoudspeaker.tsx'
+import { Flautist } from './Flautist.tsx'
 import { OverviewControls } from './OverviewControls.tsx'
-import { Ropeway } from './Ropeway.tsx'
+import { Ropeway } from './Zipline.tsx'
 import { Scooters } from './Scooters.tsx'
-import { Shake } from './Shake.tsx'
 import { Shacks } from './Shack.tsx'
 import { useRooftops } from './rooftops.ts'
 import { Shops } from './Shops.tsx'
-import { Amplifiers } from './Amplifiers.tsx'
+import { Amplifiers } from './AudioFilers.tsx'
 import { Playing } from './Playing.tsx'
-import { Fence } from './Fence.tsx'
 import { Soundscape } from './Soundscape.tsx'
-import { topology } from './topology.ts'
 import { WalkControls } from './WalkControls.tsx'
 import type { Weather } from './weather.ts'
 import { Water } from './Water.tsx'
@@ -77,9 +81,9 @@ export function Scene({ model, walk, detail, weather, muted, torus }: SceneProps
     [model, frame],
   )
   useEffect(() => {
-    topology.cell = cell
+    wrapped.cell = cell
     return () => {
-      topology.cell = null
+      wrapped.cell = null
     }
   }, [cell])
   // Boats keep to the cell too, so the seam never cuts one in two.
@@ -105,6 +109,25 @@ export function Scene({ model, walk, detail, weather, muted, torus }: SceneProps
     () => new Fleet(riders(), routes(model, solids), solids, () => throng.agents),
     [model, solids, throng],
   )
+  // Everything done each frame that draws nothing, in order; each runs only in its own
+  // game phases (gameState.ts). Living costs, the shop counters and the readout's fix are
+  // for walking the street, not the developer overview. The walker moves first; the shake goes
+  // last, on top of where the walker has pointed the camera.
+  const terrain = useMemo(
+    () => ({ extent: model.extent, relief: solids, throng, cell, spans }),
+    [model, solids, throng, cell, spans],
+  )
+  // A walker for each time walk mode is entered, as the controls' own state was.
+  const walker = useMemo(() => (walk ? new Walker(footfall) : null), [walk])
+  const systems = useMemo(
+    () => [
+      ...(walker ? [walking(walker, terrain)] : []),
+      conscience(throng),
+      pixelRatio,
+      ...(walker ? [livingCosts, fix, fence(model), occupancy(roofs.shacks), shake] : []),
+    ],
+    [throng, walker, terrain, model, roofs],
+  )
   return (
     // The active controls component positions the camera when it mounts.
     // Rendered at 2× or more even on ordinary screens: the ink lines need the
@@ -128,41 +151,31 @@ export function Scene({ model, walk, detail, weather, muted, torus }: SceneProps
         <Ground street={model} holes={water.basins} />
         <Water water={water} />
         <Crowd throng={throng} />
-        <Conscience throng={throng} />
         <Scooters fleet={fleet} />
         <Buildings buildings={model.buildings} labelled={!walk} />
         <Shops street={model} />
         <Amplifiers street={model} />
         {walk && <Playing />}
-        {walk && <Fix />}
-        {walk && <Fence street={model} />}
         <Ropeway spans={spans} />
         <Shacks shacks={roofs.shacks} />
         <Chairs chairs={roofs.chairs} />
         <Guards guards={roofs.guards} />
         <Executives spans={spans} />
-        <Loudspeaker post={civic} />
-        <Pitch />
+        <PsaLoudspeaker post={civic} />
+        <Flautist />
         <Greenery street={model} detail={detail} />
       </group>
       {PHOTOREAL ? <Pipeline /> : <InkPass cell={cell} />}
-      <Governor />
       {walk && (
         <Soundscape muted={muted} fleet={fleet} civic={civic} street={model} seats={water.seats} />
       )}
-      {walk && <Occupancy shacks={roofs.shacks} />}
-      {walk ? (
-        <WalkControls
-          extent={model.extent}
-          relief={solids}
-          throng={throng}
-          cell={cell}
-          spans={spans}
-        />
+      {walker ? (
+        <WalkControls walker={walker} terrain={terrain} />
       ) : (
         <OverviewControls extent={model.extent} />
       )}
-      {walk && <Shake />}
+      {/* After the controls, so the systems see where the camera has just been put. */}
+      <Systems systems={systems} />
     </Canvas>
   )
 }

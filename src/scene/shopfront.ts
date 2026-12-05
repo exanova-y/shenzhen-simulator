@@ -1,8 +1,8 @@
 // What is mounted on each shop bay, as boxes to be drawn in batches. No React.
 import type { Texture } from 'three'
-import type { Bay } from '../street/frontage.ts'
+import type { Bay } from '../street/storefronts.ts'
 import type { Placement } from './Batch.tsx'
-import { PIGMENT } from './pigment.ts'
+import { PIGMENT } from '../rendering/pigment.ts'
 import { CANOPY_DEPTH, GLASS_HEIGHT, PIER, SIGN_HEIGHT, box, frame } from './storefront.ts'
 
 // Metres, in the bay's local frame (see storefront.ts).

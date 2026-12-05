@@ -40,7 +40,7 @@
   font-weight: 600;
 }
 
-.keycaps kbd.held {
+.keycaps kbd.lit {
   background: rgb(70 74 70 / 0.92);
   transform: translateY(1px);
 }

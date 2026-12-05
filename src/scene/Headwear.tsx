@@ -1,7 +1,10 @@
-import type { Headwear as Worn } from '../street/looks.ts'
-import { Cap } from './Cap.tsx'
+import type { Headwear as Worn } from '../street/crowdDemographics.ts'
 import { HEAD } from './figure.ts'
-import { Paint } from './Paint.tsx'
+import { Paint } from '../rendering/Paint.tsx'
+
+// What hangs from the head onto the body (a hijab's shawl, long hair) is drawn in
+// the body's frame by HeadwearDrapes; importers reach it through this file.
+export { Drape, Shawl } from './HeadwearDrapes.tsx'
 
 // Cylinders and sphere poles are built along y; the figure's up is z and its face +x.
 const UPRIGHT = Math.PI / 2
@@ -24,6 +27,13 @@ const FALL = { top: 1.3, bottom: 0.74, flare: 1.08, gap: (Math.PI * 2) / 3 }
 const AGAL = { heights: [0.25, 0.3], tube: 0.028, color: '#17171a' }
 // A yarmulke sits on the hair at the back of the crown.
 const KIPPAH = { fit: 1.34, reach: 0.5, tilt: -0.1 }
+// Figure metres. A uniform cap: a band round the brow, a crown flaring to a flat
+// top wider than the head, and a stiff black peak over the eyes.
+const BROW = { rise: 0.24, height: 0.1, radius: 0.4 }
+const CROWN = { rise: 0.34, height: 0.12, foot: 0.41, top: 0.47 }
+const PEAK = { radius: 0.34, from: 0.2, rise: 0.22, tip: 0.3, thick: 0.02 }
+const BLACK = '#121317'
+const GOLD = '#d4af37'
 
 const fitted = (fit: number) => HEAD.radii.map((r) => r * fit) as [number, number, number]
 
@@ -121,6 +131,40 @@ function Kippah({ color }: { color: string }) {
   )
 }
 
+/** A peaked security cap, in the head's frame: it bows with the head over a phone. */
+export function Cap({ color }: { color: string }) {
+  const z = HEAD.height
+  return (
+    <group>
+      <mesh position={[0, 0, z + BROW.rise]} rotation-x={UPRIGHT} castShadow>
+        <cylinderGeometry args={[BROW.radius, BROW.radius, BROW.height, 20]} />
+        <Paint color={BLACK} />
+      </mesh>
+      <mesh position={[0, 0, z + CROWN.rise]} rotation-x={UPRIGHT} castShadow>
+        <cylinderGeometry args={[CROWN.top, CROWN.foot, CROWN.height, 20]} />
+        <Paint color={color} />
+      </mesh>
+      {/* Half a flat disc in front of the brow, tipped down over the eyes. */}
+      <group position={[PEAK.from, 0, z + PEAK.rise]} rotation-y={PEAK.tip}>
+        {/* A cylinder's half from θ 0 to π lies at +x, so the peak points forward. */}
+        <mesh rotation-x={UPRIGHT}>
+          <cylinderGeometry
+            args={[PEAK.radius, PEAK.radius, PEAK.thick, 16, 1, false, 0, Math.PI]}
+          />
+          <Paint color={BLACK} />
+        </mesh>
+      </group>
+      <mesh
+        position={[(CROWN.foot + CROWN.top) / 2 + 0.01, 0, z + CROWN.rise]}
+        rotation-y={UPRIGHT}
+      >
+        <circleGeometry args={[0.06, 6]} />
+        <Paint color={GOLD} />
+      </mesh>
+    </group>
+  )
+}
+
 /** What is worn on the head, in the head's frame so it turns with a glance. */
 export function Headwear({ worn }: { worn: Worn }) {
   if (worn.kind === 'hijab') return <Wrap opening={OPENING.hijab} color={worn.color} />
@@ -128,18 +172,4 @@ export function Headwear({ worn }: { worn: Worn }) {
   if (worn.kind === 'keffiyeh') return <Keffiyeh color={worn.color} />
   if (worn.kind === 'cap') return <Cap color={worn.color} />
   return <Kippah color={worn.color} />
-}
-
-/**
- * The part of a hijab that lies on the shoulders. It belongs to the body, not
- * the head, so it stays put when the head turns.
- */
-export function Shawl({ worn }: { worn: Worn }) {
-  if (worn.kind !== 'hijab') return null
-  return (
-    <mesh position={[0, 0, 0.75]} rotation-x={UPRIGHT} castShadow>
-      <cylinderGeometry args={[0.27, 0.37, 0.26, 14]} />
-      <Paint color={worn.color} />
-    </mesh>
-  )
 }

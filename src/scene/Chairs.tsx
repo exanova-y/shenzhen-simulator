@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Matrix4 } from 'three'
 import type { Chair } from '../street/posts.ts'
 import { Batch, type Placement } from './Batch.tsx'
-import { Paint } from './Paint.tsx'
+import { Paint } from '../rendering/Paint.tsx'
 
 // Metres, in the chair's frame: the seat faces +x, z up from the roof.
 export const SEAT = 0.44 // top of the seat, where a seated guard's figure stands

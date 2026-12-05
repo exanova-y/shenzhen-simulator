@@ -2,16 +2,17 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { Vector3 } from 'three'
 import type { Group } from 'three'
-import { apart } from '../physics/torus.ts'
-import { custody, manifested, REACH } from '../street/custody.ts'
-import { Articulation } from './Articulation.tsx'
+import { boresight, image, torus } from '../physics/index.ts'
+import { custody, manifested, REACH } from '../street/jensenAwareness.ts'
+import { Decoy } from './JensenDecoyCPU.tsx'
+import { Articulation } from './FlautistArticulations.tsx'
 import { FACE } from './figure.ts'
 import { Gaze } from './Gaze.tsx'
-import { Jacket } from './Jacket.tsx'
-import { Nod } from './Nod.tsx'
-import { Paint } from './Paint.tsx'
+import { Jacket } from './JensenJacket.tsx'
+import { Nod } from './JensenNod.tsx'
+import { Paint } from '../rendering/Paint.tsx'
+import { sightOf, toStreet } from './sight.ts'
 import { Speech } from './Speech.tsx'
-import { topology } from './topology.ts'
 
 const SKIN = '#f0c8a0'
 const HAIR = '#cfcfcc'
@@ -27,6 +28,8 @@ const WATCH = 15
 // Figure metres: the card in his outstretched hand, where a thief would reach for it.
 const CARD: [number, number, number] = [0.4, -0.31, 0.84]
 const scratch = new Vector3()
+// Metres: an upright cylinder round him, wide enough to take in the big head.
+const BODY = { height: 1.6, radius: 0.5 }
 // Turns the new card makes as it grows in: it arrives spinning, like something conjured.
 const SPIN = 2
 
@@ -42,24 +45,28 @@ function pop(t: number): number {
  * that touch, mitten hands. What makes him recognisable is the kit — swept
  * grey hair, rectangular glasses, black leather jacket, a graphics card in
  * hand. About 1.5 m tall, standing at the origin, facing +x, z up. Every so
- * often he says one of his lines (street/monologue.ts). He watches anyone
- * within 15 m and nods to whoever comes up to him. Come within reach and the
- * card can be taken (street/custody.ts); his hand is empty for a moment, then
- * another card manifests in it, spinning as it grows, and can be taken in turn.
+ * often he says one of his lines (street/jensenMonologue.ts). He watches anyone
+ * within 15 m and nods to whoever comes up to him. Aim at him within reach and
+ * the card can be swapped for a CPU (street/jensenAwareness.ts); he holds the CPU for a
+ * moment, then another card manifests, spinning as it grows, to be taken in turn.
  */
 export function Jensen() {
+  const figure = useRef<Group>(null)
   const card = useRef<Group>(null)
   useFrame(({ camera, clock }) => {
-    if (!card.current) return
+    if (!card.current || !figure.current) return
     const grown = manifested(custody.situation.robbedAt, clock.elapsedTime)
     card.current.visible = grown > 0
     card.current.scale.setScalar(Math.max(0.001, pop(grown)))
     card.current.rotation.x = (1 - grown) ** 2 * SPIN * Math.PI * 2
-    const { x, y, z } = card.current.getWorldPosition(scratch).sub(camera.position)
-    custody.jensen(apart(x, y, z, topology.cell) < REACH, clock.elapsedTime)
+    const sight = sightOf(camera)
+    const [x, y, z] = toStreet(figure.current.getWorldPosition(scratch))
+    const [dx, dy] = image(torus.cell, [x - sight.eye[0], y - sight.eye[1]])
+    const feet: [number, number, number] = [sight.eye[0] + dx, sight.eye[1] + dy, z]
+    custody.jensen(boresight(sight, { feet, ...BODY }) < REACH, clock.elapsedTime)
   })
   return (
-    <group>
+    <group ref={figure}>
       {[-0.13, 0.13].map((y) => (
         <group key={y}>
           <mesh position={[0.05, y, 0.04]} scale={[0.17, 0.12, 0.05]}>
@@ -101,6 +108,7 @@ export function Jensen() {
           </mesh>
         ))}
       </group>
+      <Decoy position={CARD} />
 
       {/* The head and all on it: turned to you while you are near, and nodding when you come up. */}
       <Gaze mode="track" range={WATCH}>

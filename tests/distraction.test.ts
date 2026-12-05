@@ -6,7 +6,7 @@ import { Relief } from '../src/physics/collision.ts'
 import { relief } from '../src/physics/relief.ts'
 import { Throng, VIEWER } from '../src/physics/throng.ts'
 import { crowd } from '../src/street/crowd.ts'
-import { apology, reaction } from '../src/street/scroll.ts'
+import { apology, reaction } from '../src/street/scrollPhone.ts'
 import type { Point, Street } from '../src/street/types.ts'
 
 const street = JSON.parse(

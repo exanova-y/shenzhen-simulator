@@ -1,9 +1,9 @@
 import { useGLTF } from '@react-three/drei'
 import type { Mesh } from 'three'
-import { HAIRS } from '../street/looks.ts'
-import type { Hair as Style } from '../street/looks.ts'
+import { HAIRS } from '../street/crowdDemographics.ts'
+import type { Hair as Style } from '../street/crowdDemographics.ts'
 import { Afro, Dreadlocks } from './Coils.tsx'
-import { Paint } from './Paint.tsx'
+import { Paint } from '../rendering/Paint.tsx'
 
 const url = (style: string) => `${import.meta.env.BASE_URL}models/hair/${style}.glb`
 

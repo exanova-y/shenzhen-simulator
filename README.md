@@ -11,6 +11,8 @@ Street structure is imported from OpenStreetMap.
 ![](civic-post.png)
 ![](examples/jensen-thirty-days.jpg)
 ![](examples/guard-tiktok.png)
+![wallet and inventory](examples/wallet-inventory.png)
+![eight-slot hotbar, the GPU in hand bottom right](examples/held-hotbar.png)
 
 | Looking up, clear                    | Cloudy                                 |
 | ------------------------------------ | -------------------------------------- |
@@ -162,7 +164,8 @@ seconds; the sunlight dims and shadows soften with the cover.
   at the bow of the lake boat (`Jensen.tsx`; no free STL of him was found) and nods when you
   come within 9 m. Steal his graphics card and he curses you ("I wish upon you ample
   doses of pain and suffering"), then goes back to his quotes in a random order,
-  drawn anew for each theft. His boat is loaded with what he sells (`Cargo.tsx`): a three-cabinet compute
+  drawn anew for each theft. Each card lands in the inventory bar along the bottom of the screen;
+  resell it with the + on any shop window within 4 m (E) and the ¥ cash top left goes up by 9,800. His boat is loaded with what he sells (`Cargo.tsx`): a three-cabinet compute
   cluster with flickering status lights under the canopy, stacks of graphics cards, and circuit boards.
   Alexey Guzey sits on the lake's edge beside it, legs over the water
   (`Guzey.tsx`: sweater, grey scarf, coffee, Gaidar's Гибель империи). Yudhister sits next to
@@ -221,9 +224,7 @@ seconds; the sunlight dims and shadows soften with the cover.
   the camera, 1 to 240 m, 0 beyond.
 - Shops: every wall facing pedestrian paving gets ground-floor electronics
   storefronts in ~8 m bays (87 in all) with window, lit doorway, sign board and
-  canopy. Up to 20 named stores from AMap (高德), the nearest shops and
-  restaurants to the mall, fill mall-facing bays in random order
-  (`amap.json` via `tenancy.ts`); the other bays show 12 generic trades.
+  canopy. The bays cycle through 12 generic trades.
 - Entrances: each named building gets a main door (two for 赛格广场 and 华强广场,
   12 in all) in a free bay facing the mall, with a dark name plate in gilt
   lettering (`赛格广场 · 入口`) under a deep portico.
@@ -242,6 +243,8 @@ seconds; the sunlight dims and shadows soften with the cover.
   Visitors see the help text (`src/help.md`); developer mode (` key or its
   button) adds the views, plant detail, weather, torus, sound, map facts and
   debug readout.
+  The irresponsibility score and the takings carry over between visits (a reload is
+  not an amnesty); swapping Jensen's GPU costs +20.
   Its text, the controls and things to do ordered by irresponsibility points,
   is `src/help.md`: edit it like any Markdown file.
 - Two modes; Walk is the default (Overview through developer mode or `/#overview`):
@@ -249,7 +252,7 @@ seconds; the sunlight dims and shadows soften with the cover.
   - Walk — eye level, starting on the lake's east bank facing Jensen's boat, beside
     Alexey and Yudhister (or wherever the last visit left off).
     W/S forward and back, A/D sidestep, Shift or a double-tapped W
-    runs. Space jumps; double-tap Space to fly (Space rises, Shift free-falls under g,
+    runs. Space jumps; double-tap Space to fly (Space rises, Shift or S free-falls under g,
     touching the ground or another double tap drops you). Turn the head with the
     arrow keys or by dragging the mouse (the view turns toward the pointer).
     Climb a tree: face its trunk and hold W; S climbs down, and letting go holds
@@ -440,12 +443,6 @@ op run --env-file .env.op -- pnpm viraj           # the Indian phone reader's li
 op run --env-file .env.op -- pnpm voice "<text>" <name> [voiceId]   # one clip → public/sounds/<name>.mp3
 ```
 
-Refresh the named stores from AMap (needs a Web 服务 key; `.env.op` holds a
-1Password reference to it). Each run reshuffles the order:
-
-```sh
-op run --env-file .env.op -- pnpm amap:fetch   # → src/street/amap.json
-```
 
 Publish: the app is served at https://adiabatic.garden/walk/ from the garden repo (`../garden`).
 
@@ -475,6 +472,9 @@ walking-street/
 │   ├── physics.test.ts      walks the real relief: walls, planters, canal, bridges
 │   ├── dialogue.test.ts     the lakeside talk: sometimes on, turns alternate
 │   ├── bump.test.ts         a bumped pedestrian looks at you for 2 s, once per bump
+│   ├── boresight.test.ts    the crosshair on a figure: straight on, past the shoulder, over the head
+│   ├── teardown.test.ts     phone theft, screw sets, the 30 s hold, parts sold at once
+│   ├── burn.test.ts         the stake, ¥45 a day, game over and restart, the objective stages
 │   ├── climb.test.ts        up a banyan into its boughs, clinging, down; walking under crowns
 │   ├── wingtap.test.ts      double tap on the torus: hover → glide, glide → fall, walk → hover
 │   ├── ropeway.test.ts      ziplines: one roof in four, clear of roofs, every ride arrives, brake holds, executives
@@ -487,7 +487,6 @@ walking-street/
 │   ├── seam.test.ts         planters, crowns and the canal at the torus's seams
 │   └── torus.test.ts        wrapping, nearest-image distance, neighbouring copies
 ├── scripts/
-│   ├── amap.ts              download 20 nearby stores from AMap, shuffled
 │   ├── fetch.ts             download raw OSM for the site bounding box
 │   ├── build.ts             OSM ways → buildings / surfaces / paths
 │   ├── clip.ts              polygon and polyline clipping to the site
@@ -497,235 +496,277 @@ walking-street/
 │   ├── ledger.ts            dev-server route that saves the optics panel to rendering.json
 │   └── texture/             draw.ts (seamless ink helpers), tiles.ts (the four tiles)
 └── src/
-    ├── main.tsx, App.tsx    entry, HUD overlay, mode switch
-    ├── Retort.tsx           the "Stop scrolling your phone!" prompt and how it was taken
-    ├── retort.css           the remark button's styles
-    ├── Credit.tsx           the "♪ title · artist" caption while a store speaker in reach plays
-    ├── credit.css           the caption, stacked above the OpenStreetMap line
-    ├── Keycaps.tsx          walk keys tile, bottom left, lit while held (Walk mode)
-    ├── keycaps.css          its six caps
-    ├── Pockets.tsx          steal Jensen's GPU (G), resell it at a shop (R), inventory (I)
-    ├── help.md              the help panel's text (H): controls and things to do, scored. Edit freely
-    ├── Loader.tsx           first-load cover: green progress bar fed by three's loading manager
-    ├── load.tsx, Rehearsal.tsx  the /load page: the Loader alone, a pretend load, reloading to loop
-    ├── Sprinter.tsx         its SVG cartoon of Jensen running with a GPU
-    ├── loader.css           cream page, outlined bar, run cycle keyframes
+    ├── Agenda.tsx           the objective banner, top centre (the css also styles the game-over card)
+    ├── App.tsx              entry, HUD overlay, mode switch
+    ├── Gameover.tsx         game over at ¥0: "You can't afford Shenzhen", restart with the stake
     ├── Help.tsx             renders help.md for the current view, filling in {climb}, {bump}, {remark}, {minute}
-    ├── help.css             its layout, scores in a column, and the Ubuntu font for the panel
-    ├── pockets.css          their prompts and the inventory panel
+    ├── Inventory.tsx        hotbar, bottom centre: 8 slots, a kind of thing to each; 1–8 or the wheel pick the one in hand; a sale's takings
+    ├── InventoryIcons.tsx   hotbar previews: card, phone, screw set and each of the seven parts, drawn in SVG
+    ├── IrresponsibilityScore.tsx the score top left and the notice of what was just charged
+    ├── JensenLoader.tsx     its SVG cartoon of Jensen running with a GPU
+    ├── Keycaps.tsx          walk keys tile, bottom left, lit while held (Walk mode)
+    ├── Loader.tsx           first-load cover: green progress bar fed by three's loading manager
+    ├── MusicSource.tsx      the "♪ title · artist" caption while a store speaker in reach plays
     ├── Readout.tsx          debug readout: position (map, cell, nearest seam), sound model, frame time and draw cost (Walk mode)
+    ├── Rehearsal.tsx        the /load page: the Loader alone, a pretend load, reloading to loop
+    ├── Reticle.tsx          the + crosshair and the one E prompt: remark, steal Jensen's GPU, resell
+    ├── Teardown.tsx         hold E for 30 s to tear a phone down, or the nudge to find a screw set
+    ├── activeItem.css       its corner
+    ├── activeItem.tsx       what is in hand, bottom right: the selected slot's item as 3D, in its own canvas
+    ├── agenda.css           the objective banner, top centre (the css also styles the game-over card)
+    ├── gameController.ts the page's one game: changes phase, turns store changes into announcements, restart, the living-costs system
+    ├── gameState.ts its pure state machine: phases and their legal arrows, typed announcements, the notice, and the System interface with its runner
+    ├── listen.ts      a component's ear for one kind of announcement: the latest, a count, optional expiry
+    ├── useSalience.ts       one prompt at a time: each prompt claims attention, the highest rank is drawn
+    ├── help.css             its layout, scores in a column, and the Ubuntu font for the panel
+    ├── help.md              the help panel's text (H): controls and things to do, scored. Edit freely
     ├── index.css
+    ├── inventory.css        the takings notice and the inventory bar
+    ├── keycaps.css          its six caps
+    ├── load.tsx             the /load page: the Loader alone, a pretend load, reloading to loop
+    ├── loader.css           cream page, outlined bar, run cycle keyframes
+    ├── main.tsx             entry, HUD overlay, mode switch
+    ├── musicSource.css      the caption, stacked above the OpenStreetMap line
+    ├── reticle.css          the crosshair (yellow on someone) and its prompt
+    ├── totalCash.css        the cash box; moves the irresponsibility score down a row
+    ├── totalCash.tsx        cash in yuan, top left, flashing on each resale
     ├── acoustics/           sound domain (no three.js)
-    │   ├── mixer.ts         Web Audio: which sound each cue plays; mute
-    │   ├── bank.ts          recorded takes, replayed at random with a nudge of speed
-    │   ├── noise.ts         shared noise buffer, jitter and envelope for one-shots
-    │   ├── footstep.ts      synthesised step: planks, and a fallback if a recording fails
-    │   ├── pop.ts           renders the songbook into 5 s buffers, offline, once
-    │   ├── songbook.ts      the eight synthesised songs: chart-pop, disco, 广场舞, Mandopop, 抖音 electro
-    │   ├── catalogue.ts     the eight local tracks (public/sounds/music) the store speakers loop, like a radio
-    │   ├── onair.ts         what the store speaker is doing: song, transport, position, level
-    │   ├── loudspeaker.ts   the store speaker's transport: cue the song at the store's place, start, linger, re-cue
-    │   ├── propagation.ts   speaker → ear: clean near, lo-fi far, direct + facade echoes + canyon tail, soft ceiling
-    │   ├── ray.ts           one sound path: delay (Doppler), air low-pass, level, HRTF panner
-    │   ├── reflections.ts   first-order facade echoes by the image-source method; speed of sound, air absorption
-    │   ├── lofi.ts          street-PA chain: narrow band, grit, wow and flutter, limiter, crackle
-    │   ├── speaker.ts       a phone loudspeaker: band-limited, limited hard, fades with distance
-    │   ├── cues.ts          one-shot cues: the walker’s feet, scooter horns and shouts
-    │   ├── horn.ts          a scooter’s horn: presses cut from three recorded car-horn tones
-    │   ├── klaxon.ts        the five rhythms a rider leans on the horn in
-    │   ├── hubbub.ts        how loud the distant crowd is: by height above the street, indoors
-    │   ├── murmur.ts        the distant crowd: a looped Chinese pedestrian street, low and dulled
-    │   ├── airtime.ts       when the civic announcement is on air; its level and pan for the walker
-    │   ├── broadcast.ts     plays the announcement at the right offset, placed by level and pan
-    │   ├── recital.ts       the flautist’s recording, its rounds and rests, how far he carries
-    │   ├── dizi.ts          plays the recording at the right offset, placed by level and pan
-    │   ├── chorus.ts        where cicadas (tree crowns) and crickets (beds, pots) sing; their level and pan for the walker
-    │   ├── insects.ts       the cicada and cricket loops, set by the chorus every frame
-    │   ├── farfield.ts      distant horns as a Poisson process: vehicle, presses, distance, level
-    │   ├── traffic.ts       distant car, truck and moped horns across the block, on their own timer
-    │   ├── shout.ts         a rider’s shout through the browser’s speech synthesiser, when it has no take
-    │   ├── voices.ts        recorded speech: the lakeside lines from where the speaker sits; riders’ shouts
-    │   ├── footfall.ts      per frame: what is underfoot → gait → cue and readout
-    │   └── telemetry.ts     what the sound model believes now, for the readout
+    │   ├── airtime.ts           when the civic announcement is on air; its level and pan for the walker
+    │   ├── ambience.ts
+    │   ├── approach.ts
+    │   ├── bank.ts              recorded takes, replayed at random with a nudge of speed
+    │   ├── broadcast.ts         plays the announcement at the right offset, placed by level and pan
+    │   ├── catalogue.ts         the eight local tracks (public/sounds/music) the store speakers loop, like a radio
+    │   ├── chorus.ts            where cicadas (tree crowns) and crickets (beds, pots) sing; their level and pan for the walker
+    │   ├── cues.ts              one-shot cues: the walker’s feet, scooter horns and shouts
+    │   ├── dizi.ts              plays the recording at the right offset, placed by level and pan
+    │   ├── farfield.ts          distant horns as a Poisson process: vehicle, presses, distance, level
+    │   ├── footfall.ts          per frame: what is underfoot → gait → cue and readout
+    │   ├── footstep.ts          synthesised step: planks, and a fallback if a recording fails
+    │   ├── horn.ts              a scooter’s horn: presses cut from three recorded car-horn tones
+    │   ├── hubbub.ts            how loud the distant crowd is: by height above the street, indoors
+    │   ├── hum.ts
+    │   ├── insects.ts           the cicada and cricket loops, set by the chorus every frame
+    │   ├── klaxon.ts            the five rhythms a rider leans on the horn in
+    │   ├── lofi.ts              street-PA chain: narrow band, grit, wow and flutter, limiter, crackle
+    │   ├── loudspeaker.ts       the store speaker's transport: cue the song at the store's place, start, linger, re-cue
+    │   ├── mixer.ts             Web Audio: which sound each cue plays; mute
+    │   ├── motor.ts
+    │   ├── murmur.ts            the distant crowd: a looped Chinese pedestrian street, low and dulled
+    │   ├── noise.ts             shared noise buffer, jitter and envelope for one-shots
+    │   ├── onair.ts             what the store speaker is doing: song, transport, position, level
+    │   ├── pop.ts               renders the songbook into 5 s buffers, offline, once
+    │   ├── propagation.ts       speaker → ear: clean near, lo-fi far, direct + facade echoes + canyon tail, soft ceiling
+    │   ├── ray.ts               one sound path: delay (Doppler), air low-pass, level, HRTF panner
+    │   ├── recital.ts           the flautist’s recording, its rounds and rests, how far he carries
+    │   ├── reflections.ts       first-order facade echoes by the image-source method; speed of sound, air absorption
+    │   ├── room.ts
+    │   ├── shout.ts             a rider’s shout through the browser’s speech synthesiser, when it has no take
+    │   ├── songbook.ts          the eight synthesised songs: chart-pop, disco, 广场舞, Mandopop, 抖音 electro
+    │   ├── speaker.ts           a phone loudspeaker: band-limited, limited hard, fades with distance
+    │   ├── takes.ts
+    │   ├── telemetry.ts         what the sound model believes now, for the readout
+    │   ├── traffic.ts           distant car, truck and moped horns across the block, on their own timer
+    │   └── voices.ts            recorded speech: the lakeside lines from where the speaker sits; riders’ shouts
     ├── physics/             walker physics domain (no three.js)
-    │   ├── motion.ts        gravity, jump, flight on a variable floor, double tap
-    │   ├── aerofoil.ts      glider point mass: lift equation, drag polar, stall, banked turns
-    │   ├── flight.ts        a glide in the world: collisions, landing, folding, readout instruments
-    │   ├── torus.ts         periodic cell along the mall: wrap, nearest image, copies, walls
-    │   ├── deck.ts          the sampans as floors: where each is now, its hull, deck and canopy roof, the canopy as a wall
-    │   ├── bend.ts          where a point of the flat street is drawn on the curved torus
-    │   ├── horizon.ts       how far the torus street is drawn, and where it starts to fade
-   ├── waypoint.ts      last location, kept across reloads
-    │   ├── gait.ts          step and splash cues: per stride while moving, plunge on entry
-    │   ├── pacing.ts        where a pedestrian is on their route at time t
-    │   ├── throng.ts        people giving way to people (in progress)
-    │   ├── contact.ts       collision courses, touch; keeps the walker out of people
-    │   ├── swerve.ts        the scooter fleet: weave, warn the walker, stop on a hit
-    │   ├── jolt.ts          the decaying wobble of the view after a hit
-    │   ├── relief.ts        street → solid prisms, sunken pits, paving skins; materials
-    │   ├── collision.ts     grid index; floor, material, overlap, sliding, wet feet, grip
-    │   ├── trolley.ts       riding a zipline: gravity, rolling resistance, drag, brake, arrester
-    │   ├── commute.ts       executives: ride a line, rest, start down the next
-    │   ├── enclosure.ts     shacks and solar rows as solids; which shack the walker is in
-    │   ├── climb.ts         climbing trunks: up on W, down on S, clinging between
-    │   ├── tumble.ts        falling off a tree, as against climbing down it
-    │   └── clearance.ts     crowd routes steered round obstacles (1-D LP per point)
-    ├── rendering/           photoreal optics on WebGPU (?optics=photoreal); the ink look stays in scene/
-    │   ├── regime.ts        which optics: ink (WebGL) or photoreal (WebGPU), fixed at load
-    │   ├── renderer.ts      WebGPURenderer factory for <Canvas gl>
-    │   ├── Daylight.tsx     sky dome, one sun with cascaded shadows, HDRI fill, haze
-    │   ├── hdri.ts          loads the HDRI, clips its sun, measures sun/sky balance
-    │   ├── cadence.ts       one shadow cascade redrawn per frame, near one every other
-    │   ├── Pipeline.tsx     takes over drawing with the render pipeline
-    │   ├── chain.ts         MRT G-buffer → GTAO + SSGI → SSR → grade → TRAA → AgX
-    │   ├── occlusion.ts     GTAO contact occlusion under feet, kerbs, corners
-    │   ├── grade.ts         one colour grade for street and characters alike
-    │   ├── rendering.json   saved optics values, written by the panel's Save
-    │   ├── tuning.ts        every adjustable optics value, persisted; read each frame
-    │   ├── Rheostat.tsx     developer panel (lil-gui) over tuning.ts
-    │   ├── surfaces.ts      scanned PBR coats behind <Paint surface>
-    │   ├── foliage.ts       plant models kept physically based
-    │   ├── translucency.ts  light through leaves
-    │   ├── water.ts         canal water
-    │   ├── glazing.ts       shop-window glass
-    │   └── specular.ts      mirrors see the sky at full strength
-    ├── street/              data domain (no three.js)
-    │   ├── site.ts          SITE extent and lat/lon projection
-    │   ├── types.ts         Street, Building, Surface, Path
-    │   ├── polygon.ts       containment, distances, stations, seeded random
-    │   ├── massing.ts       building → podium, tower, bands, roof tiers; `surface`, the roof people stand on
-    │   ├── ropeway.ts       ziplines: which roofs, where the masts stand, how the cable hangs
-    │   ├── executives.ts    the zipline commuters' looks: white shirt, dark trousers, tie
-    │   ├── shacks.ts        the five rooftop shacks: which roofs, where, door facing; fittings
-    │   ├── scrapyard.ts     the five invented salvage traders: names, stock, door notices
-    │   ├── vigil.ts         the guards' Markov chain (smoke, TikTok, call), call lines, TikTok clip schedule
-    │   ├── posts.ts         where the ten guards stand or sit, their uniforms, the littered chairs
-    │   ├── plot.ts          does a turned rectangle fit on a roof, clear of what stands there
-    │   ├── water.ts         canal, lake, footbridges and boats along the mall axis
-    │   ├── crowd.ts         thirty walkers: lanes cleared of obstacles, speeds
-    │   ├── retort.ts        telling a phone user to stop scrolling: the four answers and their points
-    │   ├── custody.ts       what the walker carries: Jensen's cards (a new one manifests after each theft); cash
-    │   ├── looks.ts         who they are: complexion, hair, glasses, clothes
-    │   ├── fleet.ts         scooter riders, paint and helmets; what they shout
-    │   ├── civic.ts         the loudspeaker post: where it stands, its footprint, its sign's words
-    │   ├── flautist.ts      where the flautist sits, by an orchid tree out of store-speaker range; his footprint
-    │   ├── timeline.ts      spoken lines laid out on the clock (pure function of time)
-    │   ├── dialogue.ts      what Yudhister and Guzey say, and when by the lake
-    │   ├── monologue.ts     nine Jensen lines from the boat’s bow
-    │   ├── diction.ts       which mp3 holds a recorded line, and how long it runs (diction.json)
-    │   ├── voice.ts         said(speaker, time): who is saying what, across scripts; a robbed Jensen's curse, then shuffled quotes
-    │   ├── species.ts       the six species, their heights, the Plant record
-    │   ├── frontage.ts      walls facing paving → shop bays
-    │   ├── tenancy.ts       named stores and the bays they lease
-    │   ├── amplifiers.ts    which stores (40 %) stand a speaker by the door, and what it plays now
-    │   ├── entrances.ts     which bays become building entrances
-    │   ├── amap.json        20 AMap stores, shuffled; generated by amap:fetch
-    │   ├── planting.ts      planters, shrubs and trees along the mall axis
-    │   ├── intervals.ts     span sets and polygon scanlines
-    │   ├── tessellation.ts  paving stones: pale running bond, dark square bands
-    │   ├── street.json      generated by osm:build
-    │   ├── closure.ts       cuts buildings back 3 m from the torus seams and closes them
-    │   └── street.ts        typed access to street.json, buildings enclosed
+    │   ├── aerofoil.ts          glider point mass: lift equation, drag polar, stall, banked turns
+    │   ├── bend.ts              where a point of the flat street is drawn on the curved torus
+    │   ├── boresight.ts         whether the crosshair is on a figure: sight line against an upright cylinder
+    │   ├── clearance.ts         crowd routes steered round obstacles (1-D LP per point)
+    │   ├── climb.ts             climbing trunks: up on W, down on S, clinging between
+    │   ├── collision.ts         grid index; floor, material, overlap, sliding, wet feet, grip
+    │   ├── commute.ts           executives: ride a line, rest, start down the next
+    │   ├── contact.ts           collision courses, touch; keeps the walker out of people
+    │   ├── deck.ts              the sampans as floors: where each is now, its hull, deck and canopy roof, the canopy as a wall
+    │   ├── enclosure.ts         shacks and solar rows as solids; which shack the walker is in
+    │   ├── flight.ts            a glide in the world: collisions, landing, folding, readout instruments
+    │   ├── gait.ts              step and splash cues: per stride while moving, plunge on entry
+    │   ├── horizon.ts           how far the torus street is drawn, and where it starts to fade
+    │   ├── index.ts             the one door: what the scene and the page use of physics, re-exported
+    │   ├── itinerary.ts
+    │   ├── jolt.ts              the decaying wobble of the view after a hit
+    │   ├── jostle.ts
+    │   ├── motion.ts            gravity, jump, flight on a variable floor, double tap
+    │   ├── pacing.ts            where a pedestrian is on their route at time t
+    │   ├── relief.ts            street → solid prisms, sunken pits, paving skins; materials
+    │   ├── swerve.ts            the scooter fleet: weave, warn the walker, stop on a hit
+    │   ├── throng.ts            people giving way to people (in progress)
+    │   ├── torus.ts             periodic cell along the mall: wrap, nearest image, copies, walls; the cell in force
+    │   ├── trolley.ts           riding a zipline: gravity, rolling resistance, drag, brake, arrester
+    │   ├── tumble.ts            falling off a tree, as against climbing down it
+    │   ├── warning.ts
+    │   ├── waypoint.ts
+    │   └── wind.ts
     ├── rendering/           photoreal optics (WebGPU); lighting files belong to the lighting pass
-    │   ├── surfaces.ts      Paint's physically based coats; water and glass branch off here
-    │   ├── specular.ts      mirror(): sky reflection at REFLECTANCE.sky, diffuse fill untouched
-    │   ├── water.ts         canal: Fresnel water, travelling wind ripples
-    │   ├── glazing.ts       shop glass: reflections plus a lit interior behind
-    │   ├── translucency.ts  LeafMaterial: sunlight through leaf cards
-    │   ├── foliage.ts       downloaded plants' own materials; leaf cards use LeafMaterial
-    │   └── …                Daylight, Pipeline, chain, grade, hdri, occlusion, cadence, regime, renderer
-    └── scene/               rendering domain
-        ├── Scene.tsx        canvas, mode switch
-        ├── Soundscape.tsx   plays the walker's step and splash cues
-        ├── Atmosphere.tsx   sky dome on the camera, sun and sky light
-        ├── atmosphere.glsl.ts  sky gradient, sun disc, toon clouds
-        ├── weather.ts       clear / cloudy, sky pigments, light vs cover
-        ├── OverviewControls.tsx  bird's-eye camera with mouse orbit
-        ├── WalkControls.tsx      eye-level camera: WASD, arrow keys, climbing
-        ├── resume.ts        walk camera set-up where the last visit left off, split out of WalkControls
-        ├── Ropeway.tsx      zipline cables, roof masts and the trolley that rolls with the rider
-        ├── Executives.tsx   white-collar figures hanging from trolleys on the ziplines
-        ├── Shack.tsx        tin walls, lean-to roof, open door, sign, bulb, bench and crates
-        ├── Stock.tsx        shelves and stock in every shack, batched; tier labels
-        ├── shelving.ts      where each shelf board, carton, board and screen goes
-        ├── Occupancy.tsx    reports whether the walker is inside a shack, for the tin reverb
-        ├── Guards.tsx       the guards: one cutout each, cigarette and smoke, phone, speech and ♪ bubbles
-        ├── Chairs.tsx       moulded plastic chairs, upright or knocked over, one draw call
-        ├── Cap.tsx          the peaked security cap, worn in the head's frame
-        ├── rooftops.ts      places shacks, guards and chairs in order and gathers their solids
-        ├── invitation.ts    the "Swing by anytime!" sign at each launch mast, drawn on canvas
-        ├── dragLook.ts      mouse-drag head turning, split out of WalkControls
-        ├── Ground.tsx       slab, paving, road and footway ribbons
-        ├── Buildings.tsx    merged wall / band / roof geometry with name labels
-        ├── Paint.tsx        cel-shaded material, one per distinct paint, shared
-        ├── Pavers.tsx       every paving stone in one batch
-        ├── toon.ts          the same paint as a plain material, tone ramp
-        ├── textures.ts      loads the tiles with their repeats
-        ├── flora.ts         per-species model, colours, detail ranges
-        ├── models.ts        repaint and normalise a downloaded model into instanceable parts
-        ├── stand.ts         plant placements and level of detail, per species
-        ├── Batch.tsx        one geometry drawn many times in one call (static instancing)
-        ├── Near.tsx         detail drawn only close to the camera
-        ├── Water.tsx        sunken basins, two-layer water surface, coping, bridges
-        ├── Sampan.tsx       a bobbing, wandering covered boat, moved by physics/deck.ts
-        ├── ferry.ts         riding the boats: carries whoever stands on one, planks underfoot
-        ├── Jensen.tsx       paper-cutout cartoon figure for the lake boat
-        ├── Nod.tsx          head pivot: two nods when the viewer approaches
-        ├── Jacket.tsx       his leather jacket: polished reflective black, biker fittings
-        ├── reflection.ts    the painted surround a polished surface reflects
-        ├── Cargo.tsx        his boat's load: server racks, graphics cards, circuit boards
-        ├── hardware.ts      canvas-drawn rack fronts and circuit boards
-        ├── Cutout.tsx       one cartoon pedestrian, coloured by its look
-        ├── Phone.tsx        a walker's right arm on their phone: reading it, or a call at the ear
-        ├── Glow.tsx         a phone screen cutting hue every 1.5–2.4 s, and its light on the face
-        ├── beard.ts         Yudkowsky's beard shrink-wrapped onto the jaw, and his sidelocks, all outside the head
-        ├── Fence.tsx        every shop window as a buyer: tells custody when one is within reach
-        ├── Playing.tsx      debug: a ring spinning at the foot of the store speaker in reach, green while its song is sounding
-        ├── Drape.tsx        long hair that twists after the head, springy at the tips
-        ├── Gaze.tsx         head pivot: glances, tracks you (Yudhister, Guzey), looks round when bumped
-        ├── Hair.tsx         a model hairstyle in a given colour
-        ├── Headwear.tsx     hijab, turban, keffiyeh and yarmulke, built from primitives
-        ├── Coils.tsx        afro and dreadlocks, balls and rods welded into one geometry
-        ├── Glasses.tsx      a round or square rim for one eye
-        ├── Eyes.tsx         eyes, pupils that can track the camera, glasses
-        ├── Expression.tsx   brows, upper lids and mouth for a mood
-        ├── Articulation.tsx a speaker's mouth: opens on vowels, shuts between words
-        ├── Speech.tsx       speech bubble over a speaker, drawn in-scene so walls hide it
-        ├── Shout.tsx        a scooter rider’s shout in a bubble, unscripted
-        ├── bubble.ts        the bubble art shared by Speech and Shout
-        ├── figure.ts        head and face proportions shared by body and face
-        ├── Guzey.tsx        the cutout figure with sweater, scarf, coffee and book
-        ├── Yudhister.tsx    seated cutout with long hair and a lettered textbook
-        ├── Grandpa.tsx      the old man with his dizi raised: both arms, goatee, sway
-        ├── Pitch.tsx        his spot on the corner: carton, mug, payment code, lettered sign
-        ├── alms.ts          canvas art for the sign, the code card and the enamel mug
-        ├── Notes.tsx        ♪ ♫ ♩ drifting up from a flute’s end
-        ├── Yudkowsky.tsx    seated cutout in a black hat over cropped hair, coat, beard, sidelocks
-        ├── Crowd.tsx        moves each pedestrian out and back along its route
-        ├── Scooters.tsx     the scooter stream: frame, rider, helmet, lean; sends horns and shouts
-        ├── Loudspeaker.tsx  the civic post: red board, legs, pole and two horn loudspeakers
-        ├── proclamation.ts  the civic board's face: two slogans over a smiling family of five
-        ├── Shake.tsx        adds the hit wobble after WalkControls has set the view
-        ├── Plants.tsx       each species as instanced batches, at detail 0, 1 or 2
-        ├── pigment.ts       palette sampled from the style reference
-        ├── InkPass.tsx      paint + normals + ink composite, owns rendering; fade into the sky
-        ├── images.ts        plans and draws the torus's copies by moving the camera
-        ├── cull.ts          per copy, which meshes to draw: in reach, in view once bent, not a speck
-        ├── workload.ts      what the last frame cost to draw, for the readout
-        ├── curvature.ts     bends every material round the torus and cuts copies at the cell's edges
-        ├── refine.ts        cuts large triangles small enough to bend
-        ├── keyboard.ts      physical key codes and held-key axes for walking
-        ├── Fix.tsx          reports the walker's position each frame, for the readout
-        ├── topology.ts      whether the street is a torus, for distance-based detail
-        ├── ink.glsl.ts      outline shader (depth curvature, normal bends)
-        ├── Shops.tsx        the whole frontage as batches of one cube
-        ├── Amplifiers.tsx   store speaker cabinets, cones swelling and cabinets hopping to the beat
-        ├── speakers.ts      the street's store speakers, worked out once for the scene and the sound
-        ├── shopfront.ts     boxes of a storefront and of a building entrance
-        ├── storefront.ts    bay frame and shared shopfront dimensions
-        ├── signs.ts         sign-board textures drawn on canvas
-        ├── Greenery.tsx     planters, foliage and trunks, all instanced
-        └── geometry.ts      ring → Shape, polyline → ribbon
+    │   ├── Daylight.tsx         sky dome, one sun with cascaded shadows, HDRI fill, haze
+    │   ├── Paint.tsx            cel-shaded material, one per distinct paint, shared
+    │   ├── Pipeline.tsx         takes over drawing with the render pipeline
+    │   ├── Rheostat.tsx         developer panel (lil-gui) over tuning.ts
+    │   ├── cadence.ts           one shadow cascade redrawn per frame, near one every other
+    │   ├── chain.ts             MRT G-buffer → GTAO + SSGI → SSR → grade → TRAA → AgX
+    │   ├── foliage.ts           plant models kept physically based
+    │   ├── frameCost.ts         what the last frame cost to draw, for the readout
+    │   ├── glazing.ts           shop-window glass
+    │   ├── grade.ts             one colour grade for street and characters alike
+    │   ├── hdri.ts              loads the HDRI, clips its sun, measures sun/sky balance
+    │   ├── occlusion.ts         GTAO contact occlusion under feet, kerbs, corners
+    │   ├── pigment.ts           palette sampled from the style reference
+    │   ├── pixelRatioGovernor.ts its pure logic: shed pixels over budget, try more when steady (tested)
+    │   ├── pixelRatioSystem.ts  the governor as a frame system, and the page's one governor state
+    │   ├── regime.ts            which optics: ink (WebGL) or photoreal (WebGPU), fixed at load
+    │   ├── renderer.ts          WebGPURenderer factory for <Canvas gl>
+    │   ├── rendering.json       saved optics values, written by the panel's Save
+    │   ├── southPark.ts         the same paint as a plain material, tone ramp
+    │   ├── specular.ts          mirrors see the sky at full strength
+    │   ├── surfaces.ts          scanned PBR coats behind <Paint surface>
+    │   ├── translucency.ts      light through leaves
+    │   ├── tuning.ts            every adjustable optics value, persisted; read each frame
+    │   └── water.ts             canal water
+    ├── scene/               rendering domain
+    │   ├── Astride.tsx
+    │   ├── AudioFilers.tsx      store speaker cabinets, cones swelling and cabinets hopping to the beat
+    │   ├── Batch.tsx            one geometry drawn many times in one call (static instancing)
+    │   ├── Boats.tsx            his boat's load: server racks, graphics cards, circuit boards
+    │   ├── Buildings.tsx        merged wall / band / roof geometry with name labels
+    │   ├── Chairs.tsx           moulded plastic chairs, upright or knocked over, one draw call
+    │   ├── Coils.tsx            afro and dreadlocks, balls and rods welded into one geometry
+    │   ├── Crowd.tsx            moves each pedestrian out and back along its route
+    │   ├── Cutout.tsx           one cartoon pedestrian, coloured by its look
+    │   ├── DoomscrollingIlluminance.tsx a phone screen cutting hue every 1.5–2.4 s, and its light on the face
+    │   ├── Executives.tsx       white-collar figures hanging from trolleys on the ziplines
+    │   ├── Expression.tsx       brows, upper lids and mouth for a mood
+    │   ├── Eyes.tsx             eyes, pupils that can track the camera, glasses
+    │   ├── Flautist.tsx          the flautist's pitch: the old man with his dizi raised, both arms, goatee, sway
+    │   ├── FlautistAlms.tsx      his sign, payment-code card and enamel mug, with their canvas art
+    │   ├── FlautistArticulations.tsx a speaker's mouth: opens on vowels, shuts between words (shared: Jensen, crowd faces)
+    │   ├── FlautistNotes.tsx    ♪ ♫ ♩ drifting up from a flute’s end
+    │   ├── Gaze.tsx             head pivot: glances, tracks you (Yudhister, Guzey), looks round when bumped
+    │   ├── Glasses.tsx          a round or square rim for one eye
+    │   ├── Glider.tsx
+    │   ├── Greenery.tsx         planters, foliage and trunks, all instanced
+    │   ├── GreenerySpecies.tsx  each species as instanced batches, at detail 0, 1 or 2
+    │   ├── Ground.tsx           slab, paving, road and footway ribbons
+    │   ├── Guards.tsx           the guards: one cutout each, cigarette and smoke, phone, speech and ♪ bubbles
+    │   ├── Guzey.tsx            the cutout figure with sweater, scarf, coffee and book
+    │   ├── Hair.tsx             a model hairstyle in a given colour
+    │   ├── Headwear.tsx          the one headwear entry: hijab, turban, keffiyeh, yarmulke and cap; re-exports the drapes
+    │   ├── HeadwearDrapes.tsx    what hangs from the head: the hijab's shawl, and long hair that twists after the head
+    │   ├── InkPass.tsx          paint + normals + ink composite, owns rendering; fade into the sky
+    │   ├── Jensen.tsx           paper-cutout cartoon figure for the lake boat
+    │   ├── JensenDecoyCPU.tsx   the AMD FX-9590 left in Jensen's hand after a theft, until a new card grows
+    │   ├── JensenJacket.tsx     his leather jacket: polished reflective black, biker fittings
+    │   ├── JensenNod.tsx        head pivot: two nods when the viewer approaches
+    │   ├── Lod.tsx              detail drawn only close to the camera
+    │   ├── Moped.tsx
+    │   ├── OverviewControls.tsx bird's-eye camera with mouse orbit
+    │   ├── Pavement.tsx         every paving stone in one batch
+    │   ├── Phone.tsx            a walker's right arm on their phone: reading it, or a call at the ear
+    │   ├── Playing.tsx          debug: a ring spinning at the foot of the store speaker in reach, green while its song is sounding
+    │   ├── PsaLoudspeaker.tsx   the civic post: red board, legs, pole and two horn loudspeakers
+    │   ├── Sampan.tsx           a bobbing, wandering covered boat, moved by physics/deck.ts
+    │   ├── Scene.tsx            canvas, mode switch
+    │   ├── Scooters.tsx         the scooter stream: frame, rider, helmet, lean; sends horns and shouts
+    │   ├── Shack.tsx            tin walls, lean-to roof, open door, sign, bulb, bench and crates
+    │   ├── Shops.tsx            the whole frontage as batches of one cube
+    │   ├── Shout.tsx            a scooter rider’s shout in a bubble, unscripted
+    │   ├── Soundscape.tsx       plays the walker's step and splash cues
+    │   ├── Speech.tsx           speech bubble over a speaker, drawn in-scene so walls hide it
+    │   ├── Systems.tsx          the one frame loop for what draws nothing: hands each frame to the game
+    │   ├── Stock.tsx            shelves and stock in every shack, batched; tier labels
+    │   ├── Viewmodel.tsx        3D models of each thing that can be carried, as held up in the bottom-right corner
+    │   ├── WalkControls.tsx the input half of walking: keys held, key presses and mouse look into the walker; draws nothing
+    │   ├── Water.tsx            sunken basins, two-layer water surface, coping, bridges
+    │   ├── Weather.tsx          sky dome on the camera, sun and sky light
+    │   ├── Yudhister.tsx        seated cutout with long hair and a lettered textbook
+    │   ├── Yudkowsky.tsx        seated cutout in a black hat over cropped hair, coat, beard, sidelocks
+    │   ├── Zipline.tsx          zipline cables, roof masts and the trolley that rolls with the rider
+    │   ├── beard.ts             Yudkowsky's beard shrink-wrapped onto the jaw, and his sidelocks, all outside the head
+    │   ├── bubble.ts            the bubble art shared by Speech and Shout
+    │   ├── chassis.ts
+    │   ├── cull.ts              per copy, which meshes to draw: in reach, in view once bent, not a speck
+    │   ├── curvature.ts         bends every material round the torus and cuts copies at the cell's edges
+    │   ├── ferry.ts             riding the boats: carries whoever stands on one, planks underfoot
+    │   ├── figure.ts            head and face proportions shared by body and face
+    │   ├── flora.ts             per-species model, colours, detail ranges
+    │   ├── frameSystems.ts      the systems: shop counters (fence), shack occupancy, the readout's fix, the jolt's shake
+    │   ├── geometry.ts          ring → Shape, polyline → ribbon
+    │   ├── hardware.ts          canvas-drawn rack fronts and circuit boards
+    │   ├── images.ts            plans and draws the torus's copies by moving the camera
+    │   ├── ink.glsl.ts          outline shader (depth curvature, normal bends)
+    │   ├── invitation.ts        the "Swing by anytime!" sign at each launch mast, drawn on canvas
+    │   ├── keyboard.ts          physical key codes and held-key axes for walking
+    │   ├── keyboardInput.ts     mouse-drag head turning, split out of WalkControls
+    │   ├── lodPlants.ts          plant placements, detail levels and their ranges, per species
+    │   ├── models.ts            repaint and normalise a downloaded model into instanceable parts
+    │   ├── placard.ts
+    │   ├── psaSlogan.ts         the civic board's face: two slogans over a smiling family of five
+    │   ├── refine.ts            cuts large triangles small enough to bend
+    │   ├── reflection.ts        the painted surround a polished surface reflects
+    │   ├── rooftops.ts          places shacks, guards and chairs in order and gathers their solids
+    │   ├── salvage.ts
+    │   ├── shelving.ts          where each shelf board, carton, board and screen goes
+    │   ├── shopfront.ts         boxes of a storefront and of a building entrance
+    │   ├── sight.ts             camera to street axes: eye and the line through the crosshair
+    │   ├── signs.ts             sign-board textures drawn on canvas
+    │   ├── speakers.ts          the street's store speakers, worked out once for the scene and the sound
+    │   ├── storefront.ts        bay frame and shared shopfront dimensions
+    │   ├── textures.ts          loads the tiles with their repeats
+    │   ├── walkSpawn.ts          where the walker starts, and saving the spot between visits; split out of WalkControls
+    │   ├── walker.ts            the update half: the walker's state and one frame of walking, flying, gliding, riding a cable; the walking system
+    │   ├── weather-2.ts         sky gradient, sun disc, toon clouds
+    │   └── weather.ts           clear / cloudy, sky pigments, light vs cover
+    └── street/              data domain (no three.js)
+        ├── agenda.ts            the objective stages (find Jensen → what are GPUs for → none), kept between visits
+        ├── audioFilters.ts      which stores (40 %) stand a speaker by the door, and what it plays now
+        ├── buildingSections.ts  building → podium, tower, bands, roof tiers; `surface`, the roof people stand on
+        ├── burnRate.ts          the cost of living: ¥45 per 2-minute day, broke at ¥0, restart
+        ├── crowd.ts             thirty walkers: lanes cleared of obstacles, speeds
+        ├── crowdDemographics.ts who they are: complexion, hair, glasses, clothes
+        ├── dialogue.ts          what Yudhister and Guzey say, and when by the lake
+        ├── diction.json
+        ├── diction.ts           which mp3 holds a recorded line, and how long it runs (diction.json)
+        ├── dubbing.ts
+        ├── economics.ts         trade × item price matrix (+ paid to the walker, − paid by them), phone parts
+        ├── entrances.ts         which bays become building entrances
+        ├── escooters.ts         scooter riders, paint and helmets; what they shout
+        ├── executiveStateTransition.ts
+        ├── executives.ts        the zipline commuters' looks: white shirt, dark trousers, tie
+        ├── flautist.ts          where the flautist sits, by an orchid tree out of store-speaker range; his footprint
+        ├── gaussian-splat.py
+        ├── greenery.ts          planters, shrubs and trees along the mall axis
+        ├── hand.ts              the 8-slot hotbar: which kinds fit, which slot is in hand
+        ├── intervals.ts         span sets and polygon scanlines
+        ├── irresponsibilityScore.ts the score's ledger: fines, awards, the notice text; kept across visits; and the conscience system that charges it each frame
+        ├── jensenAwareness.ts   what the walker carries (cards, phones, tools, parts, cash), kept across visits; shop deals
+        ├── jensenMonologue.ts   nine Jensen lines from the boat’s bow
+        ├── jensenRestock.ts     Jensen's next card: the CPU for a minute, then a new card grows in
+        ├── nonvolatile.ts       a number kept in localStorage between visits: the score, the takings
+        ├── pavement.ts          paving stones: pale running bond, dark square bands
+        ├── plotter.ts           does a turned rectangle fit on a roof, clear of what stands there
+        ├── polygon.ts           containment, distances, stations, seeded random
+        ├── posts.ts             where the ten guards stand or sit, their uniforms, the littered chairs
+        ├── prompts.json         the game's prompts (objectives, hints, game over); {stake}, {daily}, {phone} are filled in
+        ├── prompts.ts           reads prompts.json and fills in the {names}
+        ├── psa.ts               the loudspeaker post: where it stands, its footprint, its sign's words
+        ├── retort.ts            a phone user under the crosshair: told to stop scrolling (four answers, points) or robbed ("!!")
+        ├── scrapyard.ts         the five invented salvage traders: names, stock, door notices
+        ├── scrollPhone.ts
+        ├── shacks.ts            the five rooftop shacks: which roofs, where, door facing; fittings
+        ├── site.ts              SITE extent and lat/lon projection
+        ├── species.ts           the six species, their heights, the Plant record
+        ├── storefronts.ts       walls facing paving → shop bays
+        ├── street.json          generated by osm:build
+        ├── street.ts            typed access to street.json, buildings enclosed
+        ├── teardown.ts          the 30 s hold that takes a phone apart
+        ├── timeline.ts          spoken lines laid out on the clock (pure function of time)
+        ├── torusClosure.ts      cuts buildings back 3 m from the torus seams and closes them
+        ├── types.ts             Street, Building, Surface, Path
+        ├── vigil.ts             the guards' Markov chain (smoke, TikTok, call), call lines, TikTok clip schedule
+        ├── voice.ts             said(speaker, time): who is saying what, across scripts; a robbed Jensen's curse, then shuffled quotes
+        ├── water.ts             canal, lake, footbridges and boats along the mall axis
+        ├── watercooler.ts
+        ├── zipline.ts           ziplines: which roofs, where the masts stand, how the cable hangs
+        └── ziplineSolarCells.ts
 ```
 
 Map data © OpenStreetMap contributors, ODbL.

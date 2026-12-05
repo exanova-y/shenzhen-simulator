@@ -1,7 +1,7 @@
 // Deciding, mesh by mesh, what a render of the bent torus street can leave out.
 import { PerspectiveCamera, Sphere, Vector3 } from 'three'
 import type { Frustum, InstancedMesh, Mesh, Object3D, Scene, WebGLRenderer } from 'three'
-import { bend } from '../physics/bend.ts'
+import { bend } from '../physics/index.ts'
 
 // bend() never lengthens a distance by more than 0.2 % (tests/bend.test.ts),
 // so a ball round a mesh on the flat street, moved to where its centre is

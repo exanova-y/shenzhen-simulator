@@ -4,7 +4,7 @@
  * ear by propagation.ts. This file is the transport: which song, where in it,
  * and starting it when the browser allows.
  */
-import type { Cue } from '../street/amplifiers.ts'
+import type { Cue } from '../street/audioFilters.ts'
 import { onAir } from './onair.ts'
 import { Propagation, type Listener } from './propagation.ts'
 

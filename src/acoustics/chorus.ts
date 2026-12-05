@@ -5,7 +5,7 @@
  * so it runs under node:test without Web Audio.
  */
 import { image, type Cell } from '../physics/torus.ts'
-import { BED, type Planting } from '../street/planting.ts'
+import { BED, type Planting } from '../street/greenery.ts'
 import type { Point } from '../street/types.ts'
 import type { Reception } from './airtime.ts'
 

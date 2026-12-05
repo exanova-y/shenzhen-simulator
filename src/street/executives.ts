@@ -1,6 +1,6 @@
 // The executives who commute by zipline: white shirts, dark trousers, a tie each.
 import { seeded } from './polygon.ts'
-import { look, type Look, type Origin } from './looks.ts'
+import { look, type Look, type Origin } from './crowdDemographics.ts'
 
 export interface Executive {
   look: Look

@@ -5,7 +5,7 @@ import { Relief } from '../src/physics/collision.ts'
 import type { Viewer } from '../src/physics/contact.ts'
 import { onward, TRIP } from '../src/physics/itinerary.ts'
 import { Fleet, type Scooter } from '../src/physics/swerve.ts'
-import { riders } from '../src/street/fleet.ts'
+import { riders } from '../src/street/escooters.ts'
 import type { Point } from '../src/street/types.ts'
 
 const FRAME = 1 / 60

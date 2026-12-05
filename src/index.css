@@ -69,7 +69,7 @@ body {
   opacity: 0.75;
 }
 
-/* The walker's points: always shown, top left, above where the help panel opens. */
+/* The walker's points: always shown, top left, under the cash (.wallet) while walking. */
 .conduct {
   position: fixed;
   top: 12px;

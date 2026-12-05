@@ -44,17 +44,3 @@ export const FLORA: Record<Species, Flora> = {
     bloom: '#e0407a',
   },
 }
-
-/**
- * Level of detail: 0 is one plain ball per crown, 1 adds texture and accents,
- * 2 is the full model. 'auto' picks by distance from the camera.
- */
-export type Detail = 'auto' | 0 | 1 | 2
-/** Camera distances, in metres, beyond which 'auto' drops to level 1 and then 0. */
-export const DETAIL_RANGE = [80, 240]
-/**
- * The same on a torus, where nothing past the horizon (physics/horizon.ts) is
- * drawn: closer in, so that all three levels are in use inside it, and the
- * models, which are most of the triangles, are fewer.
- */
-export const DETAIL_RANGE_TORUS = [60, 150]

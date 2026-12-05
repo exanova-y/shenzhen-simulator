@@ -1,7 +1,7 @@
 import './help.css'
 import { marked } from 'marked'
 import help from './help.md?raw'
-import { CLIMB, FINE, RATE } from './street/conduct.ts'
+import { CLIMB, FINE, RATE, SNATCH, THEFT } from './street/irresponsibilityScore.ts'
 import { ANSWERS } from './street/retort.ts'
 
 type Mode = 'Walk' | 'Overview'
@@ -14,6 +14,8 @@ const remark = Object.values(ANSWERS).map((answer) => -answer.points)
 const SCORES: Record<string, string> = {
   climb: signed(CLIMB),
   bump: signed(FINE),
+  theft: signed(THEFT),
+  snatch: signed(SNATCH),
   remark: `${signed(Math.min(...remark))} to ${signed(Math.max(...remark))}`,
   minute: String(Math.round(RATE * 60)),
 }

@@ -4,8 +4,8 @@
  * through the stairhead door, off the edge on a wing, or a chat, with a
  * colleague on the same roof if there is one, else on the phone. No three.js.
  */
-import { hang, type Anchor, type Span } from '../street/ropeway.ts'
-import { DWELL, next, type Activity } from '../street/routine.ts'
+import { hang, type Anchor, type Span } from '../street/zipline.ts'
+import { DWELL, next, type Activity } from '../street/executiveStateTransition.ts'
 import { call, chat, type Talk } from '../street/watercooler.ts'
 import { advance, launch, type Glide } from './aerofoil.ts'
 import type { Vertical } from './motion.ts'

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Shape } from 'three'
-import { Paint } from './Paint.tsx'
+import { Paint } from '../rendering/Paint.tsx'
 
 const SAIL = '#e9e3d2'
 const TUBE = '#3a3d44'

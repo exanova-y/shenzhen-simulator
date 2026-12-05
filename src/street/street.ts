@@ -1,4 +1,4 @@
-import { enclose } from './closure.ts'
+import { enclose } from './torusClosure.ts'
 import type { Street } from './types.ts'
 import data from './street.json'
 

@@ -475,3 +475,21 @@ cell would avoid cutting real buildings at the east and west edges altogether._
   draws: merge static casters (buildings, planters) per cascade, or cache the far cascades until
   the camera moves a texel. Small meshes are not the cost (most casters are larger than 0.3 m).
 - Scale: the whole photoreal frame budget; the governor still sheds to 0.5×.
+
+## Soak test: no slowdown over 15 minutes (toon renderer, production build)
+
+- Initial state: "the game gets slower over time" was reported. A 15-minute run of the production
+  build in headless Chromium (NVIDIA GB10 over Vulkan, 1600×900), sampled every 15 s over CDP, held
+  steady: JS heap 50–100 MB (garbage-collected, no upward trend), DOM nodes ~5,920, listeners ~2,910,
+  renderer process ~900 MB and GPU process ~445 MB resident, live GL textures ~100, programs 36,
+  framebuffers 49. Live GL buffers rose 3,500 → 5,900 in the first ~4 min (meshes first drawn as they
+  come into view) and then flattened. 57–60 fps; the governor held the pixel ratio at 1–1.25×, never
+  its 2× ceiling. Each frame draws 6 torus views: 1,600–2,700 calls, ~7.6 M triangles, 9–13 ms submitting.
+- Goal state: find the cause of the slowdown if it is real.
+- Obstacle: the probe's walker barely left the canal near the start, so it covered few streets. The
+  dev server (5173) was not soaked; fast refresh remounts scene parts on every edit, and anything
+  made outside React without a dispose() would pile up there but not in production. A first run hit
+  30 fps from the start and lost its page state after 3.5 min, without reproducing; another tab on
+  the same GPU is the likeliest cause.
+- Scale: if the slowdown is only on the dev server after many edits, a reload clears it. The fixed
+  cost is the 6 torus views; the 2× ink-line resolution is never reached on this machine.

@@ -2,7 +2,7 @@
  * Riding a zipline: a point mass hung from a trolley that rolls down the cable
  * under gravity, against rolling resistance and air drag. No three.js.
  */
-import { grade, hang, run, type Span } from '../street/ropeway.ts'
+import { grade, hang, run, type Span } from '../street/zipline.ts'
 import type { Point } from '../street/types.ts'
 import type { Vertical } from './motion.ts'
 

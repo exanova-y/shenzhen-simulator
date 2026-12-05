@@ -11,20 +11,18 @@ import { hubbub } from '../acoustics/hubbub.ts'
 import { chorus, CICADA, CRICKET, singers } from '../acoustics/chorus.ts'
 import { shout } from '../acoustics/shout.ts'
 import { telemetry } from '../acoustics/telemetry.ts'
-import type { Fleet } from '../physics/swerve.ts'
-import type { Post } from '../street/civic.ts'
-import { cue } from '../street/amplifiers.ts'
-import { retort } from '../street/retort.ts'
-import { slug } from '../street/cast.ts'
+import { apart, torus, type Fleet } from '../physics/index.ts'
+import type { Post } from '../street/psa.ts'
+import { cue } from '../street/audioFilters.ts'
+import { game } from '../gameController.ts'
+import { slug } from '../street/dubbing.ts'
 import { storeSpeakers } from './speakers.ts'
 import { facades } from '../acoustics/reflections.ts'
-import { apart } from '../physics/torus.ts'
-import { plant } from '../street/planting.ts'
+import { plant } from '../street/greenery.ts'
 import { FLAUTIST } from '../street/flautist.ts'
 import { utterance } from '../street/dialogue.ts'
 import type { Seat } from '../street/water.ts'
 import type { Street } from '../street/types.ts'
-import { topology } from './topology.ts'
 
 /**
  * The walker's own sounds, and nothing else: footsteps in the sound of what is
@@ -69,11 +67,7 @@ export function Soundscape({ muted, fleet, civic, street, seats }: SoundscapePro
       else if (!mix.shout(alarm.heckle.zh, alarm.distance) && !silent.current)
         shout(alarm.heckle.zh, alarm.distance)
     })
-    // The store also notifies when the candidate changes; only a new exchange is a remark made.
-    let said = retort.last
-    const unremark = retort.subscribe(() => {
-      if (retort.last === said) return
-      said = retort.last
+    const unremark = game.on('remarked', () => {
       mix.resume()
       mix.remark()
     })
@@ -103,34 +97,31 @@ export function Soundscape({ muted, fleet, civic, street, seats }: SoundscapePro
 
   useFrame(({ camera, clock }) => {
     if (!mixer.current) return
-    mixer.current.motor(nearest(fleet.scooters, camera.position, topology.cell))
+    mixer.current.motor(nearest(fleet.scooters, camera.position, torus.cell))
     telemetry.audio = mixer.current.state
     mixer.current.hum(ambience.hum)
     mixer.current.enclose(ambience.enclosed)
     mixer.current.chatter(hubbub(camera.position.y, ambience.enclosed))
     mixer.current.feed(heard())
-    mixer.current.announce(reception(civic.at, camera.position, camera.rotation.y, topology.cell))
+    mixer.current.announce(reception(civic.at, camera.position, camera.rotation.y, torus.cell))
     const { position, rotation } = camera
-    mixer.current.pipe(reception(FLAUTIST.at, position, rotation.y, topology.cell, FLUTE))
+    mixer.current.pipe(reception(FLAUTIST.at, position, rotation.y, torus.cell, FLUTE))
     const said = utterance(clock.elapsedTime)
     const seat = seats[said?.speaker === 'yudhister' ? 1 : 0]
     if (seat)
-      mixer.current.converse(
-        said,
-        reception(seat.position, position, rotation.y, topology.cell, TALK),
-      )
+      mixer.current.converse(said, reception(seat.position, position, rotation.y, torus.cell, TALK))
     mixer.current.chorus(
-      chorus(insects.cicadas, CICADA, position, rotation.y, topology.cell),
-      chorus(insects.crickets, CRICKET, position, rotation.y, topology.cell),
+      chorus(insects.cicadas, CICADA, position, rotation.y, torus.cell),
+      chorus(insects.crickets, CRICKET, position, rotation.y, torus.cell),
     )
     // Street x east, y north = three.js x, −z; the clock is the wall's, so every store keeps its place in the loop.
     const reach = ([x, y]: [number, number]) =>
-      apart(x - position.x, 0, -y - position.z, topology.cell)
+      apart(x - position.x, 0, -y - position.z, torus.cell)
     telemetry.speaker = cue(speakers, reach, Date.now() / 1000)
     mixer.current.amplify(telemetry.speaker, {
       eye: position,
       yaw: rotation.y,
-      cell: topology.cell,
+      cell: torus.cell,
       walls,
     })
   })

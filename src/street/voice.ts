@@ -1,7 +1,7 @@
 // Who is saying what, across every script in the street.
-import { custody } from './custody.ts'
+import { custody } from './jensenAwareness.ts'
 import { utterance } from './dialogue.ts'
-import { CURSE, QUIET, QUOTES, remark, RUIN } from './monologue.ts'
+import { CURSE, QUIET, QUOTES, remark, RUIN } from './jensenMonologue.ts'
 import { seeded } from './polygon.ts'
 import { timeline } from './timeline.ts'
 import type { Line, Speaker, Utterance } from './timeline.ts'

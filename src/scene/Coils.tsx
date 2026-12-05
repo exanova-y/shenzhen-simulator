@@ -1,6 +1,6 @@
 import { CylinderGeometry, IcosahedronGeometry } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { Paint } from './Paint.tsx'
+import { Paint } from '../rendering/Paint.tsx'
 
 // Both styles are built round a unit skull at the origin, facing +x, like
 // the hair models, so the caller fits them to a head the same way.

@@ -1,7 +1,7 @@
 import { Matrix4, Quaternion, Vector3 } from 'three'
 import type { MeshBasicMaterial } from 'three'
-import type { Look } from '../street/looks.ts'
-import { Paint } from './Paint.tsx'
+import type { Look } from '../street/crowdDemographics.ts'
+import { Paint } from '../rendering/Paint.tsx'
 
 const INK = '#15161a'
 const SCREEN = '#9fd8ff'

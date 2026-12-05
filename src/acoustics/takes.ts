@@ -1,7 +1,7 @@
 /** Which recorded one-shots the mixer's bank loads, and how each surface or event plays them. */
 import type { Material } from '../physics/relief.ts'
 import type { Shot } from './bank.ts'
-import { LINES, slug } from '../street/cast.ts'
+import { LINES, slug } from '../street/dubbing.ts'
 
 // Relative to where the app is served, which is not always the site's root.
 const served = (file: string) => `${import.meta.env.BASE_URL}sounds/${file}`

@@ -1,16 +1,16 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import type { Group } from 'three'
-import { commute, commuters, WING, type Commuter } from '../physics/commute.ts'
+import { WING, commute, commuters, type Commuter } from '../physics/index.ts'
 import { executives } from '../street/executives.ts'
-import { grade, type Span } from '../street/ropeway.ts'
-import type { Look } from '../street/looks.ts'
+import { grade, type Span } from '../street/zipline.ts'
+import type { Look } from '../street/crowdDemographics.ts'
 import { spoken } from '../street/watercooler.ts'
 import { Cutout } from './Cutout.tsx'
 import { Glider } from './Glider.tsx'
-import { Paint } from './Paint.tsx'
+import { Paint } from '../rendering/Paint.tsx'
 import { Shout } from './Shout.tsx'
-import { Trolley } from './Ropeway.tsx'
+import { Trolley } from './Zipline.tsx'
 
 // Figure metres from the soles to the raised hands (Cutout's hanging arms).
 const GRIP = 1.75

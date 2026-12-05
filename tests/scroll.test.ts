@@ -1,7 +1,7 @@
 // Walkers scrolling the guards' feed: run with `pnpm test`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { scrolling } from '../src/street/scroll.ts'
+import { scrolling } from '../src/street/scrollPhone.ts'
 import { FEED, SONGS } from '../src/street/vigil.ts'
 
 const STEP = 0.01

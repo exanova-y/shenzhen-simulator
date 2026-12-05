@@ -44,7 +44,7 @@ export function Keycaps() {
   return (
     <div className="keycaps" aria-hidden="true">
       {CAPS.map(({ codes, hint, label }) => (
-        <kbd key={label} className={codes.some((c) => held.has(c)) ? 'held' : undefined}>
+        <kbd key={label} className={codes.some((c) => held.has(c)) ? 'lit' : undefined}>
           {hint && <small>{hint}</small>}
           <span>{label}</span>
         </kbd>

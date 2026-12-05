@@ -1,7 +1,7 @@
 // The pixel-ratio governor on made-up frame times: run with `pnpm test`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { BUDGET, regulate, throttle } from '../src/scene/governor.ts'
+import { BUDGET, regulate, throttle } from '../src/rendering/pixelRatioGovernor.ts'
 
 test('starts at 2× on an ordinary screen and at most 3× on a dense one', () => {
   assert.equal(throttle(1).dpr, 2)

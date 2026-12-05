@@ -1,15 +1,15 @@
 import { useMemo } from 'react'
 import { Matrix4, Quaternion, Vector3 } from 'three'
-import { BED, plant } from '../street/planting.ts'
-import type { Bed } from '../street/planting.ts'
+import { BED, plant } from '../street/greenery.ts'
+import type { Bed } from '../street/greenery.ts'
 import type { Point, Street } from '../street/types.ts'
 import { Batch } from './Batch.tsx'
 import type { Placement } from './Batch.tsx'
-import type { Detail } from './flora.ts'
 import { toRibbon } from './geometry.ts'
-import { Paint } from './Paint.tsx'
-import { PIGMENT } from './pigment.ts'
-import { Plants } from './Plants.tsx'
+import { Paint } from '../rendering/Paint.tsx'
+import { PIGMENT } from '../rendering/pigment.ts'
+import { GreenerySpecies } from './GreenerySpecies.tsx'
+import type { Detail } from './lodPlants.ts'
 import { TEXTURE } from './textures.ts'
 
 const KERB = 0.35 // granite rim width, metres
@@ -102,7 +102,7 @@ export function Greenery({ street, detail }: { street: Street; detail: Detail })
       {carpets.map((line, i) => (
         <Carpet key={i} line={line} />
       ))}
-      <Plants plants={plants} detail={detail} />
+      <GreenerySpecies plants={plants} detail={detail} />
       <Batch items={balls} castShadow>
         <icosahedronGeometry args={[1, 1]} />
         {/* Plain cel shading: leaves drawn on a ball read as wallpaper, not foliage. */}

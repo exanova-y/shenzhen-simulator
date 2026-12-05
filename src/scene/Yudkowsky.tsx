@@ -1,8 +1,8 @@
-import type { Look } from '../street/looks.ts'
+import type { Look } from '../street/crowdDemographics.ts'
 import { beard, LOCK } from './beard.ts'
 import { Cutout } from './Cutout.tsx'
 import { FACE, HEAD } from './figure.ts'
-import { Paint } from './Paint.tsx'
+import { Paint } from '../rendering/Paint.tsx'
 
 // Cylinders are built along y; the scene's up axis is z.
 const UPRIGHT = Math.PI / 2

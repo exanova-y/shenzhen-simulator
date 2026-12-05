@@ -2,11 +2,11 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { Vector3 } from 'three'
 import type { Group, Mesh } from 'three'
-import type { Look } from '../street/looks.ts'
+import type { Look } from '../street/crowdDemographics.ts'
 import { EYE_GAP } from './figure.ts'
 import { Lens } from './Glasses.tsx'
-import { Paint } from './Paint.tsx'
-import { PIGMENT } from './pigment.ts'
+import { Paint } from '../rendering/Paint.tsx'
+import { PIGMENT } from '../rendering/pigment.ts'
 
 const SIDES = [-1, 1]
 // How far a pupil can slide from the middle of its eye, sideways and up.

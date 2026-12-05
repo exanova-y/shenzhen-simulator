@@ -2,13 +2,13 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { ExtrudeGeometry } from 'three'
 import type { Group } from 'three'
-import { HULL, pose } from '../physics/deck.ts'
+import { HULL, pose } from '../physics/index.ts'
 import type { Boat } from '../street/water.ts'
-import { Cargo } from './Cargo.tsx'
+import { Cargo } from './Boats.tsx'
 import { toShape } from './geometry.ts'
 import { Jensen } from './Jensen.tsx'
-import { Paint } from './Paint.tsx'
-import { PIGMENT } from './pigment.ts'
+import { Paint } from '../rendering/Paint.tsx'
+import { PIGMENT } from '../rendering/pigment.ts'
 
 const POSTS: [number, number][] = [
   [-0.8, 0.5],

@@ -1,8 +1,6 @@
 import { Vector2, Vector3 } from 'three'
 import type { Material, Object3D, WebGLProgramParametersWithUniforms, WebGLRenderer } from 'three'
-import { CORE, CURVATURE, HALF_TURN } from '../physics/bend.ts'
-import { walls } from '../physics/torus.ts'
-import type { Cell } from '../physics/torus.ts'
+import { CORE, CURVATURE, HALF_TURN, cellWalls, type Cell } from '../physics/index.ts'
 
 // Shared by every curved material, so one write per frame reaches all of them.
 const uniforms = {
@@ -136,7 +134,7 @@ export function setBend(cell: Cell | null, far: number) {
   if (!cell) return
   // Street x east / y north is world x / −z.
   uniforms.bendAxis.value.set(Math.cos(cell.angle), -Math.sin(cell.angle))
-  walls(cell).forEach(({ normal, constant }, i) =>
+  cellWalls(cell).forEach(({ normal, constant }, i) =>
     uniforms.bendWalls.value[i].set(normal[0], -normal[1], constant),
   )
 }

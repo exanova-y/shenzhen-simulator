@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
 import { ExtrudeGeometry, Matrix4, Shape, Vector3 } from 'three'
-import { DOORWAY, walls } from '../physics/enclosure.ts'
+import { DOORWAY, shackWalls } from '../physics/index.ts'
 import { FITTINGS, SHACK, type Shack as Plot } from '../street/shacks.ts'
-import { Paint } from './Paint.tsx'
-import { PIGMENT } from './pigment.ts'
+import { Paint } from '../rendering/Paint.tsx'
+import { PIGMENT } from '../rendering/pigment.ts'
 import { notice, shackSign } from './placard.ts'
 import { corrugated, planks } from './salvage.ts'
 import { Stock } from './Stock.tsx'
@@ -44,7 +44,7 @@ function Tin({ at, size }: { at: [number, number, number]; size: [number, number
 /** One rooftop shack: tin walls and lean-to roof, an open door, a sign, boards for a floor, and its stock. */
 function Shack({ plot, index }: { plot: Plot; index: number }) {
   const side = useMemo(() => gable(), [])
-  const front = walls().slice(3)
+  const front = shackWalls().slice(3)
   const slope = D / Math.cos(PITCH) + OVERHANG * 2
   return (
     <group position={[plot.centre[0], plot.centre[1], plot.deck]} rotation-z={plot.angle}>

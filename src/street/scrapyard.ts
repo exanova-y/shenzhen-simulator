@@ -72,7 +72,3 @@ export const YARDS: Yard[] = [
     note: { zh: '线路板 按吨收 价格面议', en: 'BOARDS BY THE TONNE, PRICE NEGOTIABLE' },
   },
 ]
-
-export const CELL_PLATE = { zh: '滑索发电 · 储能柜', en: 'ZIPLINE GENERATOR · STORAGE' }
-
-export const DANGER = { zh: '高压危险', en: 'DANGER HIGH VOLTAGE' }

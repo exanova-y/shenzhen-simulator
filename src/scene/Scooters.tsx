@@ -2,16 +2,14 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import type { Group } from 'three'
 import { alarms } from '../acoustics/cues.ts'
-import type { Viewer } from '../physics/contact.ts'
-import type { Fleet } from '../physics/swerve.ts'
-import type { Heckle, Rider } from '../street/fleet.ts'
+import { torus, type Fleet, type Viewer } from '../physics/index.ts'
+import type { Heckle, Rider } from '../street/escooters.ts'
 import { Cutout } from './Cutout.tsx'
 import { HEAD } from './figure.ts'
 import { Moped } from './Moped.tsx'
 import { SADDLE, type Kit } from './chassis.ts'
-import { Paint } from './Paint.tsx'
+import { Paint } from '../rendering/Paint.tsx'
 import { Shout } from './Shout.tsx'
-import { topology } from './topology.ts'
 
 const WALKING_EYE = 3 // metres; as in Crowd, higher than this the viewer is not on the street
 const BUBBLE = 2.45 // metres above the road: clear of the tallest rider's helmet on the saddle
@@ -71,7 +69,7 @@ export function Scooters({ fleet }: { fleet: Fleet }) {
       camera.position.y < WALKING_EYE
         ? { position: here, velocity: [(here[0] - before[0]) / dt, (here[1] - before[1]) / dt] }
         : null
-    for (const alarm of fleet.step(clock.elapsedTime, dt, viewer, topology.cell)) alarms.emit(alarm)
+    for (const alarm of fleet.step(clock.elapsedTime, dt, viewer, torus.cell)) alarms.emit(alarm)
     fleet.scooters.forEach((s, i) => {
       yaws.current[i]?.position.set(s.position[0], s.position[1], 0)
       yaws.current[i]?.rotation.set(0, 0, Math.atan2(s.heading[1], s.heading[0]))

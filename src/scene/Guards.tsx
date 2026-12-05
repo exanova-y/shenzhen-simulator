@@ -8,7 +8,7 @@ import { feed, sentries, watch, type Posture, type Sentry } from '../street/vigi
 import { spoken } from '../street/watercooler.ts'
 import { SEAT } from './Chairs.tsx'
 import { Cutout } from './Cutout.tsx'
-import { Paint } from './Paint.tsx'
+import { Paint } from '../rendering/Paint.tsx'
 import { Shout } from './Shout.tsx'
 
 const BUBBLE = 1.95 // figure metres over the soles: clear of the cap

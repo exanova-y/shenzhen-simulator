@@ -1,5 +1,5 @@
-import type { Look } from '../street/looks.ts'
-import { Paint } from './Paint.tsx'
+import type { Look } from '../street/crowdDemographics.ts'
+import { Paint } from '../rendering/Paint.tsx'
 
 // The riding pose for Cutout, kept apart so the shared figure stays small. Legs are drawn
 // with the seat-bones at the origin; arms in the upper-body frame, lowered as for sitting.

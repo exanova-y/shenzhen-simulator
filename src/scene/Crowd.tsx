@@ -1,21 +1,21 @@
 import { useFrame } from '@react-three/fiber'
-import { useRef } from 'react'
+import { useRef, useSyncExternalStore } from 'react'
 import type { Group } from 'three'
-import type { Viewer } from '../physics/contact.ts'
-import type { Throng } from '../physics/throng.ts'
+import { torus, type Throng, type Viewer } from '../physics/index.ts'
 import { ambience } from '../acoustics/ambience.ts'
 import { voices } from '../acoustics/cues.ts'
-import { LINES, voiced } from '../street/cast.ts'
+import { LINES, voiced } from '../street/dubbing.ts'
 import { retort } from '../street/retort.ts'
-import { apology, reaction, scrolling } from '../street/scroll.ts'
+import { apology, reaction, scrolling } from '../street/scrollPhone.ts'
 import { Cutout } from './Cutout.tsx'
 import { Shout } from './Shout.tsx'
-import { topology } from './topology.ts'
+import { sightOf } from './sight.ts'
 
 // Above this, the viewer is flying or looking down on the map, not walking among people.
 const WALKING_EYE = 3 // metres
 const PHONE = 1.25 // metres up: a phone held out below the chin
 const BUBBLE = 1.95 // figure metres over the soles: clear of the hair
+const STANDING = 1.7 // figure metres from soles to crown, hair included
 
 /**
  * The clip on the nearest reading walker's phone, heard from `ear` (street x, y,
@@ -25,7 +25,7 @@ function feed(throng: Throng, time: number, [x, y, z]: number[]): typeof ambienc
   let nearest: typeof ambience.scroll = null
   ambience.calls.walker = Infinity
   throng.agents.forEach(({ walker, position }, i) => {
-    if (!walker.look.phone) return
+    if (!walker.look.phone || retort.bereft(i)) return
     const distance = Math.hypot(position[0] - x, position[1] - y, PHONE - z)
     if (walker.look.phone === 'call') {
       ambience.calls.walker = Math.min(ambience.calls.walker, distance)
@@ -50,6 +50,8 @@ export function Crowd({ throng }: { throng: Throng }) {
   const now = useRef(0)
   // What each voiced walker last said, so a line plays once rather than every frame.
   const spoken = useRef<(string | null)[]>([])
+  // Redrawn once per phone taken, so the robbed lower an empty hand.
+  useSyncExternalStore(retort.subscribe, () => retort.robberies)
 
   // A reader says sorry while looking round after a bump, else reacts to the feed now and then.
   // An answer to the walker's remark comes first; a caller has nothing else to say aloud.
@@ -70,14 +72,17 @@ export function Crowd({ throng }: { throng: Throng }) {
       camera.position.y < WALKING_EYE
         ? { position: here, velocity: [(here[0] - before[0]) / dt, (here[1] - before[1]) / dt] }
         : null
-    throng.step(clock.elapsedTime, dt, viewer, topology.cell)
+    throng.step(clock.elapsedTime, dt, viewer, torus.cell)
     now.current = clock.elapsedTime
     ambience.scroll = feed(throng, clock.elapsedTime, [here[0], here[1], camera.position.y])
     const people = throng.agents.map(({ position, walker }) => ({
       position,
-      phone: !!walker.look.phone,
+      height: STANDING * walker.look.stature,
+      phone: walker.look.phone,
     }))
-    retort.survey(people, viewer && here, clock.elapsedTime)
+    retort.survey(people, viewer && sightOf(camera), clock.elapsedTime)
+    // Robbed, a reader has nothing to read: they look where they are going again.
+    throng.agents.forEach((agent, i) => void (agent.reader &&= !retort.bereft(i)))
     // The voiced walker says each new bubble aloud, once, as it appears.
     throng.agents.forEach(({ walker, position }, i) => {
       if (!voiced(walker.look)) return
@@ -102,7 +107,7 @@ export function Crowd({ throng }: { throng: Throng }) {
     <group key={i} ref={(group) => void (groups.current[i] = group)}>
       {/* The agent is updated in place, so these read the latest bump each frame. */}
       <Cutout
-        look={agent.walker.look}
+        look={retort.bereft(i) ? { ...agent.walker.look, phone: undefined } : agent.walker.look}
         heed={() => Math.max(agent.heedUntil, retort.attention(i))}
         scan={() => agent.startledUntil}
       />

@@ -9,20 +9,26 @@ The help panel (H). Edit freely: it is ordinary Markdown.
     {climb}   climbing a tree
     {bump}    running into someone, or a scooter running into you
     {remark}  telling someone to stop scrolling (a range: it depends on how they take it)
+    {snatch}  stealing a pedestrian's phone
     {minute}  what each minute without trouble takes off
 - Bold text at the start of a list item lines up as a score column.
 -->
 
 ### *Controls*
 
-Similar to minecraft, you can use WASD to walk and WW to run. Use arrow keys or mouse to look around. To fly, double space. You can glide with Shift. Space to jump.
+Similar to minecraft, you can use WASD to walk and WW to run. Use arrow keys or mouse to look around. To fly, double space. Space to jump. While flying, Space rises and Shift or S sinks; you can glide with Shift.
+
+Your pockets hold 8 kinds of thing. Pick what is in your hand with 1–8 or the mouse wheel: it shows in the bottom-right corner.
 
 
 ### *Some irresponsible things to do (more to be discovered in simulation)*
 
 - **{bump}** Run into a scooter _(stand in their way)_
-- **{remark}** Tell someone to stop scrolling their phone _(F when near)_
-- **{remark}** Resell a GPU
+- **{remark}** Tell someone to stop scrolling their phone _(+ on them, 1)_
+- **{snatch}** Steal someone's phone _(+ on them, 2)_
+- **0** Tear a stolen phone down for parts _(buy a screw set, hold the phone, then hold E)_
+- **{theft}** Swap Jensen’s GPU for a CPU _(+ on him on the boat, E)_
+- **{remark}** Resell a GPU or phone parts _(hold it, 1–8 or the wheel, with the + on a shop window, within 4 m; each trade pays differently)_
 - **{bump}** Bump into people on their phones _(Shift or W W)_
 - **0** Find a rooftop shack _(Space Space to fly up)_
 - **0** Swing by some offices _(E at a roof mast)_
@@ -30,6 +36,8 @@ Similar to minecraft, you can use WASD to walk and WW to run. Use arrow keys or 
 - **{climb}** Climb a tree _(W into a trunk)_
 
 Every minute without mischief takes off 5 points.
+
+You arrive with ¥200. Living here costs ¥45 a day, and a day passes every 2 minutes: run out of cash and Shenzhen is over for you.
 
 ### Features
 - Huaqiangbei with a river

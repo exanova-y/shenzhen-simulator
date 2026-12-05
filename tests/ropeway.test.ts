@@ -6,9 +6,9 @@ import type { Vertical } from '../src/physics/motion.ts'
 import { cellOf, inside } from '../src/physics/torus.ts'
 import { commute, commuters } from '../src/physics/commute.ts'
 import { clip, HANG, ride } from '../src/physics/trolley.ts'
-import { surface } from '../src/street/massing.ts'
+import { surface } from '../src/street/buildingSections.ts'
 import { contains } from '../src/street/polygon.ts'
-import { grade, hang, MAST, ropeways, run, type Span } from '../src/street/ropeway.ts'
+import { grade, hang, MAST, ropeways, run, type Span } from '../src/street/zipline.ts'
 import type { Point, Street } from '../src/street/types.ts'
 
 const street = JSON.parse(

@@ -7,7 +7,7 @@
  * track never clips.
  */
 import { image, type Cell } from '../physics/torus.ts'
-import { REACH, type Cue } from '../street/amplifiers.ts'
+import { REACH, type Cue } from '../street/audioFilters.ts'
 import type { Point } from '../street/types.ts'
 import { lofi } from './lofi.ts'
 import { echoes, type Wall } from './reflections.ts'

@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { entry, LOOP, PLAYLIST, programme } from '../src/acoustics/catalogue.ts'
 import { choose, SONGBOOK } from '../src/acoustics/songbook.ts'
-import { amplifiers, BESIDE, cue, OUT, REACH, SHARE } from '../src/street/amplifiers.ts'
-import { frontage } from '../src/street/frontage.ts'
+import { amplifiers, BESIDE, cue, OUT, REACH, SHARE } from '../src/street/audioFilters.ts'
+import { frontage } from '../src/street/storefronts.ts'
 import { contains } from '../src/street/polygon.ts'
-import { scrolling } from '../src/street/scroll.ts'
+import { scrolling } from '../src/street/scrollPhone.ts'
 import type { Point, Street } from '../src/street/types.ts'
 
 const street: Street = JSON.parse(
@@ -15,7 +15,7 @@ const street: Street = JSON.parse(
 )
 const BANGERS = new Set(['广场舞', '王道', '抖音'])
 const bays = frontage(street)
-// Building entrances come from the leases (entrances.ts), which read amap.json; any set will do.
+// Building entrances (entrances.ts) are not what is tested here; any set will do.
 const doors = new Map(bays.map((_, i) => [i, 'entrance'] as const).filter(([i]) => i % 9 === 0))
 const speakers = amplifiers(bays, doors)
 

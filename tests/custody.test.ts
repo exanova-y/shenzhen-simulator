@@ -1,9 +1,9 @@
 // Stealing Jensen's card and reselling it: run with `pnpm test`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { Custody, MANIFEST, PRICE, RESTOCK, manifested } from '../src/street/custody.ts'
-import { custody } from '../src/street/custody.ts'
-import { CURSE, QUOTES, RUIN } from '../src/street/monologue.ts'
+import { Custody, MANIFEST, PRICE, RESTOCK, manifested } from '../src/street/jensenAwareness.ts'
+import { custody } from '../src/street/jensenAwareness.ts'
+import { CURSE, QUOTES, RUIN } from '../src/street/jensenMonologue.ts'
 import { said } from '../src/street/voice.ts'
 
 test('the card can only be taken within reach of Jensen, and not from an empty hand', () => {
@@ -12,11 +12,11 @@ test('the card can only be taken within reach of Jensen, and not from an empty h
   pockets.jensen(true, 10)
   assert.equal(pockets.situation.canSteal, true)
   assert.equal(pockets.steal(), true)
-  assert.equal(pockets.situation.holdings.gpus, 1)
+  assert.equal(pockets.situation.holdings.stock.gpu, 1)
   assert.equal(pockets.situation.robbedAt, 10)
   assert.equal(pockets.situation.canSteal, false)
   assert.equal(pockets.steal(), false)
-  assert.equal(pockets.situation.holdings.gpus, 1)
+  assert.equal(pockets.situation.holdings.stock.gpu, 1)
 })
 
 test('after a theft another card manifests in his hand, and can be taken in turn', () => {
@@ -30,30 +30,36 @@ test('after a theft another card manifests in his hand, and can be taken in turn
   pockets.jensen(true, 10 + RESTOCK + MANIFEST)
   assert.equal(pockets.situation.canSteal, true)
   assert.equal(pockets.steal(), true)
-  assert.equal(pockets.situation.holdings.gpus, 2)
+  assert.equal(pockets.situation.holdings.stock.gpu, 2)
   assert.equal(pockets.situation.robbedAt, 10 + RESTOCK + MANIFEST)
 })
 
-test('a shop buys the card only when there is one to sell', () => {
+test('a shop buys the card only when there is one to sell, at its trade’s price', () => {
   const pockets = new Custody()
-  pockets.shop(true)
-  assert.equal(pockets.situation.canSell, false)
-  assert.equal(pockets.sell(), false)
+  pockets.shop('DEV BOARDS')
+  assert.equal(pockets.situation.deals.length, 0)
   pockets.jensen(true, 0)
   pockets.steal()
-  assert.equal(pockets.situation.canSell, true)
-  assert.equal(pockets.sell(), true)
-  assert.deepEqual(pockets.situation.holdings, { gpus: 0, yuan: PRICE })
-  assert.equal(pockets.situation.canSell, false)
+  const [sale] = pockets.situation.deals
+  assert.equal(sale.yuan, PRICE)
+  assert.equal(pockets.strike(sale), true)
+  assert.equal(pockets.situation.holdings.stock.gpu, 0)
+  assert.equal(pockets.situation.holdings.yuan, PRICE)
+  assert.equal(pockets.situation.takings, PRICE)
+  assert.equal(pockets.situation.deals.length, 0)
 })
 
-test('nothing is sold away from a shop', () => {
+test('nothing is sold away from a shop, or to a trade that does not deal in it', () => {
   const pockets = new Custody()
   pockets.jensen(true, 0)
   pockets.steal()
-  pockets.shop(false)
-  assert.equal(pockets.sell(), false)
-  assert.equal(pockets.situation.holdings.gpus, 1)
+  pockets.shop('COMPUTER MALL')
+  const [sale] = pockets.situation.deals
+  pockets.shop(null)
+  assert.equal(pockets.strike(sale), false)
+  pockets.shop('AUDIO')
+  assert.equal(pockets.situation.deals.length, 0)
+  assert.equal(pockets.situation.holdings.stock.gpu, 1)
 })
 
 test('robbed, Jensen curses, says the company is thirty days from the end, then his quotes at random', () => {

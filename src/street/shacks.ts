@@ -2,9 +2,9 @@
  * Tin shacks on the roofs, where old electronics are stored: which five roofs,
  * where on each and which way the door faces. No three.js.
  */
-import { centre, deck } from './ropeway.ts'
-import { fits, plantRoom, rectangle } from './plot.ts'
-import { surface } from './massing.ts'
+import { centre, deck } from './zipline.ts'
+import { fits, plantRoom, rectangle } from './plotter.ts'
+import { surface } from './buildingSections.ts'
 import { seeded } from './polygon.ts'
 import type { Point, Street } from './types.ts'
 

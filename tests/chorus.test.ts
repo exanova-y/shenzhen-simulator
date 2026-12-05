@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { chorus, CICADA, CRICKET, singers } from '../src/acoustics/chorus.ts'
 import { cellOf } from '../src/physics/torus.ts'
-import { plant } from '../src/street/planting.ts'
+import { plant } from '../src/street/greenery.ts'
 import type { Street } from '../src/street/types.ts'
 
 const street = JSON.parse(
