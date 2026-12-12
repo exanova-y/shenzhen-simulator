@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { Color } from 'three'
 import type { InstancedMesh, Matrix4 } from 'three'
+import { CHROMA } from '../chroma/gamut.ts'
 
 /** Where one copy of a batch's geometry goes, and its tint if the batch is tinted. */
 export interface Placement {
@@ -32,7 +33,7 @@ export function Batch({ items, castShadow, receiveShadow, children }: BatchProps
     const tinted = items.some((item) => item.color)
     items.forEach(({ matrix, color }, i) => {
       batch.setMatrixAt(i, matrix)
-      if (tinted) batch.setColorAt(i, tint.set(color ?? '#ffffff'))
+      if (tinted) batch.setColorAt(i, tint.set(color ?? CHROMA.batch.untinted))
     })
     batch.instanceMatrix.needsUpdate = true
     if (batch.instanceColor) batch.instanceColor.needsUpdate = true

@@ -176,7 +176,7 @@ export class Mixer {
 
   /** The song at the nearest store loudspeaker, or null, as heard from where the walker stands. */
   amplify(cue: Cue | null, listener: Listener): void {
-    if (this.context.state !== 'running') return
+    if (this.context.state !== 'running') return this.store.trace(cue, listener)
     this.store.set(cue, listener)
     const ducked = onAir.sounding && onAir.level > DUCKED_AT
     if (ducked === this.ducked) return

@@ -1,8 +1,9 @@
 /**
  * The walker's irresponsibility score: 50 to start, up with every annoyance (5
  * for a bump into someone, 6 for a tree climbed, an angry reply in retort.ts)
- * and down 5 for every minute that passes. Uncapped either way, so a careless
- * walker climbs and a careful one drifts down, past zero. It carries over from
+ * and down 5 for every minute that passes. Uncapped above, floored at zero: a
+ * careless walker climbs without end, a careful one settles at 0 and no lower,
+ * so good time banked cannot pay for later mischief in advance. It carries over from
  * one visit to the next (nonvolatile.ts): a reload is not an amnesty. A plain store that React subscribes to; the frame loop writes
  * to it without re-rendering anything until the whole number shown changes.
  * No three.js.
@@ -32,7 +33,8 @@ export class Ledger {
   /** `store` keeps the score between visits; without one (as under test) each ledger starts afresh. */
   constructor(store: Store | null = null) {
     this.memory = new Nonvolatile('irresponsibility', store)
-    this.points = this.memory.read(START)
+    // max: a score saved below zero before the floor existed starts at it.
+    this.points = Math.max(0, this.memory.read(START))
   }
 
   /** Whole points, as shown. Rounded, not floored: a score falling by tiny steps
@@ -98,7 +100,7 @@ export class Ledger {
 
   private change(by: number): void {
     const before = this.shown
-    this.points += by
+    this.points = Math.max(0, this.points + by)
     if (this.shown === before) return
     // Written only when the shown score moves, not every frame of accrue.
     this.memory.write(this.points)

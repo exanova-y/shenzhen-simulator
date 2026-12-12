@@ -16,7 +16,7 @@ const street = JSON.parse(
 ) as Street
 const world = new Relief(relief(street))
 const water = canal(street)
-const { beds, plants, blobs } = plant(street)
+const { beds, plants } = plant(street)
 
 const toward = (from: Point, angle: number, distance: number): Point => [
   from[0] + Math.cos(angle) * distance,
@@ -127,8 +127,8 @@ test('walking into the canal drops you in, and you cannot walk out the far side'
 test('shrubs, topiary and hedges stop a walker standing on the planter', () => {
   const feet = BED.height
   const shrub = plants.find((p) => p.species === 'bougainvillea')!
-  const ball = blobs[0]
-  for (const [x, y] of [shrub.position, ball.position]) {
+  const hawthorn = plants.find((p) => p.species === 'rhaphiolepis')!
+  for (const [x, y] of [shrub.position, hawthorn.position]) {
     const stopped = walk([x - 2, y], 0, 4, feet)
     assert.ok(stopped[0] < x - 0.5, 'walked through a shrub at ' + x.toFixed(1))
   }

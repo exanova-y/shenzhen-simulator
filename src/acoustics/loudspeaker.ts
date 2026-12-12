@@ -34,6 +34,11 @@ export class Loudspeaker {
     this.player.addEventListener('waiting', () => (onAir.transport = 'loading'))
   }
 
+  /** Before audio may start: work out the paths (for the echogram) without playing anything. */
+  trace(cue: Cue | null, listener: Listener): void {
+    this.air.hear(cue, listener)
+  }
+
   /** Called every frame with the nearest cabinet's song, or null when none is in reach. */
   set(cue: Cue | null, listener: Listener): void {
     this.air.hear(cue, listener)

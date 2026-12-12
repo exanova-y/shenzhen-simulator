@@ -4,6 +4,7 @@
  * the band, ring and length; jitter keeps consecutive steps from sounding alike.
  */
 import type { Material } from '../physics/relief.ts'
+import { culmKnock } from './culmKnock.ts'
 import { envelope, jitter, noise, NOISE_SECONDS } from './noise.ts'
 
 interface Recipe {
@@ -20,7 +21,8 @@ interface Recipe {
   thud?: [frequency: number, length: number, peak: number]
 }
 
-const RECIPES: Record<Material, Recipe> = {
+// Bamboo is left out: a culm rings at tube modes a single noise band cannot make (culmKnock.ts).
+const RECIPES: Record<Exclude<Material, 'bamboo'>, Recipe> = {
   // Granite slabs: a crisp, short tap.
   stone: {
     filter: 'bandpass',
@@ -80,6 +82,7 @@ const RECIPES: Record<Material, Recipe> = {
 
 /** Plays one step on `material` into `out`. */
 export function footstep(context: BaseAudioContext, out: AudioNode, material: Material): void {
+  if (material === 'bamboo') return culmKnock(context, out)
   const { filter, band, q, peak, attack, length, thud } = RECIPES[material]
   const now = context.currentTime
   const span = jitter(length, 0.15)

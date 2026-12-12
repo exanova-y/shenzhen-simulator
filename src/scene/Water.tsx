@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber'
-import { PHOTOREAL } from '../rendering/regime.ts'
+import { V2 } from '../rendering/regime.ts'
 import { useEffect, useMemo } from 'react'
 import { BufferAttribute, BufferGeometry, ExtrudeGeometry } from 'three'
 import type { Bridge } from '../street/water.ts'
@@ -9,7 +9,8 @@ import type { Point } from '../street/types.ts'
 import { toRibbon, toShape } from './geometry.ts'
 import { Paint } from '../rendering/Paint.tsx'
 import { Guzey } from './Guzey.tsx'
-import { PIGMENT } from '../rendering/pigment.ts'
+import { PIGMENT } from '../chroma/palette.ts'
+import { CHROMA } from '../chroma/gamut.ts'
 import { Sampan } from './Sampan.tsx'
 import { harbour } from './ferry.ts'
 import { TEXTURE } from './textures.ts'
@@ -52,8 +53,9 @@ function uncapped(geometry: BufferGeometry): BufferGeometry {
   return result
 }
 
-function Basin({ outline }: { outline: Point[] }) {
-  const shape = useMemo(() => toShape(outline), [outline])
+/** A basin of water; `holes` are left dry of it (the flood leaves the canal its own basin). */
+export function Basin({ outline, holes = [] }: { outline: Point[]; holes?: Point[][] }) {
+  const shape = useMemo(() => toShape(outline, holes), [outline, holes])
   const walls = useMemo(() => {
     // Mirroring an extrusion in z turns it inside out, which is what a basin
     // is: the faces that show are the ones you see from within.
@@ -69,9 +71,9 @@ function Basin({ outline }: { outline: Point[] }) {
       </mesh>
       <mesh position-z={SURFACE}>
         <shapeGeometry args={[shape]} />
-        <Paint color="#ffffff" map={TEXTURE.water} surface="water" />
+        <Paint color={CHROMA.waterScene.surface} map={TEXTURE.water} surface="water" />
       </mesh>
-      {!PHOTOREAL && (
+      {!V2 && (
         <mesh position-z={SURFACE + 0.03}>
           {/* Unlit and see-through: only its strokes show, moving against the layer below. */}
           <shapeGeometry args={[shape]} />
@@ -86,7 +88,7 @@ function Coping({ line }: { line: Point[] }) {
   const geometry = useMemo(() => toRibbon(line, 0.6), [line])
   return (
     <mesh geometry={geometry} position-z={0.07} receiveShadow>
-      <Paint color="#cfc6b0" />
+      <Paint color={CHROMA.waterScene.coping} />
     </mesh>
   )
 }
@@ -97,7 +99,7 @@ function Footbridge({ bridge }: { bridge: Bridge }) {
     <group position={[bridge.center[0], bridge.center[1], 0]} rotation-z={bridge.angle}>
       <mesh position-z={0.12} castShadow receiveShadow>
         <boxGeometry args={[3, bridge.span, 0.24]} />
-        <Paint color="#d8cdb4" />
+        <Paint color={CHROMA.waterScene.footbridge} />
       </mesh>
       {[-1.4, 1.4].map((x) => (
         <mesh key={x} position={[x, 0, 0.52]} castShadow>
@@ -109,7 +111,26 @@ function Footbridge({ bridge }: { bridge: Bridge }) {
   )
 }
 
-/** The canal, its lake, stone edges, footbridges and boats. */
+/**
+ * The canal's stone edges and the people sitting on them: the paved street's alone. Flooded,
+ * the water stands over the edges, and the copings would lie on it as two stone stripes.
+ */
+export function Banks({ water }: { water: WaterBodies }) {
+  return (
+    <>
+      {water.banks.map((line, i) => (
+        <Coping key={i} line={line} />
+      ))}
+      {water.seats.map((seat, i) => (
+        <group key={i} position={[...seat.position, COPING_TOP]} rotation-z={seat.angle}>
+          {SITTERS[i]}
+        </group>
+      ))}
+    </>
+  )
+}
+
+/** The canal, its lake, footbridges and boats; its stone edges are Banks. */
 export function Water({ water }: { water: WaterBodies }) {
   // The walker rides these; cleared when the water goes, so no ghost boat stays underfoot.
   useEffect(() => {
@@ -128,16 +149,8 @@ export function Water({ water }: { water: WaterBodies }) {
       {water.basins.map((outline, i) => (
         <Basin key={i} outline={outline} />
       ))}
-      {water.banks.map((line, i) => (
-        <Coping key={i} line={line} />
-      ))}
       {water.bridges.map((bridge, i) => (
         <Footbridge key={i} bridge={bridge} />
-      ))}
-      {water.seats.map((seat, i) => (
-        <group key={i} position={[...seat.position, COPING_TOP]} rotation-z={seat.angle}>
-          {SITTERS[i]}
-        </group>
       ))}
       {water.boats.map((boat, i) => (
         <Sampan key={i} boat={boat} index={i} />

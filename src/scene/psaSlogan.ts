@@ -1,12 +1,11 @@
 // The civic board's face, drawn on a canvas: two slogans over a smiling family of five.
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import { SIGN } from '../street/psa.ts'
+import { CHROMA } from '../chroma/gamut.ts'
 
 const HEI = `'PingFang SC', 'Microsoft YaHei', sans-serif`
-const RED = '#b3241c'
-const GOLD = '#f5c542'
-const CREAM = '#fff6e0'
-const BROWN = '#7a4a2a' // the family, in warm brown on the cream panel
+const { red: RED, gold: GOLD, cream: CREAM } = CHROMA.psaSlogan
+const BROWN = CHROMA.psaSlogan.brown // the family, in warm brown on the cream panel
 export const ASPECT = 4 / 3 // height over width
 const W = 768
 const H = W * ASPECT

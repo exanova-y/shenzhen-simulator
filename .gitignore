@@ -42,3 +42,6 @@ src/**/*.aac
 # photogrammetry scratch: frames, COLMAP db, training runs (~3 GB)
 photogrammetry/.venv
 photogrammetry/work
+
+# Blender working copy of src/street/world.json (pnpm world:blend / world:read)
+/blender/

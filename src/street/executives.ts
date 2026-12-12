@@ -1,4 +1,5 @@
 // The executives who commute by zipline: white shirts, dark trousers, a tie each.
+import { CHROMA } from '../chroma/gamut.ts'
 import { seeded } from './polygon.ts'
 import { look, type Look, type Origin } from './crowdDemographics.ts'
 
@@ -7,9 +8,7 @@ export interface Executive {
   tie: string
 }
 
-const SHIRT = '#f6f5f0'
-const TROUSERS = ['#23262e', '#2b3247', '#3a3d44']
-const TIES = ['#b5523f', '#2f4b7c', '#30323a', '#5a8f6a', '#7b4fa3']
+const { shirt: SHIRT, trousers: TROUSERS, ties: TIES } = CHROMA.executives
 // Office hair: nothing that would not survive 25 m/s.
 const HAIR = ['parted', 'crop', 'bob', 'tousled'] as const
 const ORIGINS: Origin[] = ['chinese', 'chinese', 'russian', 'indian', 'african', 'arab']

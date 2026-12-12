@@ -3,13 +3,13 @@ import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 
 /**
- * Lets the developer panel save the photoreal optics to
+ * Lets the developer panel save the v2 optics to
  * src/rendering/rendering.json: POST /__rendering with the values as JSON.
  * Dev server only (`apply: 'serve'`); a production build has no route.
  */
 const FILE = resolve('src/rendering/rendering.json')
 const ROUTE = '/__rendering'
-const LIMIT = 16_384 // bytes; the file is under 1 kB
+const LIMIT = 131_072 // bytes; the file, with its "//" notes, is some tens of kB
 
 type Ledger = Record<string, Record<string, unknown>>
 

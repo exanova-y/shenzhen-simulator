@@ -20,6 +20,8 @@ export interface Echo {
   wall: number
   /** the mirrored speaker */
   image: Point
+  /** where the echo bounces off the wall, in plan */
+  hit: Point
   /** total path length speaker → wall → ear, m, including the height difference */
   path: number
 }
@@ -82,7 +84,7 @@ export function echoes(source: Point, ear: Point, walls: Wall[], options: Option
     const u = (hit[0] - a[0]) * along[0] + (hit[1] - a[1]) * along[1]
     const z = heights[1] - t * rise
     if (u < 0 || u > length || z > height) continue
-    found.push({ wall: id, image, path })
+    found.push({ wall: id, image, hit, path })
   }
   return found.sort((p, q) => p.path - q.path).slice(0, count)
 }

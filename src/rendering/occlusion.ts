@@ -1,6 +1,7 @@
 import type { Camera } from 'three'
 import type { Node } from 'three/webgpu'
 import { ao } from 'three/addons/tsl/display/GTAONode.js'
+import { TUNING } from './tuning.ts'
 
 /**
  * Ambient occlusion for contact: the dark seam where a foot, a kerb or a
@@ -10,14 +11,16 @@ import { ao } from 'three/addons/tsl/display/GTAONode.js'
  * tuned to shade broad bounce light and read at most a few percent darker in
  * a contact gap, which left walkers looking pasted onto the street. SSGI
  * keeps the bounce; this pass owns the occlusion, so nothing is darkened twice.
- * Radius and strength come from TUNING.occlusion each frame.
+ * Samples, thickness and resolution are read here once; radius and strength come from
+ * TUNING.occlusion each frame (Pipeline.tsx).
  */
 export function occlusion(depth: Node, normal: Node, camera: Camera) {
   const pass = ao(depth, normal, camera)
-  pass.samples.value = 12
-  pass.thickness.value = 1
-  // Half resolution with temporal filtering: TRAA downstream resolves the noise.
-  pass.resolutionScale = 0.5
+  const { samples, thickness, resolution } = TUNING.occlusion
+  pass.samples.value = samples
+  pass.thickness.value = thickness
+  // Half resolution by default, with temporal filtering: TRAA downstream resolves the noise.
+  pass.resolutionScale = resolution
   pass.useTemporalFiltering = true
   return pass
 }

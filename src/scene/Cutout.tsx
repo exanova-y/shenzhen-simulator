@@ -15,8 +15,9 @@ import { Astride, Reach } from './Astride.tsx'
 import { Phone } from './Phone.tsx'
 import { useGlow, Wash } from './DoomscrollingIlluminance.tsx'
 import { Speech } from './Speech.tsx'
+import { CHROMA } from '../chroma/gamut.ts'
 
-const INK = '#15161a'
+const INK = CHROMA.cutout.ink
 // Cylinders are built along y; the scene's up axis is z.
 const UPRIGHT = Math.PI / 2
 const SIDES = [-1, 1]
@@ -77,7 +78,7 @@ export function Cutout(props: CutoutProps) {
   const seated = riding || !!props.seated
   const head = useRef<Group>(null)
   // A feed cuts between clips; a call holds one steady screen, so only readers flicker.
-  const glow = useGlow(look.phone === 'reading')
+  const glow = useGlow(look.phone === 'reading', look.skin)
   // A yarmulke sits on the hair; everything else worn on the head hides it.
   const covered = !!look.headwear && look.headwear.kind !== 'kippah'
   return (
@@ -100,7 +101,7 @@ export function Cutout(props: CutoutProps) {
               </mesh>
               <mesh position={hanging ? [0, side * 0.47, 1.75] : [0, side * 0.39, 0.36]}>
                 <icosahedronGeometry args={[0.085, 1]} />
-                <Paint color={look.skin} />
+                <Paint color={look.skin} skin />
               </mesh>
             </group>
           ),
@@ -119,7 +120,11 @@ export function Cutout(props: CutoutProps) {
         >
           <mesh position={[0, 0, HEAD.height]} scale={HEAD.radii} castShadow>
             <icosahedronGeometry args={[1, 3]} />
-            <Paint color={look.skin} />
+            {glow?.skin ? (
+              <primitive object={glow.skin.material} attach="material" />
+            ) : (
+              <Paint color={look.skin} skin />
+            )}
           </mesh>
           {look.headwear && <Headwear worn={look.headwear} />}
           {covered ? null : (
@@ -136,8 +141,9 @@ export function Cutout(props: CutoutProps) {
             <Eyes look={look} />
             <Expression look={look} speaker={speaker} />
           </Near>
-          {/* Only a phone held out to read lights the face; at the ear the screen faces the cheek. */}
-          {look.phone === 'reading' && glow && (
+          {/* Only a phone held out to read lights the face; at the ear the screen faces the cheek.
+              In v2 optics that light is in the head's skin instead (glow.skin). */}
+          {look.phone === 'reading' && glow && !glow.skin && (
             <Near range={FACE_RANGE}>
               <Wash glow={glow} />
             </Near>

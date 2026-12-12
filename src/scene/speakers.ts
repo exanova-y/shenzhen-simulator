@@ -1,8 +1,7 @@
 import { amplifiers, type Amplifier } from '../street/audioFilters.ts'
 import { entrances } from '../street/entrances.ts'
-import { frontage } from '../street/storefronts.ts'
 import type { Street } from '../street/types.ts'
-import { canal } from '../street/water.ts'
+import { bays as frontage, WORLD } from '../street/world.ts'
 
 const cache = new WeakMap<Street, Amplifier[]>()
 
@@ -15,7 +14,7 @@ export function storeSpeakers(street: Street): Amplifier[] {
   let found = cache.get(street)
   if (!found) {
     const bays = frontage(street)
-    const seats = canal(street).seats.map((seat) => seat.position)
+    const seats = WORLD.water.seats.map((seat) => seat.position)
     found = amplifiers(bays, entrances(bays), seats)
     cache.set(street, found)
   }

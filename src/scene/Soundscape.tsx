@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { ambience, heard } from '../acoustics/ambience.ts'
-import { alarms, listen, voices } from '../acoustics/cues.ts'
+import { alarms, listen, outcries, voices } from '../acoustics/cues.ts'
 import { Mixer } from '../acoustics/mixer.ts'
 import { TALK } from '../acoustics/voices.ts'
 import { nearest } from '../acoustics/approach.ts'
@@ -18,11 +18,12 @@ import { game } from '../gameController.ts'
 import { slug } from '../street/dubbing.ts'
 import { storeSpeakers } from './speakers.ts'
 import { facades } from '../acoustics/reflections.ts'
-import { plant } from '../street/greenery.ts'
-import { FLAUTIST } from '../street/flautist.ts'
+import { WORLD } from '../street/world.ts'
 import { utterance } from '../street/dialogue.ts'
 import type { Seat } from '../street/water.ts'
 import type { Street } from '../street/types.ts'
+
+const OUTCRY = 15 // metres: the farthest a bumped walker's cry is voiced
 
 /**
  * The walker's own sounds, and nothing else: footsteps in the sound of what is
@@ -45,7 +46,7 @@ interface SoundscapeProps {
 }
 
 export function Soundscape({ muted, fleet, civic, street, seats }: SoundscapeProps) {
-  const insects = useMemo(() => singers(plant(street)), [street])
+  const insects = useMemo(() => singers({ ...WORLD, carpets: WORLD.strips }), [])
   const speakers = useMemo(() => storeSpeakers(street), [street])
   // The facades the store speakers echo off.
   const walls = useMemo(() => facades(street), [street])
@@ -74,6 +75,10 @@ export function Soundscape({ muted, fleet, civic, street, seats }: SoundscapePro
     const unvoice = voices.listen(({ line, distance }) =>
       mix.utter(`viraj:${slug(line)}`, distance),
     )
+    // Past OUTCRY a bump is lost in the street, and must not cut off a nearer shout.
+    const unoutcry = outcries.listen(({ line, distance, pitch }) => {
+      if (!silent.current && distance < OUTCRY) shout(line, distance, pitch)
+    })
     const wake = () => mix.resume()
     window.addEventListener('pointerdown', wake)
     window.addEventListener('keydown', wake)
@@ -84,6 +89,7 @@ export function Soundscape({ muted, fleet, civic, street, seats }: SoundscapePro
       unalarm()
       unremark()
       unvoice()
+      unoutcry()
       mix.close()
       mixer.current = null
       telemetry.speaker = null
@@ -105,7 +111,7 @@ export function Soundscape({ muted, fleet, civic, street, seats }: SoundscapePro
     mixer.current.feed(heard())
     mixer.current.announce(reception(civic.at, camera.position, camera.rotation.y, torus.cell))
     const { position, rotation } = camera
-    mixer.current.pipe(reception(FLAUTIST.at, position, rotation.y, torus.cell, FLUTE))
+    mixer.current.pipe(reception(WORLD.flautist.at, position, rotation.y, torus.cell, FLUTE))
     const said = utterance(clock.elapsedTime)
     const seat = seats[said?.speaker === 'yudhister' ? 1 : 0]
     if (seat)
@@ -117,6 +123,14 @@ export function Soundscape({ muted, fleet, civic, street, seats }: SoundscapePro
     // Street x east, y north = three.js x, −z; the clock is the wall's, so every store keeps its place in the loop.
     const reach = ([x, y]: [number, number]) =>
       apart(x - position.x, 0, -y - position.z, torus.cell)
+    // The echogram's dot, every frame; the speaker and its echoes are added by propagation.ts once audio runs.
+    telemetry.field = {
+      ear: [position.x, -position.z],
+      yaw: rotation.y,
+      source: null,
+      level: 0,
+      bounces: [],
+    }
     telemetry.speaker = cue(speakers, reach, Date.now() / 1000)
     mixer.current.amplify(telemetry.speaker, {
       eye: position,

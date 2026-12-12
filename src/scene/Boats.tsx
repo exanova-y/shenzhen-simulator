@@ -3,14 +3,16 @@ import { useMemo, useRef } from 'react'
 import type { Mesh } from 'three'
 import { board, rackFace } from './hardware.ts'
 import { Paint } from '../rendering/Paint.tsx'
+import { CHROMA } from '../chroma/gamut.ts'
 
 // Metres, in the boat's frame: bow towards +x, deck at DECK, canopy overhead from x −1 to 0.9.
 const DECK = 0.54
 const ROOF = 1.49
 // Cylinders are built along y; up is z.
 const UPRIGHT = Math.PI / 2
-const CASE = '#1c1d22'
-const GREEN = '#76b900'
+const BOAT = CHROMA.boats
+const CASE = BOAT.case
+const GREEN = BOAT.cardEdge
 const RACK = { depth: 0.42, width: 0.62, height: 0.82 }
 // The cluster: cabinets side by side under the canopy.
 const RACKS = [-0.78, -0.3, 0.18]
@@ -22,7 +24,7 @@ function Card({ z, turn = 0, fans = false }: { z: number; turn?: number; fans?: 
     <group position={[0, 0, z]} rotation-z={turn}>
       <mesh castShadow>
         <boxGeometry args={[0.42, 0.2, 0.06]} />
-        <Paint color="#2b2d31" />
+        <Paint color={BOAT.cardShroud} />
       </mesh>
       {/* A green edge on each long side, so a stack reads as separate cards from either bank. */}
       {[-1, 1].map((side) => (
@@ -35,7 +37,7 @@ function Card({ z, turn = 0, fans = false }: { z: number; turn?: number; fans?: 
         [-0.1, 0.1].map((x) => (
           <mesh key={x} position={[x, 0, 0.032]} rotation-x={UPRIGHT}>
             <cylinderGeometry args={[0.075, 0.075, 0.012, 12]} />
-            <Paint color="#111216" />
+            <Paint color={BOAT.fan} />
           </mesh>
         ))}
     </group>
@@ -88,7 +90,7 @@ export function Cargo() {
               {/* A plane turned a quarter about x faces −y with its top up. */}
               <mesh position={[0, -RACK.width / 2 - 0.004, 0]} rotation-x={UPRIGHT}>
                 <planeGeometry args={[RACK.depth - 0.04, RACK.height - 0.04]} />
-                <Paint color="#ffffff" map={textures.rack} />
+                <Paint color={BOAT.rackFace} map={textures.rack} />
               </mesh>
               {LEDS.map((z, k) => (
                 <mesh
@@ -98,7 +100,10 @@ export function Cargo() {
                 >
                   <boxGeometry args={[0.03, 0.012, 0.022]} />
                   {/* Unlit, so the lights glow in the canopy's shade. */}
-                  <meshBasicMaterial color={k === 1 ? '#ffb020' : '#7dff3a'} toneMapped={false} />
+                  <meshBasicMaterial
+                    color={k === 1 ? BOAT.ledAmber : BOAT.ledGreen}
+                    toneMapped={false}
+                  />
                 </mesh>
               ))}
             </group>
@@ -153,7 +158,7 @@ export function Cargo() {
       ).map(([position, rotation], i) => (
         <mesh key={i} position={position} rotation={rotation} castShadow>
           <boxGeometry args={[0.5, 0.36, 0.014]} />
-          <Paint color="#ffffff" map={textures.board} />
+          <Paint color={BOAT.boardFace} map={textures.board} />
         </mesh>
       ))}
     </group>

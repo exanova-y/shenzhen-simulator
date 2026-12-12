@@ -1,4 +1,5 @@
 // The electric scooters that weave down the mall, and who rides them.
+import { CHROMA } from '../chroma/gamut.ts'
 import { look, type Look, type Origin } from './crowdDemographics.ts'
 import { seeded } from './polygon.ts'
 
@@ -14,9 +15,7 @@ const SEED = 31
 const COUNT = 9
 // Mostly locals: couriers and shop staff running stock between stalls.
 const ORIGINS: Origin[] = ['chinese', 'chinese', 'chinese', 'indian', 'chinese', 'russian']
-const DECKS = ['#2c2f36', '#e4e1d8', '#3f6f8f', '#c2412d', '#2c2f36']
-const HELMETS = ['#f2c230', '#f2f0ea', '#2b4a8a', '#d9532c', '#4f8f5a']
-const JACKETS = ['#f2c230', '#2b6fb3', '#3a3d44', '#c2412d', '#e8e4da']
+const { decks: DECKS, helmets: HELMETS, jackets: JACKETS } = CHROMA.escooters
 
 /** Riders of the fleet, the same on every load. */
 export function riders(): Rider[] {

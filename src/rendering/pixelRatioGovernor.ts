@@ -8,13 +8,18 @@
  * to try it. A ratio that proved too slow is not retried for a while, or the
  * governor would hunt up and down, and each change resizes every render target.
  */
+// The numbers are rendering.json's pixelRatioGovernor group, read from the file rather than
+// TUNING (tuning.ts), whose bare JSON import and three.js would keep node's test runner out.
+import ledger from './rendering.json' with { type: 'json' }
 
-export const BUDGET = 1000 / 60 // ms
-const SLACK = 1.1 // over 18.3 ms (under 55 fps) sheds pixels
-const STEP = 0.25 // the smallest change in ratio, up or down
-const GRAIN = 0.125
-const PATIENCE = 4 // seconds steady at budget before trying more pixels
-const MEMORY = 60 // seconds a ratio that failed is left alone
+const { fps, slack, step, grain, patience, memory, start, ceiling, floor } =
+  ledger.pixelRatioGovernor
+export const BUDGET = 1000 / fps // ms
+const SLACK = slack // over 18.3 ms (under 55 fps) sheds pixels
+const STEP = step // the smallest change in ratio, up or down
+const GRAIN = grain
+const PATIENCE = patience // seconds steady at budget before trying more pixels
+const MEMORY = memory // seconds a ratio that failed is left alone
 
 export interface Throttle {
   dpr: number
@@ -32,8 +37,8 @@ export interface Throttle {
  * starts and the most it asks for; it gives way down to the screen's own 1×.
  */
 export function throttle(devicePixelRatio: number): Throttle {
-  const ceiling = Math.min(3, Math.max(2, devicePixelRatio))
-  return { dpr: ceiling, floor: 1, ceiling, calm: 0, failed: Infinity, since: 0 }
+  const most = Math.min(ceiling, Math.max(start, devicePixelRatio))
+  return { dpr: most, floor, ceiling: most, calm: 0, failed: Infinity, since: 0 }
 }
 
 const quantize = (dpr: number) => Math.floor(dpr / GRAIN) * GRAIN

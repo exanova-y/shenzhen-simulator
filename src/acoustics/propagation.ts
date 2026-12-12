@@ -12,6 +12,8 @@ import type { Point } from '../street/types.ts'
 import { lofi } from './lofi.ts'
 import { echoes, type Wall } from './reflections.ts'
 import { canyon, Ray } from './ray.ts'
+import { scope, tap } from './scope.ts'
+import { telemetry } from './telemetry.ts'
 
 const PEAK = 0.85 // linear level within NEAR; headroom for the street mixed on top
 const NEAR = 3 // m within which the direct sound is at full level
@@ -74,6 +76,8 @@ export class Propagation {
     for (const ray of [this.direct, ...this.bounces]) bus.connect(ray.input)
     this.send = new GainNode(context, { gain: 0 })
     bus.connect(this.send).connect(canyon(context)).connect(out)
+    scope.dry = tap(context, source)
+    scope.wet = tap(context, out)
   }
 
   /** Each frame: where the walker is relative to the speaker in `cue`, or silence if null. */
@@ -100,11 +104,14 @@ export class Propagation {
     this.direct.aim([offset[0], rise, -offset[1]], distance, this.level)
     const tail = TAIL.near + (TAIL.far - TAIL.near) * Math.min(1, distance / REACH)
     this.send.gain.setTargetAtTime(this.level * tail, now, SETTLE)
+    // The echogram draws in the speaker's frame: the ear is moved to the copy beside it.
+    telemetry.field = { ear: shifted, yaw, source: cue.where, level: this.level, bounces: [] }
     this.reflect(cue.where, shifted, eye.y, walls)
   }
 
   close(): void {
     this.grit.close()
+    scope.dry = scope.wet = null
   }
 
   /** Points the HRTF listener the way the camera faces; the panners are placed relative to it. */
@@ -116,14 +123,21 @@ export class Propagation {
     listener.forwardZ.setTargetAtTime(-Math.cos(yaw), now, SETTLE)
   }
 
-  /** Gives each of the strongest echoes a ray, keeping a ray on its wall while it lasts. */
+  /**
+   * Gives each of the strongest echoes a ray, keeping a ray on its wall while it lasts.
+   * Every echo in reach goes to the echogram; only the ECHOES shortest are voiced.
+   */
   private reflect(source: Point, ear: Point, height: number, walls: Wall[]): void {
-    const found = echoes(source, ear, walls, {
-      count: ECHOES,
+    const all = echoes(source, ear, walls, {
+      count: Infinity,
       reach: REACH * 1.5,
       backing: BACKING,
       heights: [CABINET, height],
     })
+    const level = (path: number) =>
+      PEAK * Math.min(1, NEAR / path) * REFLECT * fade(path, REACH * 1.5)
+    for (const { hit, path } of all) telemetry.field.bounces.push({ hit, path, level: level(path) })
+    const found = all.slice(0, ECHOES)
     const free = this.bounces.filter((ray) => !found.some((e) => e.wall === ray.wall))
     for (const echo of found) {
       let ray = this.bounces.find((r) => r.wall === echo.wall)
@@ -131,13 +145,12 @@ export class Propagation {
       ray ??= free.shift()
       if (!ray) continue
       ray.wall = echo.wall
-      const level = PEAK * Math.min(1, NEAR / echo.path) * REFLECT * fade(echo.path, REACH * 1.5)
       const offset: [number, number, number] = [
         echo.image[0] - ear[0],
         CABINET - height,
         -(echo.image[1] - ear[1]),
       ]
-      ray.aim(offset, echo.path, level, fresh)
+      ray.aim(offset, echo.path, level(echo.path), fresh)
     }
     for (const ray of free) {
       ray.wall = null

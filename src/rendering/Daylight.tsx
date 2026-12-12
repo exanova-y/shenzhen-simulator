@@ -1,21 +1,22 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
-import { Color, DirectionalLight, FogExp2, Vector3 } from 'three'
+import { Color, FogExp2, Vector3 } from 'three'
 import { PMREMGenerator } from 'three/webgpu'
 import type { WebGPURenderer } from 'three/webgpu'
 import { CSMShadowNode } from 'three/addons/csm/CSMShadowNode.js'
-import { SkyMesh } from 'three/addons/objects/SkyMesh.js'
 import { COVERAGE, illumination, relax, type Weather } from '../scene/weather.ts'
+import { firmament } from './firmament.ts'
 import { measure, type Measured } from './hdri.ts'
 import { stagger } from './cadence.ts'
+import { SUN } from './sunlight.ts'
 import { sunDirection, TUNING } from './tuning.ts'
+import { CHROMA } from '../chroma/gamut.ts'
 
 // Inside the camera's far plane (5000) from wherever the camera stands.
-const DOME = 4000
-// Pearl River Delta air is humid and hazy most of the year: turbid sky and
-// a warm-grey horizon. How thick the haze is lives in TUNING.
-const TURBIDITY = { clear: 6, cloudy: 12 }
-const HAZE = new Color('#b9c1c4')
+const DOME = TUNING.sky.domeRadius
+// Pearl River Delta air is humid and hazy most of the year: a warm-grey
+// horizon. How thick the haze is lives in TUNING.
+const HAZE = new Color(CHROMA.DAYLIGHT.haze)
 /**
  * The HDRI dome's irradiance on level ground at environmentIntensity 1, the
  * unit every other light level is set in (TUNING.sun.strength is a multiple
@@ -26,7 +27,7 @@ const SKY = 1
 const HDRI = `${import.meta.env.BASE_URL}hdri/sky.hdr`
 const azimuth = (v: Vector3) => Math.atan2(v.z, v.x)
 
-/** Sky, sun, 360° sky light and haze for the photoreal optics; replaces Atmosphere. */
+/** Sky, sun, 360° sky light and haze for the v2 optics; replaces Atmosphere. */
 export function Daylight({ weather }: { weather: Weather; reach: number }) {
   const gl = useThree((s) => s.gl) as unknown as WebGPURenderer
   const scene = useThree((s) => s.scene)
@@ -37,30 +38,26 @@ export function Daylight({ weather }: { weather: Weather; reach: number }) {
   // caster, and the HDRI, turned so its own (clipped) sun stands behind it.
   const toward = useMemo(() => new Vector3(), [])
 
-  const sky = useMemo(() => {
-    const mesh = new SkyMesh()
-    mesh.scale.setScalar(DOME)
-    mesh.frustumCulled = false
-    mesh.userData.backdrop = true
-    return mesh
-  }, [])
+  // The ink optics' painted gradient, not SkyMesh's photographic sky, which the grade blew to white.
+  const sky = useMemo(() => firmament(DOME), [])
   const sun = useMemo(() => {
-    const light = new DirectionalLight()
-    light.castShadow = true
-    light.shadow.mapSize.set(2048, 2048)
+    const light = SUN
+    const { on, mapSize, cascades, far } = TUNING.shadow
+    light.castShadow = on
+    light.shadow.mapSize.set(mapSize, mapSize)
     // Each cascade clones this camera and stands lightMargin above its slice
     // of the view, so the depth range must span the margin and the towers.
-    light.shadow.camera.near = 1
-    light.shadow.camera.far = 3000
+    light.shadow.camera.near = TUNING.shadow.cameraNear
+    light.shadow.camera.far = TUNING.shadow.cameraFar
     // Parallel rays across the whole street from one light, split into
     // cascades: the nearest a few metres deep, crisp enough to put a shadow
     // under each foot, the last reaching the overview camera 1.5 km off.
     // Past the last cascade CSM reads as shadowed, which darkened the map.
     light.shadow.shadowNode = new CSMShadowNode(light, {
-      cascades: 4,
-      maxFar: 1500,
+      cascades,
+      maxFar: far,
       mode: 'practical',
-      lightMargin: 300,
+      lightMargin: TUNING.shadow.lightMargin,
     })
     return light
   }, [])
@@ -73,7 +70,9 @@ export function Daylight({ weather }: { weather: Weather; reach: number }) {
     measure(HDRI, SKY).then((m) => {
       if (!live) return
       measured.current = m
-      scene.environment = pmrem.fromEquirectangular(m.texture).texture
+      // Off for now: only the sun lights the street (2026-12-06). Restore to bring back the
+      // HDRI's 360° sky fill.
+      // scene.environment = pmrem.fromEquirectangular(m.texture).texture
       if (import.meta.env.DEV) Object.assign(globalThis, { __hdri: m })
     })
     return () => {
@@ -91,13 +90,11 @@ export function Daylight({ weather }: { weather: Weather; reach: number }) {
     stagger(csm, frame.current++)
     coverage.current = relax(coverage.current, COVERAGE[weather], Math.min(delta, 0.1))
     const c = coverage.current
-    sky.turbidity.value = TURBIDITY.clear + (TURBIDITY.cloudy - TURBIDITY.clear) * c
-    sky.cloudCoverage.value = 0.25 + 0.6 * c
-    sky.showSunDisc.value = c < 0.5 ? 1 : 0
-    sky.position.copy(camera.position)
+    sky.coverage.value = c
+    sky.brightness.value = TUNING.sky.dome
+    sky.mesh.position.copy(camera.position)
 
     sunDirection(toward)
-    sky.sunPosition.value.copy(toward)
     const m = measured.current
     // Rotation about y moves azimuth atan2(z, x) by −angle (three samples the
     // map at Rᵀ·direction), so turn by the gap between the two suns.
@@ -109,21 +106,23 @@ export function Daylight({ weather }: { weather: Weather; reach: number }) {
     const clear = illumination(0)
     sun.color.set(TUNING.sun.color)
     sun.intensity = SKY * TUNING.sun.strength * (light.sun / clear.sun)
-    scene.environmentIntensity = TUNING.sky.fill * (light.sky / clear.sky)
+    // Off with the HDRI fill above.
+    // scene.environmentIntensity = TUNING.sky.fill * (light.sky / clear.sky)
     // CSM copies the bias into each cascade once, scaled by its index; keep them in step.
     csm.lights.forEach(({ shadow }, i) => {
       if (!shadow) return
       shadow.bias = TUNING.shadow.bias * (i + 1)
       shadow.normalBias = TUNING.shadow.normalBias
+      shadow.intensity = TUNING.shadow.intensity
     })
     // Direction is the sun's; only the light's place follows the view, for CSM.
     sun.target.position.set(camera.position.x, 0, camera.position.z)
-    sun.position.copy(sun.target.position).addScaledVector(toward, 500)
+    sun.position.copy(sun.target.position).addScaledVector(toward, TUNING.shadow.standoff)
   })
 
   return (
     <>
-      <primitive object={sky} />
+      <primitive object={sky.mesh} />
       <primitive object={sun} />
       <primitive object={sun.target} />
     </>

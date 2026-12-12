@@ -3,3 +3,4 @@ dist
 data
 src/street/street.json
 public/textures
+src/street/world.json

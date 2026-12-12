@@ -3,21 +3,22 @@ import { useRef } from 'react'
 import { Quaternion, Vector3 } from 'three'
 import type { Group } from 'three'
 import type { Look } from '../street/crowdDemographics.ts'
-import { FLAUTIST } from '../street/flautist.ts'
+import { WORLD } from '../street/world.ts'
 import { beard } from './beard.ts'
 import { Cutout } from './Cutout.tsx'
 import { FACE, MOUTH } from './figure.ts'
 import { Alms } from './FlautistAlms.tsx'
 import { Notes } from './FlautistNotes.tsx'
 import { Paint } from '../rendering/Paint.tsx'
+import { CHROMA } from '../chroma/gamut.ts'
 
 // Cylinders are built along y; the scene's up axis is z.
 const UPRIGHT = Math.PI / 2
 const Y = new Vector3(0, 1, 0)
-const WHITE = '#e9e6de'
-const CARDBOARD = '#b98d56'
-const BAMBOO = '#c9a45c'
-const THREAD = '#8f1d1d'
+const WHITE = CHROMA.flautist.white
+const CARDBOARD = CHROMA.flautist.cardboard
+const BAMBOO = CHROMA.flautist.bamboo
+const THREAD = CHROMA.flautist.thread
 // Figure metres. Like the phones, the dizi is drawn over life size so it reads beside mitten
 // hands. It lies across the lips and runs out to his right (−y), as a dizi is held; the
 // embouchure is just left of the mouth's centre.
@@ -39,14 +40,14 @@ const SWAY = { rate: 0.9, roll: 0.035, nod: 0.025 } // rad/s and rad: playing wi
 
 const LOOK: Look = {
   origin: 'chinese',
-  skin: '#d8a982',
+  skin: CHROMA.flautist.skin,
   hair: 'crop',
-  hairColor: '#dcdad4',
+  hairColor: CHROMA.flautist.hair,
   // Heavy lids: lost in the tune.
   mood: 'nonchalant',
   // A white 老头衫, the cotton undershirt old men wear out on the street in Shenzhen's heat.
-  top: '#f1efe8',
-  bottom: '#4b5561',
+  top: CHROMA.flautist.undershirt,
+  bottom: CHROMA.flautist.trousers,
   stature: 0.96,
 }
 
@@ -59,11 +60,11 @@ function Arm({ from, hand }: { from: Vector3; hand: [number, number, number] }) 
     <>
       <mesh position={from.clone().add(to).multiplyScalar(0.5)} quaternion={turn}>
         <cylinderGeometry args={[0.072, 0.082, along.length(), 8]} />
-        <Paint color={LOOK.skin} />
+        <Paint color={LOOK.skin} skin />
       </mesh>
       <mesh position={to}>
         <icosahedronGeometry args={[0.085, 1]} />
-        <Paint color={LOOK.skin} />
+        <Paint color={LOOK.skin} skin />
       </mesh>
     </>
   )
@@ -87,17 +88,17 @@ function Dizi() {
       {[0.04, DIMO, ...HOLES].map((y) => (
         <mesh key={y} position={[0, y, DIZI.radius]} scale={[1, 1, 0.3]}>
           <icosahedronGeometry args={[y === DIMO ? 0.016 : 0.012, 0]} />
-          <Paint color="#2a1c10" />
+          <Paint color={CHROMA.flautist.fingerHoles} />
         </mesh>
       ))}
       {/* 中国结: a knot hanging from the far end, its tassel swinging below. */}
       <mesh position={[0, DIZI.to - 0.02, -0.08]} rotation-x={UPRIGHT}>
         <torusGeometry args={[0.035, 0.014, 6, 4]} />
-        <Paint color="#c4161c" />
+        <Paint color={CHROMA.flautist.knot} />
       </mesh>
       <mesh position={[0, DIZI.to - 0.02, -0.2]} rotation-x={UPRIGHT}>
         <cylinderGeometry args={[0.012, 0.03, 0.16, 6]} />
-        <Paint color="#c4161c" />
+        <Paint color={CHROMA.flautist.knot} />
       </mesh>
     </group>
   )
@@ -139,7 +140,10 @@ function Grandpa() {
  */
 export function Flautist() {
   return (
-    <group position={[FLAUTIST.at[0], FLAUTIST.at[1], 0]} rotation-z={FLAUTIST.facing}>
+    <group
+      position={[WORLD.flautist.at[0], WORLD.flautist.at[1], 0]}
+      rotation-z={WORLD.flautist.facing}
+    >
       <mesh position={[0.15, 0, 0.01]} receiveShadow>
         <boxGeometry args={[1.15, 0.85, 0.02]} />
         <Paint color={CARDBOARD} />

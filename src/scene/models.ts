@@ -3,7 +3,8 @@ import type { BufferGeometry, Material, Mesh, MeshStandardMaterial, Object3D, Te
 import type { Flora } from './flora.ts'
 import { toon } from '../rendering/southPark.ts'
 import { foliage } from '../rendering/foliage.ts'
-import { PHOTOREAL } from '../rendering/regime.ts'
+import { V2 } from '../rendering/regime.ts'
+import { CHROMA } from '../chroma/gamut.ts'
 
 /**
  * What the ink pass draws in place of a leaf card when it gathers normals:
@@ -47,7 +48,7 @@ export interface Part {
  * the street's z-up frame (glTF is y-up). The model's own geometry is used
  * as is, so every plant of a species shares one copy of it.
  */
-export function prepare(source: Object3D, { bloom, redLeaves }: Flora): Part[] {
+export function prepare(source: Object3D, { bloom, redLeaves, leaf, bark }: Flora): Part[] {
   source.updateMatrixWorld(true)
   const box = new Box3().setFromObject(source)
   const size = box.getSize(new Vector3())
@@ -67,18 +68,22 @@ export function prepare(source: Object3D, { bloom, redLeaves }: Flora): Part[] {
     if (!repainted.has(original)) {
       const flowers = bloom && /flower/i.test(original.name)
       // Untextured models carry their colour on the material; textured ones in the map.
-      const color = flowers ? bloom : original.map ? '#ffffff' : `#${original.color.getHexString()}`
+      const color = flowers
+        ? bloom
+        : original.map
+          ? CHROMA.models.mapped
+          : `#${original.color.getHexString()}`
       repainted.set(
         original,
-        PHOTOREAL
-          ? foliage(original, cutout, flowers ? bloom : undefined, cutout && redLeaves)
+        V2
+          ? foliage(original, cutout, flowers ? bloom : undefined, cutout && redLeaves, leaf, bark)
           : toon(color, original.map, cutout, cutout && redLeaves),
       )
     }
     parts.push({
       geometry: mesh.geometry,
       material: repainted.get(original)!,
-      ink: cutout && original.map && !PHOTOREAL ? leafNormals(original.map) : undefined,
+      ink: cutout && original.map && !V2 ? leafNormals(original.map) : undefined,
       matrix: unit.clone().multiply(mesh.matrixWorld),
     })
   })

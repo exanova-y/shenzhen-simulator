@@ -4,7 +4,7 @@ import { complement, intersect, merge, scan } from './intervals.ts'
 import type { Span } from './intervals.ts'
 import { seeded } from './polygon.ts'
 import type { Point, Street } from './types.ts'
-import { canal } from './water.ts'
+import { WORLD } from './world.ts'
 
 export type Stone = 'pale' | 'dark'
 
@@ -22,6 +22,8 @@ export interface Tessellation {
   tiles: Tile[]
   /** radians from east to the direction along the mall */
   angle: number
+  /** the point on the axis that courses are counted from */
+  origin: Point
 }
 
 export const COURSE: Record<Stone, { along: number; across: number }> = {
@@ -61,7 +63,7 @@ function darkAt(along: number): Span[] {
  */
 export function tessellate(street: Street): Tessellation {
   const axis = street.paths.find((path) => path.kind === 'axis')
-  if (!axis) return { tiles: [], angle: 0 }
+  if (!axis) return { tiles: [], angle: 0, origin: [0, 0] }
   const origin = axis.line[0]
   const end = axis.line.at(-1)!
   const angle = Math.atan2(end[1] - origin[1], end[0] - origin[0])
@@ -76,7 +78,7 @@ export function tessellate(street: Street): Tessellation {
     origin[1] + u[1] * along + u[0] * across,
   ]
   const surfaces = street.surfaces.map((s) => s.outline.map(local))
-  const basins = canal(street).basins.map((b) => b.map(local))
+  const basins = WORLD.water.basins.map((b) => b.map(local))
   const alongs = surfaces.flat().map(([, t]) => t)
   const [start, stop] = [Math.min(...alongs), Math.max(...alongs)]
   const random = seeded(29)
@@ -125,5 +127,5 @@ export function tessellate(street: Street): Tessellation {
       } else lay(row, 1, span)
     }
   }
-  return { tiles, angle }
+  return { tiles, angle, origin }
 }

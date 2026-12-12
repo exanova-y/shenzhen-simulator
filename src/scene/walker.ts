@@ -9,11 +9,12 @@ import type { Camera } from 'three'
 import { DoubleTap, Gait, climb, confine, grounded, jump, stepVertical } from '../physics/index.ts'
 import { Wind, fold, instruments, meter, settle, soar, wingTap } from '../physics/index.ts'
 import { Tumble, clip, report, ride, toggleFlight, tumbles } from '../physics/index.ts'
-import type { Cell, Glide, Relief, Ride, Throng, Vertical } from '../physics/index.ts'
-import type { Extent } from '../street/site.ts'
+import { beacon, home, launch } from '../physics/index.ts'
+import type { Glide, Homing, Ride, Vertical } from '../physics/index.ts'
 import type { Point } from '../street/types.ts'
-import type { Span } from '../street/zipline.ts'
 import { Ferry, type Footing } from './ferry.ts'
+import type { Terrain } from './terrain.ts'
+export type { Terrain }
 import type { RootState } from '@react-three/fiber'
 import type { System } from '../gameState.ts'
 
@@ -40,18 +41,6 @@ export type Tread = (
   dt: number,
 ) => void
 
-/** What the walker moves through. */
-export interface Terrain {
-  extent: Extent
-  relief: Relief
-  /** the pedestrians, whose bodies stop the walker */
-  throng: Throng
-  /** on a torus, its cell: walking off one edge enters at the opposite edge */
-  cell: Cell | null
-  /** ziplines between roofs */
-  spans: Span[]
-}
-
 /**
  * First-person walk: W/S forward and back, A/D sidestep, arrow keys or a mouse
  * drag turn the head, Shift or a double-tapped W runs. Space jumps; a double-tapped
@@ -61,7 +50,8 @@ export interface Terrain {
  * climbs it, S climbs down, and letting go of both holds on. E catches a zipline
  * within reach (trolley.ts): S brakes, E or Space lets go. The walker collides
  * with the relief, stands on whatever is underfoot and is kept on the slab, or
- * on a torus crosses its edges.
+ * on a torus crosses its edges. With a beacon set (scene/Beacon.tsx) Space flies to it
+ * (homing.ts), and Space again on the way drops out of the flight.
  */
 export class Walker {
   /** keys held now, by physical code */
@@ -78,6 +68,7 @@ export class Walker {
   private pace = 0
   private fromGround = true
   private trolley: Ride | null = null
+  private homing: Homing | null = null
   private wind = new Wind()
   private tumble = new Tumble()
   private ferry = new Ferry()
@@ -102,6 +93,12 @@ export class Walker {
     }
     if (code !== 'Space') return
     const v = this.vertical
+    if (cell && (this.homing || beacon.target)) {
+      // To the beacon; pressed again on the way, out of the flight to fall where it is.
+      this.homing = this.homing ? null : launch(at, v, cell)
+      this.glide = null
+      return
+    }
     if (!double) {
       // Whether this tap left the ground, which decides what a second tap does.
       this.fromGround = grounded(v)
@@ -151,11 +148,14 @@ export class Walker {
     const air = this.wind.step(dt)
     const view = { pitch: this.pitch.current, yaw: this.yaw.current, brake: forward < 0 }
     const hung = this.trolley
+    const flight = this.homing
     const [x, y] = hung
       ? ride(hung, v, forward < 0, dt)
-      : wing
-        ? soar(wing, v, from, relief, agents, view, air, dt)
-        : this.ferry.walk(from, relief, [east, north], agents, v.height)
+      : flight
+        ? home(flight, v, dt, this.yaw, this.pitch)
+        : wing
+          ? soar(wing, v, from, relief, agents, view, air, dt)
+          : this.ferry.walk(from, relief, [east, north], agents, v.height)
     const at = confine([x, y], extent, cell)
     camera.position.x = at[0]
     camera.position.z = -at[1]
@@ -167,13 +167,15 @@ export class Walker {
     if (hung) {
       // The arrester has stopped the trolley at the low mast: step off onto the roof.
       if (hung.t >= 1) this.trolley = null
+    } else if (flight) {
+      if (flight.t >= 1) this.homing = null
     } else if (wing) {
       if (settle(wing, v, air, dt)) this.glide = null
     } else {
       clinging = climb(v, at, trunk, [-sin, cos], forward, dt)
       if (!clinging) stepVertical(v, Number(keys.has('Space')) - Number(sink), dt)
     }
-    if (this.tumble.observe(v, clinging, !!hung || !!wing)) tumbles.count++
+    if (this.tumble.observe(v, clinging, !!hung || !!wing || !!flight)) tumbles.count++
     camera.position.y = EYE_HEIGHT + v.height
     // Measured before wrapping, so crossing a seam is not a 360 m stride.
     const speed = Math.hypot(x - from[0], y - from[1]) / dt

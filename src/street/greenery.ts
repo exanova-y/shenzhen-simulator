@@ -19,27 +19,11 @@ export interface Bed {
   width: number
 }
 
-/** A ball of foliage or blossom. */
-export interface Blob {
-  position: [x: number, y: number, z: number]
-  radius: number
-  color: string
-}
-
-export interface Trunk {
-  position: Point
-  height: number
-  radius: number
-}
-
 export interface Planting {
   beds: Bed[]
   /** trees and shrubs drawn from models */
   plants: Plant[]
-  /** clipped topiary balls */
-  blobs: Blob[]
-  trunks: Trunk[]
-  /** winding strips of ground-cover flowers, as centrelines */
+  /** winding strips of bare earth down the bougainvillea beds, as centrelines */
   carpets: Point[][]
 }
 
@@ -55,14 +39,16 @@ const ROAD_CLEARANCE = 9
 const SHORTEST_BED = 10
 const TRIM = 1
 const LEEWAY = 0.5 // metres a crown may reach past its drawn spread (the models are not round)
+const IXORA = 0.2 // share of the shrub spots beside the blossom mounds given to Ixora
+// Ixora down the bare strip, halfway between the blossom mounds, its colours mixed.
+const STRIP: Species[] = ['ixora', 'ixoraYellow', 'ixoraPurple']
+const STRIP_GAP = 1.1 // metres along from a mound; mounds stand 2.2 m apart
 
 // The order trees repeat in down each side; the two sides are offset by half a cycle.
 const AVENUE: Species[] = ['banyan', 'camphor', 'orchid', 'palm', 'camphor', 'orchid']
-const FOLIAGE = ['#5f8f52', '#6f9d58', '#557f4a']
 
 export function plant(street: Street): Planting {
   const random = seeded(7)
-  const pick = (colors: string[]) => colors[Math.floor(random() * colors.length)]
   const roads = street.paths.filter((path) => path.kind === 'road')
   const { basins } = canal(street)
   // Nothing is planted across the seams of the torus's cell, where it would be cut open.
@@ -78,7 +64,7 @@ export function plant(street: Street): Planting {
     point[1] + along[1] * forward + along[0] * left,
   ]
 
-  const planting: Planting = { beds: [], plants: [], blobs: [], trunks: [], carpets: [] }
+  const planting: Planting = { beds: [], plants: [], carpets: [] }
   const grow = (species: Species, x: number, y: number, z: number) => {
     const [min, max] = HABIT[species].height
     const height = min + random() * (max - min)
@@ -119,6 +105,21 @@ export function plant(street: Street): Planting {
             const [ox, oy] = at(mid + end * (length / 2 - 1.2), 0)
             grow('orange', ox, oy, BED.height)
           }
+          // A row of clipped Pyrrosia mounds down the bed, overlapping as a hedge does. Sized
+          // and turned by a hash, not `random`, so every plant after keeps its old draw.
+          for (let u = lo + 3; u <= hi - 3 + 1e-6; u += 2.4) {
+            const hash = (k: number) => Math.abs(Math.sin(u * 12.9898 + index * 78.233 + k)) % 1
+            const [hx, hy] = at(u, (hash(1) - 0.5) * 0.3)
+            const [min, max] = HABIT.pyrrosia.height
+            const height = min + hash(2) * (max - min)
+            if (enclosed([hx, hy], height * FLORA.pyrrosia.spread))
+              planting.plants.push({
+                species: 'pyrrosia',
+                position: [hx, hy, BED.height],
+                height,
+                turn: hash(3) * Math.PI * 2,
+              })
+          }
           continue
         }
         const wave = (u: number) => Math.sin(u * 0.55 + index) * 1.2
@@ -128,17 +129,41 @@ export function plant(street: Street): Planting {
         }
         planting.carpets.push(carpet)
         for (let u = lo + 1.5; u < hi - 1; u += 2.2) {
-          // Blossom mounds follow the carpet; clipped green topiary stands beside them.
+          // Blossom mounds follow the carpet; flowering Rhaphiolepis stands beside them, where
+          // clipped topiary balls once stood, drawing the same three numbers they did.
           const [bx, by] = at(u, wave(u) + (random() - 0.5))
           grow('bougainvillea', bx, by, BED.height)
+          // Between mounds, on the strip's bare earth, an Ixora in one of its three colours.
+          // Chosen, sized and turned by a hash, not `random`, so every later draw is unchanged.
+          const hash = (k: number) =>
+            (Math.abs(Math.sin(u * 4.17 + index * 9.31 + k)) * 43758.5) % 1
+          const strip = u + STRIP_GAP
+          const colour = STRIP[Math.floor(hash(1) * STRIP.length)]
+          const [sx, sy] = at(strip, wave(strip))
+          const [lowest, tallest] = HABIT[colour].height
+          const tall = lowest + hash(2) * (tallest - lowest)
+          if (strip < hi - 1 && enclosed([sx, sy], tall * FLORA[colour].spread + LEEWAY))
+            planting.plants.push({
+              species: colour,
+              position: [sx, sy, BED.height],
+              height: tall,
+              turn: hash(3) * Math.PI * 2,
+            })
           const [tx, ty] = at(u + 1, wave(u) + (random() > 0.5 ? 1.6 : -1.6))
-          const stem = 0.9 + random() * 0.7
-          planting.trunks.push({ position: [tx, ty], height: BED.height + stem, radius: 0.06 })
-          planting.blobs.push({
-            position: [tx, ty, BED.height + stem],
-            radius: 0.6 + random() * 0.3,
-            color: pick(FOLIAGE),
-          })
+          const [size, turn] = [random(), random()]
+          random() // was the topiary's colour; kept so every later draw is unchanged
+          // About one in five is a scarlet Ixora instead; chosen by a hash, not a draw.
+          const species: Species =
+            Math.abs(Math.sin(u * 7.13 + index * 3.71)) % 1 < IXORA ? 'ixora' : 'rhaphiolepis'
+          const [min, max] = HABIT[species].height
+          const height = min + size * (max - min)
+          if (enclosed([tx, ty], height * FLORA[species].spread + LEEWAY))
+            planting.plants.push({
+              species,
+              position: [tx, ty, BED.height],
+              height,
+              turn: turn * Math.PI * 2,
+            })
         }
       }
     })

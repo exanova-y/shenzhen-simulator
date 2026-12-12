@@ -164,7 +164,7 @@ seconds; the sunlight dims and shadows soften with the cover.
   at the bow of the lake boat (`Jensen.tsx`; no free STL of him was found) and nods when you
   come within 9 m. Steal his graphics card and he curses you ("I wish upon you ample
   doses of pain and suffering"), then goes back to his quotes in a random order,
-  drawn anew for each theft. Each card lands in the inventory bar along the bottom of the screen;
+  drawn anew for each theft. Each card goes into your pockets (1–8 pick the one in hand);
   resell it with the + on any shop window within 4 m (E) and the ¥ cash top left goes up by 9,800. His boat is loaded with what he sells (`Cargo.tsx`): a three-cabinet compute
   cluster with flickering status lights under the canopy, stacks of graphics cards, and circuit boards.
   Alexey Guzey sits on the lake's edge beside it, legs over the water
@@ -229,8 +229,10 @@ seconds; the sunlight dims and shadows soften with the cover.
   12 in all) in a free bay facing the mall, with a dark name plate in gilt
   lettering (`赛格广场 · 入口`) under a deep portico.
 - Greenery: 24 raised planters in two rows down the mall centreline,
-  alternating bougainvillea beds (magenta mounds, flower carpet, clipped
-  topiary) with stepped box hedges, and shade trees along both sides.
+  alternating bougainvillea beds (magenta mounds, flower carpet, pink-flowering
+  Rhaphiolepis shrubs, one in five a scarlet Ixora; lawns of photographed turf with pack grass, small plants and dandelions in v2) with
+  hedges of clipped Pyrrosia lingua mounds (scanned models, ~12k
+  triangles each, `pyrrosia.glb`), and shade trees along both sides.
   Positions are generated from a fixed seed, not surveyed.
 
 - Slab centre 22.54465 N, 114.0816 E; x = east, y = north, metres.
@@ -348,7 +350,10 @@ seconds; the sunlight dims and shadows soften with the cover.
   130 m, and are gone at 364 m, so no edge shows. Copies of the cell beyond that
   or out of view are skipped (usually two to four of the nine are drawn), and
   within each copy so is every mesh that is beyond it, out of view once bent,
-  or a speck under about three pixels (`cull.ts`). Plant detail on the torus:
+  or a speck under about three pixels (`cull.ts`). Long, thin things (zipline
+  cables and masts) are judged per copy by girth instead (`girth.ts`): drawn whole
+  from 2 px across, as a one-pixel hairline from ½ px (cables only), else not at
+  all, so far copies no longer break into dashes of ink. Plant detail on the torus:
   model within 60 m, ball with accents to 150 m, plain ball to the horizon,
   chosen by distance to the nearest copy; faces likewise.
   The torus is drawn curved, from the inside, like the folded city in
@@ -361,6 +366,9 @@ seconds; the sunlight dims and shadows soften with the cover.
   the flat street. Each copy is cut at the cell's edges in flat coordinates,
   so the bent copies still meet. The sun's shadow map is drawn once a frame,
   before the copies, leaving out casters smaller than one of its texels.
+  The ◎ button (developer mode) draws it as an O'Neill cylinder instead: the
+  mall straight, the street rolled into a 200 m tube across it, so the city
+  rises on both sides and arches overhead (`HABITATS` in `physics/bend.ts`).
 - Sound (Walk mode): only your own feet. A step per stride at 130 steps a minute
   (180 running) while you move, in the sound of what is underfoot: a recorded
   footstep on the paving, road and roofs, a recorded step on grass on the planter lawns, and
@@ -381,9 +389,9 @@ seconds; the sunlight dims and shadows soften with the cover.
   (`acoustics/traffic.ts`). Recordings are public domain / CC0 (one cicada take is
   under the Pixabay Content License), credited in `public/sounds/SOURCES.md`.
 
-## Photoreal surfaces: water, glass, leaves
+## V2 surfaces: water, glass, leaves
 
-In photoreal optics (`?optics=photoreal`, WebGPU) three surfaces get their own materials:
+In v2 optics (`?optics=v2`, WebGPU) three surfaces get their own materials:
 
 - **Canal water** (`rendering/water.ts`): dark body, ior 1.333 (F0 ≈ 2 %), with Fresnel doing
   the work: near-black underfoot, sky toward the far bank. Four travelling wind-ripple waves
@@ -406,6 +414,22 @@ In dev, `__reflection` in the console holds every live uniform.
 | **Backlit crown, transmission on**         | **Off**                                    |
 | ![on](examples/photoreal-leaves-on.png)    | ![off](examples/photoreal-leaves-off.png)  |
 
+## Rendering pipeline window
+
+Open the street with `?optics=v2`, then /pipeline/ in another tab of the same browser (or the
+**Pipeline window ↗** button by the shader-graph toggle). The page holds the V2 optics panel and
+the shader graph of whatever you click in the street; while it is open the street hides its
+own panels. Slider changes apply to the street live; Save and Revert work as before.
+
+![pipeline page](examples/v2-pipeline-page.jpg)
+
+## Stone tone (ink)
+
+In the ink look the paving stones keep the tone of their concrete scan in six flat steps over
+the palette colour (`rendering/scanTone.ts`).
+
+![ink: stone tone](examples/ink-stone-tone.jpg)
+
 ## Run
 
 ```sh
@@ -416,14 +440,50 @@ pnpm dev          # open the printed localhost URL
 
 Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test` (physics on the real street), `pnpm build`, `pnpm format`.
 
-Photoreal optics (WebGPU): open `/?optics=photoreal`, or press ◐ in developer mode (the choice is
-remembered; `?optics=ink` goes back). Assets: `pnpm pbr` (scanned surfaces) and `pnpm hdri` (the
+Ink-v2, the flooded street: open `/?optics=ink-v2`, or press ≋ in developer mode. Water fills the
+slab between the buildings (wade it, 0.6 m deep); every lane the crowd walks and the mopeds ride is
+a bamboo walkway on stilts, in stretches from 0.15 to 1.4 m high joined by bamboo stairs, with steps
+down into the water at lane ends. A sampan of seven vendors (drones, scopes, lithosteppers) is
+moored on the old canal. With the torus on, the copies along the mall take turns: boardwalks,
+paved Huaqiangbei, boardwalks; walking past a seam ahead or behind steps you into the other street.
+
+V2 optics (WebGPU): open `/?optics=v2`, or press ◐ in developer mode (the choice lasts
+for the tab; a new visit opens in ink, the default, which shows no shader graph or pipeline window). Assets: `pnpm pbr` (scanned surfaces; `pnpm pbr foliage` fetches one set) and `pnpm hdri` (the
 sky light), both CC0, already in `public/`. Dev-only URL flags: `stage=color|lit|ao|gi|reflected|graded`
 shows one pass of the chain, `nopost` skips post-processing; `__optics` in the console holds the passes.
-In developer mode (the backtick key) a **Photoreal optics** panel (top right) adjusts sun angle and strength, water (ripples, sky reflectance), sky
+With v2 on, developer mode's **Optics panel** button (hidden by default; the sound panels are too) shows a **V2 optics** panel (top right) that adjusts sun angle and strength, water (ripples, sky reflectance), sky
 fill, haze, shadow bias, occlusion, bounce, reflections and the grade live. Edits persist in this
 browser as a draft until **Save to rendering.json** writes them to `src/rendering/rendering.json`
-(committed; dev server only). **Revert** returns to the file. The field meanings are in `tuning.ts`.
+(committed; dev server only). **Revert** returns to the file. The field meanings are the `"//"` notes beside each value in rendering.json. Every colour is in `src/chroma/palette.json`.
+
+Edit the world's placed things in Blender: everything that stands still and is not
+OpenStreetMap data (beds, dirt strips, plants, canal and lake, bridges, seats, boat
+stations, shop bays, zipline masts, solar rows, shacks, guards' posts, chairs, the PSA post,
+the flautist). The game reads them from `src/street/world.json`:
+
+```sh
+pnpm world:blend     # → blender/world.blend (not committed); OSM buildings and paving as reference
+                     #   move, turn, scale, duplicate (Shift+D) or delete objects, then save
+pnpm world:read      # blender/world.blend → src/street/world.json; unmoved things stay byte-identical
+pnpm world:blend world2   # either takes a file name: a second working copy, blender/world2.blend
+pnpm world:snapshot  # start over: rerun every placer into world.json (discards Blender edits)
+```
+
+A picture of the whole scene, grass and all, for looking at or rendering in Blender (one way:
+nothing is read back). With `pnpm dev` open at `?optics=v2`, set plant detail to 2 in developer
+mode, then in the browser console:
+
+```sh
+__exportScene()          # → blender/scene.glb: every mesh baked to world space
+pnpm scene:blend scene   # → blender/scene.blend (name optional); run again, it keeps what you added in Blender
+# the Phoenix palms placed in scene2.blend (blender/palms.py) → the page's palm, decimated to 8 k triangles; then pnpm models:slim
+/Applications/Blender.app/Contents/MacOS/Blender -b blender/scene2.blend --python blender/palmGlb.py -- public/models/palm.glb
+```
+
+![The exported scene in Blender](examples/scene-blend.png)
+
+A plant's height is its scale; its species is the model collection it instances. A zipline
+is a two-point curve, high end first. Blender is at `BLENDER` or `/Applications/Blender.app`.
 
 Refresh from OpenStreetMap (only needed to move or resize `SITE` in
 `src/street/site.ts`, or to pick up map edits):
@@ -457,6 +517,7 @@ Publish: the app is served at https://adiabatic.garden/walk/ from the garden rep
 ```sh
 pnpm deploy:garden --dry-run   # build, replace ../garden/walk with dist/, stage it; no commit
 pnpm deploy:garden             # the same, then commit walk/ alone and push the garden's main
+pnpm deploy:garden --slot=walkv2  # the same into ../garden/walkv2, served at /walkv2/
 ```
 
 It publishes the working tree as it is, committed or not, and refuses if the garden is off
@@ -493,6 +554,7 @@ walking-street/
 │   ├── tessellation.test.ts lays the real paving: bands, water, overlaps
 │   ├── bend.test.ts         the curved torus's shape
 │   ├── seam.test.ts         planters, crowns and the canal at the torus's seams
+│   ├── worldRoundTrip.test.ts  world.json through Blender objects and back: unchanged, moved, duplicated, deleted
 │   └── torus.test.ts        wrapping, nearest-image distance, neighbouring copies
 ├── scripts/
 │   ├── fetch.ts             download raw OSM for the site bounding box
@@ -500,44 +562,71 @@ walking-street/
 │   ├── clip.ts              polygon and polyline clipping to the site
 │   ├── textures.ts          writes the texture tiles
 │   ├── slim.ts              shrinks the plant models for LOD 2 (pnpm models:slim)
+│   ├── pyrrosia.ts          builds the hedge mound pyrrosia.glb from the CGTrader OBJ (pnpm models:pyrrosia <obj> <maps>)
+│   ├── rhaphiolepis.ts      builds the flowering shrub rhaphiolepis.glb from the CGTrader FBX via Blender (pnpm models:rhaphiolepis <fbx> <maps>)
+│   ├── meadow.ts            builds meadow.glb from the grass-field particle pack via Blender (pnpm models:meadow <blend>)
+│   ├── worldSnapshot.ts     runs every placer once → src/street/world.json (pnpm world:snapshot)
+│   ├── worldBlend.ts        world.json ⇄ blender/world.blend (pnpm world:blend, pnpm world:read)
+│   ├── sceneGlb.ts          dev server: receives the page's exported scene → blender/scene.glb
+│   ├── sceneBlend.ts        blender/scene.glb → blender/<name>.blend (pnpm scene:blend), with sceneBlend.py
+│   ├── worldBlend.py        Blender's side: makes the objects, dumps them back
+│   ├── worldObjects.ts      each placed thing as a Blender object: box, arrow, curve or plant model
+│   ├── worldRecords.ts      objects back into records; unmoved ones kept exactly
+│   ├── ixora.ts             builds ixora.glb (scarlet), ixora-yellow.glb and ixora-purple.glb from its CGTrader OBJ (pnpm models:ixora <obj> [red|yellow|purple])
+│   ├── foliageCards.ts      shared by the shrub builders: streams the OBJ, groups parts, lays out and writes the card mesh
+│   ├── leafCard.ts          fits one flat card to a curved leaf, or a square to a flat floret
+│   ├── blossomAtlas.ts      shrub atlases: outlined leaf tiles, n-petal blossom tiles, their layout
 │   ├── deploy.ts            publishes to adiabatic.garden/walk via ../garden (pnpm deploy:garden)
 │   ├── ledger.ts            dev-server route that saves the optics panel to rendering.json
 │   └── texture/             draw.ts (seamless ink helpers), tiles.ts (the four tiles)
 └── src/
-    ├── Agenda.tsx           the objective banner, top centre (the css also styles the game-over card)
     ├── App.tsx              entry, HUD overlay, mode switch
-    ├── Gameover.tsx         game over at ¥0: "You can't afford Shenzhen", restart with the stake
+    ├── Echogram.tsx         sound map, heading up: you as a pin, every echo path as dashed white lines, opacity = loudness
+    ├── Oscilloscope.tsx     the store song's waveform, as released (faint) and as heard (solid)
     ├── Help.tsx             renders help.md for the current view, filling in {climb}, {bump}, {remark}, {minute}
-    ├── Inventory.tsx        hotbar, bottom centre: 8 slots, a kind of thing to each; 1–8 or the wheel pick the one in hand; a sale's takings
-    ├── InventoryIcons.tsx   hotbar previews: card, phone, screw set and each of the seven parts, drawn in SVG
-    ├── IrresponsibilityScore.tsx the score top left and the notice of what was just charged
+    ├── Inventory.tsx        no bar on screen; 1–8 or the wheel pick the slot in hand; a sale's takings
+    ├── IrresponsibilityScore.tsx the score (top-left block, under the cash) and the notice of what was just charged
     ├── JensenLoader.tsx     its SVG cartoon of Jensen running with a GPU
-    ├── Keycaps.tsx          walk keys tile, bottom left, lit while held (Walk mode)
     ├── Loader.tsx           first-load cover: green progress bar fed by three's loading manager
     ├── MusicSource.tsx      the "♪ title · artist" caption while a store speaker in reach plays
+    ├── Meadow.tsx           grass, small plants and dandelions over soil in the planters (v2): sparse everywhere, dense near the walker and thinning out by 12 m
+    ├── Soundboard.tsx       the sound panels, bottom left (walk; hidden by the developer-mode Audioscape button, and by default in photoreal): Echogram beside Spectrogram over Oscilloscope
+    ├── Spectrogram.tsx      the heard song scrolling, with the released vs heard spectrum drawn over it
     ├── Readout.tsx          debug readout: position (map, cell, nearest seam), sound model, frame time and draw cost (Walk mode)
     ├── Rehearsal.tsx        the /load page: the Loader alone, a pretend load, reloading to loop
     ├── Reticle.tsx          the + crosshair and the one E prompt: remark, steal Jensen's GPU, resell
-    ├── Teardown.tsx         hold E for 30 s to tear a phone down, or the nudge to find a screw set
-    ├── activeItem.css       its corner
-    ├── activeItem.tsx       what is in hand, bottom right: the selected slot's item as 3D, in its own canvas
-    ├── agenda.css           the objective banner, top centre (the css also styles the game-over card)
+    ├── Teardown.tsx         hold E for 30 s to tear a phone down (with a screw set and room for the parts)
     ├── gameController.ts the page's one game: changes phase, turns store changes into announcements, restart, the living-costs system
     ├── gameState.ts its pure state machine: phases and their legal arrows, typed announcements, the notice, and the System interface with its runner
     ├── listen.ts      a component's ear for one kind of announcement: the latest, a count, optional expiry
+    ├── useRaster.ts         a sharp canvas repainted every frame; the sound panels draw with it
     ├── useSalience.ts       one prompt at a time: each prompt claims attention, the highest rank is drawn
+    ├── usePersisted.ts      an on/off switch remembered in localStorage, with a default until first flipped
     ├── help.css             its layout, scores in a column, and the Ubuntu font for the panel
     ├── help.md              the help panel's text (H): controls and things to do, scored. Edit freely
     ├── index.css
-    ├── inventory.css        the takings notice and the inventory bar
-    ├── keycaps.css          its six caps
+    ├── inventory.css        the takings notice
     ├── load.tsx             the /load page: the Loader alone, a pretend load, reloading to loop
+    ├── pipeline.tsx         the /pipeline/ page: the optics panel and shader graph, apart from the street
+    ├── PipelinePage.tsx     that page: panel down the left, graph of what is clicked in the street
+    ├── pipeline.css
     ├── loader.css           cream page, outlined bar, run cycle keyframes
     ├── main.tsx             entry, HUD overlay, mode switch
     ├── musicSource.css      the caption, stacked above the OpenStreetMap line
+    ├── soundboard.css       the sound panels: white on indigo, no frames or text
     ├── reticle.css          the crosshair (yellow on someone) and its prompt
-    ├── totalCash.css        the cash box; moves the irresponsibility score down a row
-    ├── totalCash.tsx        cash in yuan, top left, flashing on each resale
+    ├── totalCash.css        the cash line's sale pulse
+    ├── totalCash.tsx        cash in yuan, top-left block, pulsing on each resale
+    ├── chroma/              every colour that sets the world's look
+    │   ├── palette.ts           the shared palettes as raw hex (PALETTE, SPRING, SUNSET, PIGMENT …), LUT and PAINTED; imports nothing
+    │   ├── environs.ts          sky, buildings, plants, groundcover, water, glazing, pavement, grass
+    │   ├── populace.ts          the crowd: complexions, hair, clothes, faces, headwear, guards
+    │   ├── protagonists.ts      the named figures (Jensen, the flautist, Guzey, Yudhister …) and what they carry
+    │   ├── conveyances.ts       e-scooters, boats, mopeds, the sampan
+    │   ├── artifacts.ts         props, salvage, shop stock and fittings
+    │   ├── signage.ts           signs, placards, loudspeakers, screens
+    │   ├── gamut.ts             CHROMA: every group above gathered into one object and hex-checked; SKY, BUILDINGS, PLANTS, GROUNDCOVER
+    │   └── lut.ts               the palette LUT's OKLab maths: pulls the frame toward PAINTED
     ├── acoustics/           sound domain (no three.js)
     │   ├── airtime.ts           when the civic announcement is on air; its level and pan for the walker
     │   ├── ambience.ts
@@ -568,6 +657,7 @@ walking-street/
     │   ├── ray.ts               one sound path: delay (Doppler), air low-pass, level, HRTF panner
     │   ├── recital.ts           the flautist’s recording, its rounds and rests, how far he carries
     │   ├── reflections.ts       first-order facade echoes by the image-source method; speed of sound, air absorption
+    │   ├── scope.ts             analysers on the store song before and after the street, for the sound panels
     │   ├── room.ts
     │   ├── shout.ts             a rider’s shout through the browser’s speech synthesiser, when it has no take
     │   ├── songbook.ts          the eight synthesised songs: chart-pop, disco, 广场舞, Mandopop, 抖音 electro
@@ -579,16 +669,21 @@ walking-street/
     ├── physics/             walker physics domain (no three.js)
     │   ├── aerofoil.ts          glider point mass: lift equation, drag polar, stall, banked turns
     │   ├── bend.ts              where a point of the flat street is drawn on the curved torus
+    │   ├── footing.ts           what the crowd and mopeds stand on: the paved street, or kept to the walkways and lifted to them
     │   ├── boresight.ts         whether the crosshair is on a figure: sight line against an upright cylinder
     │   ├── clearance.ts         crowd routes steered round obstacles (1-D LP per point)
     │   ├── climb.ts             climbing trunks: up on W, down on S, clinging between
     │   ├── collision.ts         grid index; floor, material, overlap, sliding, wet feet, grip
     │   ├── commute.ts           executives: ride a line, rest, start down the next
     │   ├── contact.ts           collision courses, touch; keeps the walker out of people
+    │   ├── courier.ts           delivery drones: shop/sampan trips ≤ 500 m, 20 m up, staircase routes
     │   ├── deck.ts              the sampans as floors: where each is now, its hull, deck and canopy roof, the canopy as a wall
     │   ├── enclosure.ts         shacks and solar rows as solids; which shack the walker is in
     │   ├── flight.ts            a glide in the world: collisions, landing, folding, readout instruments
     │   ├── gait.ts              step and splash cues: per stride while moving, plunge on entry
+    │   ├── homing.ts            the beacon, and the flight to it: arc, landing at the point aimed at, gaze steered
+    │   ├── cruise.ts            boats on a channel network: along, into side channels, about at dead ends, bow eased round
+    │   ├── sightline.ts         what the crosshair rests on across the O'Neill cylinder, and which way that surface faces
     │   ├── horizon.ts           how far the torus street is drawn, and where it starts to fade
     │   ├── index.ts             the one door: what the scene and the page use of physics, re-exported
     │   ├── itinerary.ts
@@ -605,39 +700,63 @@ walking-street/
     │   ├── warning.ts
     │   ├── waypoint.ts
     │   └── wind.ts
-    ├── rendering/           photoreal optics (WebGPU); lighting files belong to the lighting pass
+    ├── rendering/           v2 optics (WebGPU); lighting files belong to the lighting pass
     │   ├── Daylight.tsx         sky dome, one sun with cascaded shadows, HDRI fill, haze
     │   ├── Paint.tsx            cel-shaded material, one per distinct paint, shared
     │   ├── Pipeline.tsx         takes over drawing with the render pipeline
     │   ├── Rheostat.tsx         developer panel (lil-gui) over tuning.ts
     │   ├── cadence.ts           one shadow cascade redrawn per frame, near one every other
     │   ├── chain.ts             MRT G-buffer → GTAO + SSGI → SSR → grade → TRAA → AgX
-    │   ├── foliage.ts           plant models kept physically based
+    │   ├── foliage.ts           plant models kept physically based; leaf cards take the grass surface (sward.ts)
     │   ├── frameCost.ts         what the last frame cost to draw, for the readout
     │   ├── glazing.ts           shop-window glass
+    │   ├── arcade.ts            what curtain-wall glass reflects: the arcade HDRI (public/hdri/arcade.exr)
+    │   ├── firmament.ts         the visible sky: dark turquoise → turquoise → flamingo, shown past grade and palette
     │   ├── grade.ts             one colour grade for street and characters alike
     │   ├── hdri.ts              loads the HDRI, clips its sun, measures sun/sky balance
     │   ├── occlusion.ts         GTAO contact occlusion under feet, kerbs, corners
-    │   ├── pigment.ts           palette sampled from the style reference
+    │   ├── sunlight.ts          the one sun, shared by Daylight and the contact shadows
     │   ├── pixelRatioGovernor.ts its pure logic: shed pixels over budget, try more when steady (tested)
     │   ├── pixelRatioSystem.ts  the governor as a frame system, and the page's one governor state
-    │   ├── regime.ts            which optics: ink (WebGL) or photoreal (WebGPU), fixed at load
+    │   ├── Probe.tsx            click a surface while the shader graph is open: picks its material
+    │   ├── probe.ts             what the shader graph is looking at, shared between canvas and page
+    │   ├── regime.ts            which optics: ink (WebGL) or v2 (WebGPU), fixed at load
+    │   ├── relief.ts            v2 paving with depth: parallax occlusion over a scan's height map
     │   ├── renderer.ts          WebGPURenderer factory for <Canvas gl>
-    │   ├── rendering.json       saved optics values, written by the panel's Save
+    │   ├── rendering.json       every rendering value, with "//" notes; the panel's Save writes it
     │   ├── southPark.ts         the same paint as a plain material, tone ramp
+    │   ├── scanTone.ts          ink look: a scan kept only as tone over the flat paint (paving stones)
+    │   ├── ShaderGraph.tsx      v2: the clicked material as a node graph (React Flow); G toggles
+    │   ├── ShaderGraphView.tsx  the graph drawn with React Flow, shared by the street and the pipeline page
+    │   ├── opticsLink.ts        BroadcastChannel between the street and /pipeline/: panel values one way, graphs the other
+    │   ├── shaderGraph.css
+    │   ├── shaderGraph.ts       walks a material's TSL nodes into vertices and wires, laid out left to right
+    │   ├── shaderGraphLabels.ts what to write on each kind of node
+    │   ├── skin.ts              v2 skin: light scatters under it; a phone screen as a light on its reader's face
     │   ├── specular.ts          mirrors see the sky at full strength
     │   ├── surfaces.ts          scanned PBR coats behind <Paint surface>
+    │   ├── sward.ts             grass's scanned surface (Grass004) on leaves, topiary and hedges: relief, gloss, mottling
+    │   ├── thinning.ts          instanced clumps shrink away one by one with camera distance (dense grass's falloff)
     │   ├── translucency.ts      light through leaves
-    │   ├── tuning.ts            every adjustable optics value, persisted; read each frame
+    │   ├── tuning.ts            TUNING: rendering.json typed by inference, plus panel drafts
     │   └── water.ts             canal water
     ├── scene/               rendering domain
     │   ├── Astride.tsx
     │   ├── AudioFilers.tsx      store speaker cabinets, cones swelling and cabinets hopping to the beat
     │   ├── Batch.tsx            one geometry drawn many times in one call (static instancing)
     │   ├── Boats.tsx            his boat's load: server racks, graphics cards, circuit boards
+    │   ├── Boardwalks.tsx       ink-v2: the bamboo decks and steps as one mesh, stilts as one batch
+    │   ├── Flood.tsx            ink-v2: water over the slab, the walkways, trees, gardens, lotus, water plants
+    │   ├── FloatingGardens.tsx  ink-v2: round rafts of soil planted with shrubs
+    │   ├── GiantLotus.tsx       ink-v2: lotus big enough to sit in
+    │   ├── lotusPerch.ts        ink-v2: E sits in a lotus within reach; the system holds the seat
+    │   ├── AquaticFlora.tsx     ink-v2: Victoria pads, lotus, reeds (hydrophyteForms/Instances, padVenation)
+    │   ├── OnlyIn.tsx           what one street only has: shown in copies of it, hidden in the other
+    │   ├── VendorSampan.tsx     the vendors' 11 m sampan: canopy, oar, stalls, crew (VendorWares, vendorFigures, quadcopter, benchOscilloscope, lithostepper)
     │   ├── Buildings.tsx        merged wall / band / roof geometry with name labels
     │   ├── Chairs.tsx           moulded plastic chairs, upright or knocked over, one draw call
     │   ├── Coils.tsx            afro and dreadlocks, balls and rods welded into one geometry
+    │   ├── Couriers.tsx         delivery quadcopters with parcels over ink Huaqiangbei
     │   ├── Crowd.tsx            moves each pedestrian out and back along its route
     │   ├── Cutout.tsx           one cartoon pedestrian, coloured by its look
     │   ├── DoomscrollingIlluminance.tsx a phone screen cutting hue every 1.5–2.4 s, and its light on the face
@@ -653,6 +772,7 @@ walking-street/
     │   ├── Glider.tsx
     │   ├── Greenery.tsx         planters, foliage and trunks, all instanced
     │   ├── GreenerySpecies.tsx  each species as instanced batches, at detail 0, 1 or 2
+    │   ├── Umbra.tsx            v2: soft contact-shadow disc at every tree's foot
     │   ├── Ground.tsx           slab, paving, road and footway ribbons
     │   ├── Guards.tsx           the guards: one cutout each, cigarette and smoke, phone, speech and ♪ bubbles
     │   ├── Guzey.tsx            the cutout figure with sweater, scarf, coffee and book
@@ -672,16 +792,20 @@ walking-street/
     │   ├── Playing.tsx          debug: a ring spinning at the foot of the store speaker in reach, green while its song is sounding
     │   ├── PsaLoudspeaker.tsx   the civic post: red board, legs, pole and two horn loudspeakers
     │   ├── Sampan.tsx           a bobbing, wandering covered boat, moved by physics/deck.ts
+    │   ├── Skiff.tsx            the boats as a model (public/models/boat.obj); the built sampan while it loads
     │   ├── Scene.tsx            canvas, mode switch
     │   ├── Scooters.tsx         the scooter stream: frame, rider, helmet, lean; sends horns and shouts
     │   ├── Shack.tsx            tin walls, lean-to roof, open door, sign, bulb, bench and crates
     │   ├── Shops.tsx            the whole frontage as batches of one cube
+    │   ├── StallSampans.tsx     flooded street: every shop a sampan, half moored at its wall, half sailing the main waterway in two lanes
+    │   ├── stallRigging.ts      a stall sampan's hull, canopy, sign and keeper as parts in the boat's own frame
+    │   ├── FleetBatch.tsx       an instanced batch whose copies ride moving boats, rewritten every frame
+    │   ├── RoamingSampans.tsx   flooded street: the vendors' sampans under way on the waterways, turning into side channels
     │   ├── Shout.tsx            a scooter rider’s shout in a bubble, unscripted
     │   ├── Soundscape.tsx       plays the walker's step and splash cues
     │   ├── Speech.tsx           speech bubble over a speaker, drawn in-scene so walls hide it
     │   ├── Systems.tsx          the one frame loop for what draws nothing: hands each frame to the game
     │   ├── Stock.tsx            shelves and stock in every shack, batched; tier labels
-    │   ├── Viewmodel.tsx        3D models of each thing that can be carried, as held up in the bottom-right corner
     │   ├── WalkControls.tsx the input half of walking: keys held, key presses and mouse look into the walker; draws nothing
     │   ├── Water.tsx            sunken basins, two-layer water surface, coping, bridges
     │   ├── Weather.tsx          sky dome on the camera, sun and sky light
@@ -695,16 +819,24 @@ walking-street/
     │   ├── curvature.ts         bends every material round the torus and cuts copies at the cell's edges
     │   ├── ferry.ts             riding the boats: carries whoever stands on one, planks underfoot
     │   ├── figure.ts            head and face proportions shared by body and face
-    │   ├── flora.ts             per-species model, colours, detail ranges
+    │   ├── flora.ts             every plant colour: per-species crown, bloom, accent and leaf tint; beds, trunks, light through leaves
     │   ├── frameSystems.ts      the systems: shop counters (fence), shack occupancy, the readout's fix, the jolt's shake
+    │   ├── Beacon.tsx           O'Neill cylinder: double click marks what the crosshair rests on (dashed ring); Space flies there
     │   ├── geometry.ts          ring → Shape, polyline → ribbon
+    │   ├── hawkerAnatomy.ts     the hawkers' bodies: shapes, the two arm poses, haircuts, parts() for batching
+    │   ├── girth.ts             discrete detail for long, thin things by on-screen width: solid, hairline or none
     │   ├── hardware.ts          canvas-drawn rack fronts and circuit boards
     │   ├── images.ts            plans and draws the torus's copies by moving the camera
+    │   ├── variants.ts          which street each copy draws (paved or flooded), the seam crossing, lifting figures to the decks
+    │   ├── streetMechanics.ts   the relief for each street, the crowd, the fleet and the walkways, built once
+    │   ├── culms.ts             the split-bamboo deck texture
     │   ├── ink.glsl.ts          outline shader (depth curvature, normal bends)
     │   ├── invitation.ts        the "Swing by anytime!" sign at each launch mast, drawn on canvas
     │   ├── keyboard.ts          physical key codes and held-key axes for walking
     │   ├── keyboardInput.ts     mouse-drag head turning, split out of WalkControls
     │   ├── lodPlants.ts          plant placements, detail levels and their ranges, per species
+    │   ├── mangroveGeometry.ts  the flooded street's stilt-rooted mangrove, built in code as model parts
+    │   ├── meadowLattice.ts      the dense grass as 4 m tiles of planter bed: built nearest first, one a frame, kept for the walk back
     │   ├── models.ts            repaint and normalise a downloaded model into instanceable parts
     │   ├── placard.ts
     │   ├── psaSlogan.ts         the civic board's face: two slogans over a smiling family of five
@@ -719,12 +851,12 @@ walking-street/
     │   ├── speakers.ts          the street's store speakers, worked out once for the scene and the sound
     │   ├── storefront.ts        bay frame and shared shopfront dimensions
     │   ├── textures.ts          loads the tiles with their repeats
+    │   ├── terrain.ts           what the walker moves through: extent, relief, throng, cell, spans
     │   ├── walkSpawn.ts          where the walker starts, and saving the spot between visits; split out of WalkControls
     │   ├── walker.ts            the update half: the walker's state and one frame of walking, flying, gliding, riding a cable; the walking system
     │   ├── weather-2.ts         sky gradient, sun disc, toon clouds
     │   └── weather.ts           clear / cloudy, sky pigments, light vs cover
     └── street/              data domain (no three.js)
-        ├── agenda.ts            the objective stages (find Jensen → what are GPUs for → none), kept between visits
         ├── audioFilters.ts      which stores (40 %) stand a speaker by the door, and what it plays now
         ├── buildingSections.ts  building → podium, tower, bands, roof tiers; `surface`, the roof people stand on
         ├── burnRate.ts          the cost of living: ¥45 per 2-minute day, broke at ¥0, restart
@@ -752,16 +884,15 @@ walking-street/
         ├── pavement.ts          paving stones: pale running bond, dark square bands
         ├── plotter.ts           does a turned rectangle fit on a roof, clear of what stands there
         ├── polygon.ts           containment, distances, stations, seeded random
+        ├── outcry.ts            what someone walked into says (哎呀！ and five more)
         ├── posts.ts             where the ten guards stand or sit, their uniforms, the littered chairs
-        ├── prompts.json         the game's prompts (objectives, hints, game over); {stake}, {daily}, {phone} are filled in
-        ├── prompts.ts           reads prompts.json and fills in the {names}
         ├── psa.ts               the loudspeaker post: where it stands, its footprint, its sign's words
         ├── retort.ts            a phone user under the crosshair: told to stop scrolling (four answers, points) or robbed ("!!")
         ├── scrapyard.ts         the five invented salvage traders: names, stock, door notices
         ├── scrollPhone.ts
         ├── shacks.ts            the five rooftop shacks: which roofs, where, door facing; fittings
         ├── site.ts              SITE extent and lat/lon projection
-        ├── species.ts           the six species, their heights, the Plant record
+        ├── species.ts           the species, their heights, the Plant record
         ├── storefronts.ts       walls facing paving → shop bays
         ├── street.json          generated by osm:build
         ├── street.ts            typed access to street.json, buildings enclosed
@@ -772,7 +903,18 @@ walking-street/
         ├── vigil.ts             the guards' Markov chain (smoke, TikTok, call), call lines, TikTok clip schedule
         ├── voice.ts             said(speaker, time): who is saying what, across scripts; a robbed Jensen's curse, then shuffled quotes
         ├── water.ts             canal, lake, footbridges and boats along the mall axis
+        ├── boardwalk.ts         ink-v2 walkways: the two shopfront promenades, stretches of differing height, stairs, steps into the water
+        ├── boardwalkLevels.ts   periodic deck heights along the cell, so folded copies agree
+        ├── lagoon.ts            where the floating gardens and giant lotus sit on the open water
+        ├── aquaticFlora.ts      placement of the giant water plants (clearance.ts: distance-to-obstacle grid)
+        ├── alternation.ts       which street a copy along the mall shows; the walker's after crossing seams
+        ├── inundation.ts        the slab as one basin, and where the vendors' sampan moors
+        ├── vendors.ts           the seven invented vendors, their wares and the hull plan
+        ├── stalls.ts            flooded street: where each shop moors its stall sampan, and who keeps it
+        ├── channels.ts          flooded street: the waterways as centrelines for boats; side channels await the redesign
         ├── watercooler.ts
+        ├── world.json           every placed, stationary thing; edited in Blender (pnpm world:blend / world:read)
+        ├── world.ts             WORLD: typed access to world.json, shop bays joined to their buildings
         ├── zipline.ts           ziplines: which roofs, where the masts stand, how the cable hangs
         └── ziplineSolarCells.ts
 ```

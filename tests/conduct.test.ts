@@ -30,12 +30,16 @@ test('a good reply lowers the score; an angry one raises it', () => {
   assert.equal(l.shown, 52)
 })
 
-test('uncapped: a careless walker climbs, a careful one drifts below zero', () => {
+test('uncapped above, floored at zero: a careful walker stops at 0', () => {
   const l = new Ledger()
   for (let k = 0; k < 12; k++) l.fine()
   assert.equal(l.shown, 110)
   minutes(l, 30)
-  assert.equal(l.shown, -40)
+  assert.equal(l.shown, 0)
+  l.award(10)
+  assert.equal(l.shown, 0)
+  l.fine()
+  assert.equal(l.shown, 5)
 })
 
 test('listeners hear only when the whole number shown changes', () => {

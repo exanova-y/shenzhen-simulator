@@ -8,23 +8,20 @@ import type { Part, Tier } from '../street/buildingSections.ts'
 import type { Building } from '../street/types.ts'
 import { centroid, toShape } from './geometry.ts'
 import { Paint } from '../rendering/Paint.tsx'
-import { PIGMENT } from '../rendering/pigment.ts'
+import { PIGMENT } from '../chroma/palette.ts'
+import { BUILDINGS, BUILDINGS_INK } from '../chroma/gamut.ts'
+import { V2 } from '../rendering/regime.ts'
 import { TEXTURE } from './textures.ts'
 import type { Surface } from '../rendering/surfaces.ts'
 
-// Wall and trim pairings; the building id picks one so the choice is stable.
-const SCHEMES: Record<Part, string>[] = [
-  { wall: '#e9dcc0', band: PIGMENT.slate, roof: PIGMENT.jade },
-  { wall: '#c9d3d2', band: PIGMENT.slate, roof: PIGMENT.slate },
-  { wall: PIGMENT.glass, band: '#5f7f8c', roof: PIGMENT.slate },
-  { wall: '#e3cfa8', band: PIGMENT.wood, roof: PIGMENT.jade },
-  { wall: '#d8c7b6', band: PIGMENT.vermilion, roof: PIGMENT.slate },
-]
+// Wall, band and roof colours per scheme (chroma/environs.ts): the ink look paints the city as a
+// circuit board; v2 keeps the sunset renders.
+const SCHEMES = V2 ? BUILDINGS : BUILDINGS_INK
 const PARTS: Part[] = ['wall', 'band', 'roof']
-// Photoreal optics: the glass scheme becomes curtain wall; the rest, the tiled
-// facades of 1990s Shenzhen.
+// V2 optics: the glass scheme becomes curtain wall; the rest, white render (Plaster002)
+// washed with the scheme colour.
 const SURFACE: Record<Part, (scheme: Record<Part, string>) => Surface> = {
-  wall: (scheme) => (scheme.wall === PIGMENT.glass ? 'facade' : 'tiles'),
+  wall: (scheme) => (scheme.wall === PIGMENT.glass ? 'facade' : 'plaster'),
   band: () => 'metal',
   roof: () => 'concrete',
 }

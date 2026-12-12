@@ -11,8 +11,9 @@ import {
   Vector3,
 } from 'three'
 import { fragment, vertex } from './weather-2.ts'
-import { PIGMENT } from '../rendering/pigment.ts'
-import { COVERAGE, illumination, relax, SKY, SUN_POSITION, type Weather } from './weather.ts'
+import { PIGMENT } from '../chroma/palette.ts'
+import { SKY } from '../chroma/gamut.ts'
+import { COVERAGE, illumination, relax, SUN_POSITION, type Weather } from './weather.ts'
 
 // Inside the camera's far plane (5000) from any camera position, since the dome follows it.
 const DOME_RADIUS = 2500

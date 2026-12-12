@@ -2,9 +2,10 @@ import { Matrix4, Quaternion, Vector3 } from 'three'
 import type { MeshBasicMaterial } from 'three'
 import type { Look } from '../street/crowdDemographics.ts'
 import { Paint } from '../rendering/Paint.tsx'
+import { CHROMA } from '../chroma/gamut.ts'
 
-const INK = '#15161a'
-const SCREEN = '#9fd8ff'
+const INK = CHROMA.phone.body
+const SCREEN = CHROMA.phone.screen
 // Figure metres. Phones are drawn over twice life size: the mitten hands are 17 cm
 // across, and a life-size phone would vanish inside one.
 const PHONE = { long: 0.32, wide: 0.16, thick: 0.034 }
@@ -67,7 +68,7 @@ export function Phone({ use, look, lit }: PhoneProps) {
       <Arm hand={at} color={look.top} />
       <mesh position={at}>
         <icosahedronGeometry args={[0.085, 1]} />
-        <Paint color={look.skin} />
+        <Paint color={look.skin} skin />
       </mesh>
       {/* The phone lies along x, its screen facing +z, until turned into the hand. */}
       <group position={at} quaternion={turn}>

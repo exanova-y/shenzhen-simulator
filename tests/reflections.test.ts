@@ -12,6 +12,8 @@ test('the image is the speaker mirrored in the wall, and the path runs from it t
   const [echo] = echoes([0, 0], [0, 6], [tower], flat)
   assert.deepEqual(echo.image, [20, 0])
   assert.ok(Math.abs(echo.path - Math.hypot(20, 6)) < 1e-9)
+  // It bounces where that line crosses the wall: halfway, since speaker and ear are equally far out.
+  assert.deepEqual(echo.hit, [10, 3])
 })
 
 test('no echo off a wall the speaker and the ear are on opposite sides of', () => {

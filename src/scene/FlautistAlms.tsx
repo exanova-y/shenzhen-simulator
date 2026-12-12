@@ -2,10 +2,11 @@
 import { useMemo } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import { Paint } from '../rendering/Paint.tsx'
+import { CHROMA } from '../chroma/gamut.ts'
 
 const UPRIGHT = Math.PI / 2
-const ENAMEL = '#f4f2ec'
-const RIM = '#2f5fa8'
+const ENAMEL = CHROMA.flautistAlms.enamel
+const RIM = CHROMA.flautistAlms.rim
 const MUG = { radius: 0.09, height: 0.13 }
 const COINS: [number, number][] = [
   [0.02, 0.01],
@@ -13,7 +14,7 @@ const COINS: [number, number][] = [
   [0.01, -0.03],
 ]
 
-const INK = '#15161a'
+const INK = CHROMA.flautistAlms.ink
 const BRUSH = '"Kaiti SC", "STKaiti", "KaiTi", serif'
 
 function paper(width: number, height: number, paint: (pen: CanvasRenderingContext2D) => void) {
@@ -30,7 +31,7 @@ function paper(width: number, height: number, paint: (pen: CanvasRenderingContex
 /** A torn carton flap brushed in marker: 笛子独奏《梁祝》, and a thank-you. */
 function placard(): CanvasTexture {
   return paper(440, 304, (pen) => {
-    pen.fillStyle = '#c99d63'
+    pen.fillStyle = CHROMA.flautistAlms.carton
     pen.fillRect(0, 0, 440, 304)
     pen.fillStyle = INK
     pen.textAlign = 'center'
@@ -55,9 +56,9 @@ function modules(size: number): boolean[] {
 /** A QR-like code on a green card under 扫码赞赏 ("scan to tip"): it decodes to nothing. */
 function card(): CanvasTexture {
   return paper(240, 320, (pen) => {
-    pen.fillStyle = '#1aad19'
+    pen.fillStyle = CHROMA.flautistAlms.payCard
     pen.fillRect(0, 0, 240, 320)
-    pen.fillStyle = '#ffffff'
+    pen.fillStyle = CHROMA.flautistAlms.payPaper
     pen.fillRect(20, 70, 200, 200)
     pen.textAlign = 'center'
     pen.font = 'bold 34px "PingFang SC", sans-serif'
@@ -77,16 +78,16 @@ function card(): CanvasTexture {
       [0, size - 7],
     ]) {
       const [x, y] = [30 + col * cell, 80 + row * cell]
-      pen.fillStyle = '#ffffff'
+      pen.fillStyle = CHROMA.flautistAlms.payPaper
       pen.fillRect(x - cell, y - cell, cell * 9, cell * 9)
       pen.fillStyle = INK
       pen.fillRect(x, y, cell * 7, cell * 7)
-      pen.fillStyle = '#ffffff'
+      pen.fillStyle = CHROMA.flautistAlms.payPaper
       pen.fillRect(x + cell, y + cell, cell * 5, cell * 5)
       pen.fillStyle = INK
       pen.fillRect(x + cell * 2, y + cell * 2, cell * 3, cell * 3)
     }
-    pen.fillStyle = '#ffffff'
+    pen.fillStyle = CHROMA.flautistAlms.payPaper
     pen.font = '22px "PingFang SC", sans-serif'
     pen.fillText('微信 · 支付宝', 120, 302)
   })
@@ -95,9 +96,9 @@ function card(): CanvasTexture {
 /** White enamel round the mug: a red star and 为人民服务, "serve the people", as on the old ones. */
 function mug(): CanvasTexture {
   return paper(512, 128, (pen) => {
-    pen.fillStyle = '#f4f2ec'
+    pen.fillStyle = ENAMEL
     pen.fillRect(0, 0, 512, 128)
-    pen.fillStyle = '#c4161c'
+    pen.fillStyle = CHROMA.flautistAlms.mugLettering
     pen.textAlign = 'center'
     pen.font = 'bold 40px "Kaiti SC", "STKaiti", serif'
     pen.fillText('为人民服务', 128, 82)
@@ -133,7 +134,9 @@ export function Alms() {
         {COINS.map(([x, y], i) => (
           <mesh key={i} position={[x, y, 0.012 + i * 0.006]} rotation-x={UPRIGHT}>
             <cylinderGeometry args={[0.022, 0.022, 0.005, 10]} />
-            <Paint color={i === 1 ? '#d9b24a' : '#c9ccd1'} />
+            <Paint
+              color={i === 1 ? CHROMA.flautistAlms.goldCoin : CHROMA.flautistAlms.silverCoin}
+            />
           </mesh>
         ))}
       </group>
@@ -142,18 +145,18 @@ export function Alms() {
       <group position={[1.05, -0.3, 0]} rotation-z={-0.35}>
         <mesh position={[0, 0, 0.17]} rotation={[UPRIGHT, UPRIGHT, 0]} castShadow>
           <planeGeometry args={[0.24, 0.32]} />
-          <Paint color="#ffffff" map={code} doubleSided />
+          <Paint color={CHROMA.flautistAlms.textureTint} map={code} doubleSided />
         </mesh>
         <mesh position={[-0.06, 0, 0.15]} rotation-y={0.35}>
           <boxGeometry args={[0.01, 0.03, 0.3]} />
-          <Paint color="#3a3a40" />
+          <Paint color={CHROMA.flautistAlms.easelLeg} />
         </mesh>
       </group>
 
       {/* The lettered flap of carton, propped against his left knee. */}
       <mesh position={[0.75, 0.5, 0.2]} rotation={[UPRIGHT, UPRIGHT + 0.25, 0]} castShadow>
         <planeGeometry args={[0.55, 0.38]} />
-        <Paint color="#ffffff" map={sign} doubleSided />
+        <Paint color={CHROMA.flautistAlms.textureTint} map={sign} doubleSided />
       </mesh>
     </>
   )

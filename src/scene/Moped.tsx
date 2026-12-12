@@ -1,12 +1,8 @@
 import { Paint } from '../rendering/Paint.tsx'
+import { CHROMA } from '../chroma/gamut.ts'
 import { APRON, BLACK, BODY, BRIGHT, CRATE_BOX, HEADLIGHT, TAILLIGHT, type Kit } from './chassis.ts'
 
-const INK = '#15161a'
-const STEEL = '#9a9ca3'
-const LAMP = '#fff1b8'
-const TAIL = '#d8322a'
-const QUILT = '#2a3348'
-const CRATE = '#e9e6de'
+const { ink: INK, steel: STEEL, lamp: LAMP, tail: TAIL, quilt: QUILT, crate: CRATE } = CHROMA.moped
 
 /**
  * A Shenzhen commuter e-moped (电动车) in street metres, facing +x, tyres touching z = 0:

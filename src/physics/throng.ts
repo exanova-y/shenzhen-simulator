@@ -9,7 +9,7 @@
  */
 import type { Walker } from '../street/crowd.ts'
 import type { Point } from '../street/types.ts'
-import type { Relief } from './collision.ts'
+import { footed, type Footing, type Ground } from './footing.ts'
 import { BODY, CONTACT, NOTICE, dot, onCourse, touching, type Viewer } from './contact.ts'
 import { milestones, pace, type Pose } from './pacing.ts'
 import { separate } from './jostle.ts'
@@ -54,10 +54,11 @@ export class Throng {
   /** clock time of the step under way */
   private now = 0
 
-  private relief: Relief
+  /** what the crowd stands on: walls to keep off, and the height to stand at */
+  readonly footing: Footing
 
-  constructor(walkers: Walker[], relief: Relief) {
-    this.relief = relief
+  constructor(walkers: Walker[], ground: Ground) {
+    this.footing = footed(ground)
     this.agents = walkers.map((walker) => {
       const marks = milestones(walker.route)
       const pose = pace(walker, marks, 0)
@@ -96,7 +97,7 @@ export class Throng {
     if (this.absorbed(a)) return false
     const first = Math.random() < 0.5 ? 1 : -1
     for (const side of [first, -first]) {
-      if (this.relief.blocked(this.at(a, side * SIDESTEP), 0)) continue
+      if (this.footing.blocked(this.at(a, side * SIDESTEP), 0)) continue
       a.yielding = other
       a.target = side * SIDESTEP
       return true
@@ -149,7 +150,7 @@ export class Throng {
 
     for (const a of agents) {
       // A target that has walked into a planter is abandoned for the route.
-      if (a.target !== 0 && this.relief.blocked(this.at(a, a.target), 0)) a.target = 0
+      if (a.target !== 0 && this.footing.blocked(this.at(a, a.target), 0)) a.target = 0
       // Back to the line once the look round is over.
       if (a.reader && a.yielding === null && t >= a.startledUntil) a.target = 0
       const move = Math.max(-SHIFT * dt, Math.min(SHIFT * dt, a.target - a.offset))
@@ -183,7 +184,7 @@ export class Throng {
     a.startledUntil = t + LOOK
     a.yielding = null
     const first = Math.random() < 0.5 ? 1 : -1
-    const side = [first, -first].find((s) => !this.relief.blocked(this.at(a, s * SWERVE), 0))
+    const side = [first, -first].find((s) => !this.footing.blocked(this.at(a, s * SWERVE), 0))
     if (side) a.target = side * SWERVE
   }
 }

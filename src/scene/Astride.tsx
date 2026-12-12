@@ -1,10 +1,11 @@
 import type { Look } from '../street/crowdDemographics.ts'
 import { Paint } from '../rendering/Paint.tsx'
+import { CHROMA } from '../chroma/gamut.ts'
 
 // The riding pose for Cutout, kept apart so the shared figure stays small. Legs are drawn
 // with the seat-bones at the origin; arms in the upper-body frame, lowered as for sitting.
 
-const INK = '#15161a'
+const INK = CHROMA.astride.ink
 const UPRIGHT = Math.PI / 2
 const SIDES = [-1, 1]
 
@@ -44,7 +45,7 @@ export function Reach({ look, side }: { look: Look; side: number }) {
       </mesh>
       <mesh position={[REACH.x, side * 0.3, 0.72 - REACH.z]}>
         <icosahedronGeometry args={[0.085, 1]} />
-        <Paint color={look.skin} />
+        <Paint color={look.skin} skin />
       </mesh>
     </group>
   )

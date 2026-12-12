@@ -13,3 +13,12 @@ Tile is the real-world edge length one texture repeat covers.
 | facade | Facade006 | https://ambientcg.com/view?id=Facade006 | CC0 | 26 m (estimate) | 2026-12-05 |
 | metal | Metal009 | https://ambientcg.com/view?id=Metal009 | CC0 | 1 m (estimate) | 2026-12-05 |
 | fabric | Fabric030 | https://ambientcg.com/view?id=Fabric030 | CC0 | 0.15 m (estimate) | 2026-12-05 |
+| foliage | Grass004 | https://ambientcg.com/view?id=Grass004 | CC0 | 1.4 m (source metadata) | 2026-12-05 |
+| slabs | Tiles084 | https://ambientcg.com/view?id=Tiles084 | CC0 | 2.45 m (source metadata) | 2026-12-05 |
+| flags | Tiles140 | https://ambientcg.com/view?id=Tiles140 | CC0 | 2 m (source metadata) | 2026-12-05 |
+| marble | Marble016 | https://ambientcg.com/view?id=Marble016 | CC0 | 2 m (estimate) | 2026-12-05 |
+| soil | Ground072 | https://ambientcg.com/view?id=Ground072 | CC0 | 1.75 m (source metadata) | 2026-12-05 |
+| plaster | Plaster002 | https://ambientcg.com/view?id=Plaster002 | CC0 | 2 m (estimate) | 2026-12-05 |
+| barkPale | Bark001 | https://ambientcg.com/view?id=Bark001 | CC0 | 1 m (estimate) | 2026-12-06 |
+| barkSmooth | Bark015 | https://ambientcg.com/view?id=Bark015 | CC0 | 1 m (estimate) | 2026-12-06 |
+| barkPalm | Bark014 | https://ambientcg.com/view?id=Bark014 | CC0 | 1.2 m (source metadata) | 2026-12-06 |

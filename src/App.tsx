@@ -1,24 +1,29 @@
 import { useEffect, useState } from 'react'
-import { PHOTOREAL, switchOptics } from './rendering/regime.ts'
+import { FLOODED, V2, switchOptics } from './rendering/regime.ts'
 import { Rheostat } from './rendering/Rheostat.tsx'
+import { ShaderGraph } from './rendering/ShaderGraph.tsx'
+import { listen, useLinked } from './rendering/opticsLink.ts'
 import { IrresponsibilityScore, Notice } from './IrresponsibilityScore.tsx'
+import { LotusPrompt } from './LotusPrompt.tsx'
 import { Reticle } from './Reticle.tsx'
 import { Credit } from './MusicSource.tsx'
+import { Soundboard } from './Soundboard.tsx'
 import { Help } from './Help.tsx'
 import { Loader } from './Loader.tsx'
 import { Pockets } from './Inventory.tsx'
-import { Held } from './activeItem.tsx'
 import { Wallet } from './totalCash.tsx'
-import { Agenda } from './Agenda.tsx'
-import { Broke } from './Gameover.tsx'
-import { Keycaps } from './Keycaps.tsx'
 import { Readout } from './Readout.tsx'
+import { usePersisted } from './usePersisted.ts'
 import type { Detail } from './scene/lodPlants.ts'
 import { Scene } from './scene/Scene.tsx'
 import { WEATHERS, type Weather } from './scene/weather.ts'
 import { street } from './street/street.ts'
 
+// v2 can hand its optics panel and shader graph to the pipeline page (/pipeline/).
+if (V2) listen()
+
 export default function App() {
+  const linked = useLinked()
   // Walking unless the overview was the last view chosen (developer mode) or #overview is asked for.
   const [walk, setWalk] = useState(
     () => window.location.hash !== '#overview' && localStorage.getItem('view') !== 'overview',
@@ -27,26 +32,27 @@ export default function App() {
   const [weather, setWeather] = useState<Weather>('clear')
   const [muted, setMuted] = useState(false)
   // On unless switched off: the street is meant to go on for ever.
-  const [torus, setTorus] = useState(() => localStorage.getItem('torus') !== 'off')
+  const [torus, setTorus] = usePersisted('torus', true)
+  const [oneill, setOneill] = usePersisted('oneill', false)
+  // The sound panels (Soundboard) and the optics panel (Rheostat) are switched in developer
+  // mode. Photoreal keeps its own memory of the sound panels, hidden until asked for, so the
+  // view is the picture rather than instruments over it.
+  const [audioscape, setAudioscape] = usePersisted(V2 ? 'audioscape:photoreal' : 'audioscape', !V2)
+  const [rheostat, setRheostat] = usePersisted('rheostat', false)
   // Open on a first visit, so help.md is seen; closing it with H is remembered across reloads.
   const [hudShown, setHudShown] = useState(() => localStorage.getItem('help') !== 'closed')
-  // The view, plant-detail, weather, torus and sound switches, map facts and debug readout are
-  // for working on the street, not walking it: hidden unless developer mode is on (` key).
-  const [developer, setDeveloper] = useState(() => localStorage.getItem('developer') === 'on')
+  // The view, plant-detail, weather, torus, sound and audioscape switches, map facts and
+  // debug readout are for working on the street, not walking it: hidden unless developer
+  // mode is on (` key).
+  const [developer, setDeveloper] = usePersisted('developer', false)
   const { width, length } = street.extent
 
   useEffect(() => {
     localStorage.setItem('help', hudShown ? 'open' : 'closed')
   }, [hudShown])
   useEffect(() => {
-    localStorage.setItem('developer', developer ? 'on' : 'off')
-  }, [developer])
-  useEffect(() => {
     localStorage.setItem('view', walk ? 'walk' : 'overview')
   }, [walk])
-  useEffect(() => {
-    localStorage.setItem('torus', torus ? 'on' : 'off')
-  }, [torus])
   useEffect(() => {
     const toggle = (event: KeyboardEvent) => {
       if (event.code === 'KeyH' && !event.repeat && !event.metaKey && !event.ctrlKey) {
@@ -56,7 +62,7 @@ export default function App() {
     }
     window.addEventListener('keydown', toggle)
     return () => window.removeEventListener('keydown', toggle)
-  }, [])
+  }, [setDeveloper])
 
   return (
     <>
@@ -67,17 +73,19 @@ export default function App() {
         weather={weather}
         muted={muted}
         torus={walk && torus}
+        oneill={oneill}
       />
-      <IrresponsibilityScore />
+      {/* Cash and score share one block, top left. */}
+      <div className="tally">
+        {walk && <Wallet />}
+        <IrresponsibilityScore />
+      </div>
       {walk && <Reticle />}
+      {walk && FLOODED && <LotusPrompt />}
       {walk && <Credit />}
+      {walk && audioscape && <Soundboard />}
       <Notice />
-      {walk && <Wallet />}
-      {walk && <Agenda />}
-      {walk && <Broke />}
       {walk && <Pockets />}
-      {walk && <Held />}
-      {walk && <Keycaps />}
       {/* The world outside the help, dimmed while it is open; a click on it closes the help. */}
       {hudShown && <div className="shade" onClick={() => setHudShown(false)} />}
       <nav className="views hud-toggle">
@@ -85,7 +93,8 @@ export default function App() {
           Help (H)
         </button>
       </nav>
-      {developer && PHOTOREAL && <Rheostat />}
+      {V2 && rheostat && !linked && <Rheostat />}
+      {V2 && !linked && <ShaderGraph />}
       <header className="hud" hidden={!hudShown}>
         <h1>华强北步行街 - Huaqiangbei walking street</h1>
         <Help walk={walk} />
@@ -116,20 +125,40 @@ export default function App() {
                   {kind === 'clear' ? '☀ Clear' : '☁ Cloudy'}
                 </button>
               ))}
-              <button
-                aria-pressed={PHOTOREAL}
-                onClick={() => switchOptics(PHOTOREAL ? 'ink' : 'photoreal')}
-              >
-                {PHOTOREAL ? '◐ Photoreal' : '◐ Ink'}
+              <button aria-pressed={V2} onClick={() => switchOptics(V2 ? 'ink' : 'v2')}>
+                {V2 ? '◐ Photoreal' : '◐ Ink'}
               </button>
+              {!V2 && (
+                <button
+                  aria-pressed={FLOODED}
+                  onClick={() => switchOptics(FLOODED ? 'ink' : 'ink-v2')}
+                >
+                  {FLOODED ? '≋ Ink-v2: boardwalks' : '≋ Ink-v2 off'}
+                </button>
+              )}
+              {V2 && (
+                <button aria-pressed={rheostat} onClick={() => setRheostat(!rheostat)}>
+                  {rheostat ? 'Optics panel shown' : 'Optics panel hidden'}
+                </button>
+              )}
               {walk && (
                 <button aria-pressed={torus} onClick={() => setTorus(!torus)}>
                   {torus ? '∞ Torus on' : '∞ Torus off'}
                 </button>
               )}
+              {walk && torus && !V2 && (
+                <button aria-pressed={oneill} onClick={() => setOneill(!oneill)}>
+                  {oneill ? '◎ O’Neill cylinder' : '◎ Stanford torus'}
+                </button>
+              )}
               {walk && (
                 <button aria-pressed={!muted} onClick={() => setMuted(!muted)}>
                   {muted ? 'Sound off' : 'Sound on'}
+                </button>
+              )}
+              {walk && (
+                <button aria-pressed={audioscape} onClick={() => setAudioscape(!audioscape)}>
+                  {audioscape ? 'Audioscape shown' : 'Audioscape hidden'}
                 </button>
               )}
             </nav>

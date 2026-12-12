@@ -8,7 +8,7 @@
 import { COMPLAINTS, WARNINGS, type Heckle, type Rider } from '../street/escooters.ts'
 import { seeded } from '../street/polygon.ts'
 import type { Point } from '../street/types.ts'
-import type { Relief } from './collision.ts'
+import { footed, type Footing, type Ground } from './footing.ts'
 import type { Viewer } from './contact.ts'
 import { onward, station, TRIP } from './itinerary.ts'
 import { jolt } from './jolt.ts'
@@ -66,14 +66,15 @@ export class Fleet {
   readonly scooters: Scooter[]
   private random = seeded(47)
   private lanes: Point[][]
-  private relief: Relief
+  /** what the riders run on: walls to keep off, and the height to ride at */
+  readonly footing: Footing
   private cell: Cell | null = null
   /** everyone else on the mall a rider may honk at: walkers, not the viewer */
   private bystanders: () => Viewer[]
 
-  constructor(riders: Rider[], lanes: Point[][], relief: Relief, bystanders = (): Viewer[] => []) {
+  constructor(riders: Rider[], lanes: Point[][], ground: Ground, bystanders = (): Viewer[] => []) {
     this.lanes = lanes
-    this.relief = relief
+    this.footing = footed(ground)
     this.bystanders = bystanders
     this.scooters = riders.map((rider) => this.launch(rider, true))
   }
@@ -146,7 +147,7 @@ export class Fleet {
     let offset = s.swing * (Math.sin(s.phase) + 0.3 * Math.sin(2.3 * s.phase + 1))
     const at = (o: number): Point => [centre[0] + normal[0] * o, centre[1] + normal[1] * o]
     // Pulled back toward the lane rather than through a planter.
-    for (let k = 0; k < 3 && this.relief.blocked(at(offset), 0); k++) offset /= 2
+    for (let k = 0; k < 3 && this.footing.blocked(at(offset), 0); k++) offset /= 2
     // Folded into the torus cell, if any, and moved the shortest way round (throng.ts does the same).
     const next = fold(at(offset), this.cell)
     const moved = image(this.cell, [next[0] - s.position[0], next[1] - s.position[1]])

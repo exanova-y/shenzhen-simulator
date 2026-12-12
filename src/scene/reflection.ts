@@ -1,6 +1,10 @@
 // What a polished surface reflects: a small painted sky, since the scene has no
 // environment map of its own (the real sky is a shader, and nothing else shines).
 import { CanvasTexture, EquirectangularReflectionMapping, SRGBColorSpace } from 'three'
+import { CHROMA } from '../chroma/gamut.ts'
+import { rgba } from './hardware.ts'
+
+const STUDIO = CHROMA.reflection
 
 let shared: CanvasTexture | undefined
 
@@ -20,10 +24,10 @@ export function sky(): CanvasTexture {
   const pen = canvas.getContext('2d')
   if (pen) {
     const fall = pen.createLinearGradient(0, 0, 0, 128)
-    fall.addColorStop(0, '#39445a')
-    fall.addColorStop(0.45, '#15181f')
-    fall.addColorStop(0.55, '#0a0a0d')
-    fall.addColorStop(1, '#050506')
+    fall.addColorStop(0, STUDIO.zenith)
+    fall.addColorStop(0.45, STUDIO.aboveHorizon)
+    fall.addColorStop(0.55, STUDIO.belowHorizon)
+    fall.addColorStop(1, STUDIO.nadir)
     pen.fillStyle = fall
     pen.fillRect(0, 0, 256, 128)
     // Tall light panels at two bearings, soft at the edges.
@@ -32,16 +36,16 @@ export function sky(): CanvasTexture {
       [176, 9],
     ]) {
       const panel = pen.createLinearGradient(x - width, 0, x + width, 0)
-      panel.addColorStop(0, 'rgba(255,255,255,0)')
-      panel.addColorStop(0.5, 'rgba(255,255,255,0.95)')
-      panel.addColorStop(1, 'rgba(255,255,255,0)')
+      panel.addColorStop(0, rgba(STUDIO.panel, 0))
+      panel.addColorStop(0.5, rgba(STUDIO.panel, 0.95))
+      panel.addColorStop(1, rgba(STUDIO.panel, 0))
       pen.fillStyle = panel
       pen.fillRect(x - width, 26, width * 2, 62)
     }
     // The sun, high and to one side.
     const sun = pen.createRadialGradient(120, 22, 0, 120, 22, 14)
-    sun.addColorStop(0, '#ffffff')
-    sun.addColorStop(1, 'rgba(255,255,255,0)')
+    sun.addColorStop(0, STUDIO.sun)
+    sun.addColorStop(1, rgba(STUDIO.sun, 0))
     pen.fillStyle = sun
     pen.fillRect(100, 4, 40, 40)
   }

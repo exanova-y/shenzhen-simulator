@@ -2,7 +2,8 @@
 import type { Texture } from 'three'
 import type { Bay } from '../street/storefronts.ts'
 import type { Placement } from './Batch.tsx'
-import { PIGMENT } from '../rendering/pigment.ts'
+import { PIGMENT } from '../chroma/palette.ts'
+import { CHROMA } from '../chroma/gamut.ts'
 import { CANOPY_DEPTH, GLASS_HEIGHT, PIER, SIGN_HEIGHT, box, frame } from './storefront.ts'
 
 // Metres, in the bay's local frame (see storefront.ts).
@@ -39,7 +40,7 @@ export function storefront(fitted: Fittings, bay: Bay, sign: Texture) {
   })
   fitted.flat.push({
     matrix: box(at, [0, GLASS_HEIGHT / 2, 0.18], [1.8, GLASS_HEIGHT - 0.5, 0.06]),
-    color: '#f6ecd2',
+    color: CHROMA.shopfront.doorPanel,
   })
   board(fitted, sign, { matrix: box(at, [0, signY, 0.2], [bay.width - 0.2, SIGN_HEIGHT, 0.4]) })
   fitted.canopies.push({

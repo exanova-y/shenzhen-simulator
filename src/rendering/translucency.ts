@@ -2,6 +2,7 @@ import { MeshStandardNodeMaterial, PhysicalLightingModel } from 'three/webgpu'
 import type { Node, NodeBuilder } from 'three/webgpu'
 import { diffuseColor, normalView, positionViewDirection, uniform } from 'three/tsl'
 import { Vector3 } from 'three'
+import { TUNING } from './tuning.ts'
 import { tuning } from './specular.ts'
 
 /**
@@ -20,15 +21,15 @@ import { tuning } from './specular.ts'
  */
 export const TRANSMISSION = {
   /** fraction of the light on the far face that comes through */
-  amount: uniform(0.6),
-  /** multiplies the leaf's albedo: transmitted light is yellower */
-  tint: uniform(new Vector3(1.0, 1.15, 0.45)),
+  amount: uniform(TUNING.leaf.amount),
+  /** multiplies the leaf's albedo: transmitted light is yellower (rendering.json leaf.light) */
+  tint: uniform(new Vector3(...TUNING.leaf.light)),
   /** how tightly the glow follows the sun's direction */
-  power: uniform(3),
+  power: uniform(TUNING.leaf.power),
   /** strength of that glow relative to the diffuse transmission */
-  forward: uniform(2),
+  forward: uniform(TUNING.leaf.forward),
   /** bends the scattering direction by the normal: a leaf is not a pane */
-  distortion: uniform(0.3),
+  distortion: uniform(TUNING.leaf.distortion),
 }
 tuning.transmission = TRANSMISSION
 

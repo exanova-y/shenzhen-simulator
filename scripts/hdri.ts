@@ -1,4 +1,4 @@
-// Fetches the CC0 HDRI that lights the photoreal optics into public/hdri.
+// Fetches the CC0 HDRI that lights the v2 optics into public/hdri.
 // Run: pnpm hdri. Sources are listed in public/hdri/SOURCES.md.
 import { mkdir, writeFile } from 'node:fs/promises'
 

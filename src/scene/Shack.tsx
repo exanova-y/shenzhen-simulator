@@ -3,7 +3,8 @@ import { ExtrudeGeometry, Matrix4, Shape, Vector3 } from 'three'
 import { DOORWAY, shackWalls } from '../physics/index.ts'
 import { FITTINGS, SHACK, type Shack as Plot } from '../street/shacks.ts'
 import { Paint } from '../rendering/Paint.tsx'
-import { PIGMENT } from '../rendering/pigment.ts'
+import { PIGMENT } from '../chroma/palette.ts'
+import { CHROMA } from '../chroma/gamut.ts'
 import { notice, shackSign } from './placard.ts'
 import { corrugated, planks } from './salvage.ts'
 import { Stock } from './Stock.tsx'
@@ -36,7 +37,7 @@ function Tin({ at, size }: { at: [number, number, number]; size: [number, number
   return (
     <mesh position={at} castShadow receiveShadow>
       <boxGeometry args={size} />
-      <Paint color="#ffffff" map={corrugated()} />
+      <Paint color={CHROMA.shack.tin} map={corrugated()} />
     </mesh>
   )
 }
@@ -51,7 +52,7 @@ function Shack({ plot, index }: { plot: Plot; index: number }) {
       <Tin at={[0, D / 2 - T / 2, eaves / 2]} size={[W, T, eaves]} />
       {[-1, 1].map((s) => (
         <mesh key={s} geometry={side} position-x={s * (W / 2 - T / 2)} castShadow receiveShadow>
-          <Paint color="#ffffff" map={corrugated()} />
+          <Paint color={CHROMA.shack.tin} map={corrugated()} />
         </mesh>
       ))}
       {/* The front reaches the high edge of the roof; above the door, a tin lintel. */}
@@ -66,23 +67,23 @@ function Shack({ plot, index }: { plot: Plot; index: number }) {
         receiveShadow
       >
         <boxGeometry args={[W + OVERHANG * 2, slope, 0.05]} />
-        <Paint color="#ffffff" map={corrugated()} />
+        <Paint color={CHROMA.shack.tin} map={corrugated()} />
       </mesh>
       <mesh position-z={floor / 2}>
         <boxGeometry args={[W - T * 2, D - T * 2, floor]} />
-        <Paint color="#ffffff" map={planks()} />
+        <Paint color={CHROMA.shack.floor} map={planks()} />
       </mesh>
       {/* The door, hinged at its outer jamb and swung open; the notice is taped to its face. */}
       <group position={[DOORWAY - door / 2, -D / 2, 0]} rotation-z={SWING}>
         <Tin at={[door / 2, -0.02, lintel / 2]} size={[door - 0.04, 0.04, lintel - 0.04]} />
         <mesh position={[door / 2, 0.005, lintel * 0.62]} rotation={[UPRIGHT, Math.PI, 0]}>
           <planeGeometry args={[0.42, 0.56]} />
-          <Paint color="#ffffff" map={notice(index)} />
+          <Paint color={CHROMA.shack.notice} map={notice(index)} />
         </mesh>
       </group>
       <mesh position={[0, -D / 2 - 0.01, lintel + (ridge - lintel) / 2]} rotation-x={UPRIGHT}>
         <planeGeometry args={[W * 0.8, (W * 0.8) / 4]} />
-        <Paint color="#ffffff" map={shackSign(index)} />
+        <Paint color={CHROMA.shack.sign} map={shackSign(index)} />
       </mesh>
       {/* A bare bulb on its flex, lit: the room has no window. */}
       <mesh position={[0, 0, eaves - 0.25]}>
@@ -91,7 +92,7 @@ function Shack({ plot, index }: { plot: Plot; index: number }) {
       </mesh>
       <mesh position={[0, 0, eaves - 0.55]}>
         <sphereGeometry args={[0.07, 10, 8]} />
-        <meshBasicMaterial color="#fff1b8" toneMapped={false} />
+        <meshBasicMaterial color={CHROMA.shack.lamp} toneMapped={false} />
       </mesh>
       {/* The shelving is drawn with its stock; the bench and crates are solid blocks. */}
       {FITTINGS.filter((f) => f.kind !== 'shelf').map(({ kind, at, size: [w, d, h] }, k) => (

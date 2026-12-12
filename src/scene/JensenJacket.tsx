@@ -2,12 +2,13 @@ import { useMemo } from 'react'
 import type { Texture } from 'three'
 import { Paint } from '../rendering/Paint.tsx'
 import { sky } from './reflection.ts'
+import { CHROMA } from '../chroma/gamut.ts'
 
 // Cylinders are built along y; the scene's up axis is z.
 const UPRIGHT = Math.PI / 2
-const HIDE = '#08080a'
-const SEAM = '#050506'
-const METAL = '#b9bcc4'
+const HIDE = CHROMA.jensenJacket.hide
+const SEAM = CHROMA.jensenJacket.seam
+const METAL = CHROMA.jensenJacket.metal
 // The body: a cone 0.56 tall, narrower at the shoulders.
 const BODY = { top: 0.24, bottom: 0.33, height: 0.56, rise: 0.53 }
 const SLEEVE = { top: 0.075, bottom: 0.085, length: 0.36 }

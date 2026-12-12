@@ -1,5 +1,8 @@
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import type { Trade } from '../street/economics.ts'
+import { CHROMA } from '../chroma/gamut.ts'
+
+const TRADE = CHROMA.signs.trade
 
 interface Shop {
   zh: string
@@ -15,18 +18,18 @@ interface Trading extends Shop {
 
 // Generic trades found in the Huaqiangbei markets, one to a bay.
 const SHOPS: Trading[] = [
-  { zh: '手机维修', en: 'PHONE REPAIR', color: '#e8590c' },
-  { zh: '电子元器件', en: 'COMPONENTS', color: '#1864ab' },
-  { zh: '数码配件', en: 'DIGITAL ACCESSORIES', color: '#c92a2a' },
-  { zh: '无人机', en: 'DRONES', color: '#212529' },
-  { zh: '电脑城', en: 'COMPUTER MALL', color: '#0b7285' },
-  { zh: 'LED 显示屏', en: 'LED DISPLAYS', color: '#5f3dc4' },
-  { zh: '安防监控', en: 'SECURITY CAMERAS', color: '#2b8a3e' },
-  { zh: '智能手表', en: 'SMART WATCHES', color: '#a61e4d' },
-  { zh: '耳机音响', en: 'AUDIO', color: '#364fc7' },
-  { zh: '芯片批发', en: 'CHIPS WHOLESALE', color: '#e67700' },
-  { zh: '充电宝', en: 'POWER BANKS', color: '#087f5b' },
-  { zh: '开发板', en: 'DEV BOARDS', color: '#495057' },
+  { zh: '手机维修', en: 'PHONE REPAIR', color: TRADE.phoneRepair },
+  { zh: '电子元器件', en: 'COMPONENTS', color: TRADE.components },
+  { zh: '数码配件', en: 'DIGITAL ACCESSORIES', color: TRADE.digitalAccessories },
+  { zh: '无人机', en: 'DRONES', color: TRADE.drones },
+  { zh: '电脑城', en: 'COMPUTER MALL', color: TRADE.computerMall },
+  { zh: 'LED 显示屏', en: 'LED DISPLAYS', color: TRADE.ledDisplays },
+  { zh: '安防监控', en: 'SECURITY CAMERAS', color: TRADE.securityCameras },
+  { zh: '智能手表', en: 'SMART WATCHES', color: TRADE.smartWatches },
+  { zh: '耳机音响', en: 'AUDIO', color: TRADE.audio },
+  { zh: '芯片批发', en: 'CHIPS WHOLESALE', color: TRADE.chipsWholesale },
+  { zh: '充电宝', en: 'POWER BANKS', color: TRADE.powerBanks },
+  { zh: '开发板', en: 'DEV BOARDS', color: TRADE.devBoards },
 ]
 
 /** Which trade an unleased bay is given. 5 is coprime with the 12 trades, so neighbours differ. */
@@ -46,7 +49,7 @@ function paint(shop: Shop): CanvasTexture {
   const context = canvas.getContext('2d')!
   context.fillStyle = shop.color
   context.fillRect(0, 0, WIDTH, HEIGHT)
-  context.fillStyle = shop.ink ?? '#ffffff'
+  context.fillStyle = shop.ink ?? CHROMA.signs.ink
   context.textBaseline = 'middle'
   context.font = `bold 76px 'PingFang SC', 'Microsoft YaHei', sans-serif`
   // Long names are squeezed rather than overflowing the board.
@@ -72,12 +75,12 @@ export function nameplate(name: string): CanvasTexture {
   canvas.width = WIDTH
   canvas.height = WIDTH / 4 // the plate is ~4.5:1 on an 8 m bay
   const context = canvas.getContext('2d')!
-  context.fillStyle = '#1f2a30'
+  context.fillStyle = CHROMA.signs.nameplateBoard
   context.fillRect(0, 0, canvas.width, canvas.height)
-  context.strokeStyle = '#c9a227'
+  context.strokeStyle = CHROMA.signs.nameplateFrame
   context.lineWidth = 8
   context.strokeRect(12, 12, canvas.width - 24, canvas.height - 24)
-  context.fillStyle = '#e9c46a'
+  context.fillStyle = CHROMA.signs.nameplateGilt
   context.textAlign = 'center'
   context.textBaseline = 'middle'
   context.font = `bold 132px 'PingFang SC', 'Microsoft YaHei', serif`

@@ -2,10 +2,11 @@ import { useMemo } from 'react'
 import type { Post } from '../street/psa.ts'
 import { Paint } from '../rendering/Paint.tsx'
 import { ASPECT, proclamation } from './psaSlogan.ts'
+import { CHROMA } from '../chroma/gamut.ts'
 
-const STEEL = '#8d949b'
-const HORN = '#e9e6dc'
-const FRAME = '#7a1913'
+const STEEL = CHROMA.psaLoudspeaker.steel
+const HORN = CHROMA.psaLoudspeaker.horn
+const FRAME = CHROMA.psaLoudspeaker.frame
 const BOARD = { width: 1.2, bottom: 0.9 } // metres
 const POLE = { across: 0.95, height: 4.4 }
 const HORNS = 4.15 // metres up the pole
@@ -34,7 +35,7 @@ export function PsaLoudspeaker({ post }: { post: Post }) {
       ].map(({ x, rotation }) => (
         <mesh key={x} position={[x, 0, middle]} rotation={rotation}>
           <planeGeometry args={[BOARD.width, TALL]} />
-          <Paint color="#ffffff" map={face} />
+          <Paint color={CHROMA.psaLoudspeaker.faceTint} map={face} />
         </mesh>
       ))}
       {[-1, 1].map((side) => (

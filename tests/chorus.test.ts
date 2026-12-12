@@ -17,7 +17,16 @@ const { cicadas, crickets } = singers(planting)
 const eye = (x: number, y: number, up = 1.6) => ({ x, y: up, z: -y })
 
 test('every avenue tree holds cicadas and every bed and kumquat crickets', () => {
-  const trees = planting.plants.filter((p) => !['orange', 'bougainvillea'].includes(p.species))
+  const shrubs = [
+    'orange',
+    'bougainvillea',
+    'pyrrosia',
+    'rhaphiolepis',
+    'ixora',
+    'ixoraYellow',
+    'ixoraPurple',
+  ]
+  const trees = planting.plants.filter((p) => !shrubs.includes(p.species))
   assert.equal(cicadas.length, trees.length)
   const pots = planting.plants.filter((p) => p.species === 'orange').length
   assert.equal(crickets.length, planting.beds.length + pots)

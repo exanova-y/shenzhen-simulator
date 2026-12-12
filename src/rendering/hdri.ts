@@ -1,6 +1,7 @@
 import { Color, FloatType, Vector3 } from 'three'
 import type { DataTexture } from 'three'
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
+import { TUNING } from './tuning.ts'
 
 /**
  * The 360° light of a photographed sky (public/hdri, see scripts/hdri.ts),
@@ -28,16 +29,14 @@ export interface Measured {
   sky: number
 }
 
-// A pixel brighter than this many times the brightest-percentile sky is sun.
-const SUN_THRESHOLD = 4
-const SKY_PERCENTILE = 0.995
-
 /**
  * @param dome what the sky, sun clipped, should put on level ground at
  * environmentIntensity 1; the map is rescaled to it, so its brightness no
  * longer depends on how the photograph was exposed.
  */
 export async function measure(url: string, dome: number): Promise<Measured> {
+  // A pixel brighter than this many times the brightest-percentile sky is sun.
+  const { sunThreshold, skyPercentile } = TUNING.hdri
   const texture = (await new HDRLoader().setDataType(FloatType).loadAsync(url)) as DataTexture
   const {
     width: w,
@@ -65,8 +64,8 @@ export async function measure(url: string, dome: number): Promise<Measured> {
   const upper: number[] = []
   for (let y = 0; y < h / 2; y++) for (let x = 0; x < w; x++) upper.push(lum((y * w + x) * 4))
   upper.sort((a, b) => a - b)
-  const bright = upper[Math.floor(upper.length * SKY_PERCENTILE)]
-  const cap = bright * SUN_THRESHOLD
+  const bright = upper[Math.floor(upper.length * skyPercentile)]
+  const cap = bright * sunThreshold
 
   const sun = new Vector3()
   // Where the sky glows brightest: the sun's place when cloud hides its disc.

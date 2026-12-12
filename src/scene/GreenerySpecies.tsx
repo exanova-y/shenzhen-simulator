@@ -4,11 +4,12 @@ import { Suspense, useMemo, useRef } from 'react'
 import type { InstancedMesh } from 'three'
 import { apart, torus } from '../physics/index.ts'
 import type { Plant, Species } from '../street/species.ts'
+import { GROUNDCOVER } from '../chroma/gamut.ts'
 import { FLORA } from './flora.ts'
+import { mangroveParts } from './mangroveGeometry.ts'
 import { prepare } from './models.ts'
 import type { Part } from './models.ts'
 import { Paint } from '../rendering/Paint.tsx'
-import { PIGMENT } from '../rendering/pigment.ts'
 import {
   DETAIL_RANGE,
   DETAIL_RANGE_TORUS,
@@ -22,6 +23,9 @@ import type { Detail } from './lodPlants.ts'
 import { TEXTURE } from './textures.ts'
 
 const url = (species: Species) => `${import.meta.env.BASE_URL}models/${FLORA[species].model}`
+
+/** Species with no model file, their parts built in code instead. */
+const BUILT: Partial<Record<Species, () => Part[]>> = { mangrove: mangroveParts }
 
 interface StandProps {
   species: Species
@@ -103,7 +107,7 @@ function Stand({ species, plants, detail, parts }: StandProps) {
       {trunk > 0 && (
         <instancedMesh ref={trunks} args={[undefined, undefined, plants.length]} castShadow>
           <cylinderGeometry args={[0.022, 0.03, 1, 7]} />
-          <Paint color={PIGMENT.wood} />
+          <Paint color={GROUNDCOVER.trunk} />
         </instancedMesh>
       )}
       <instancedMesh ref={crowns} args={[undefined, undefined, plants.length]} castShadow>
@@ -149,10 +153,20 @@ export function GreenerySpecies({ plants, detail }: { plants: Plant[]; detail: D
     }
     return [...bySpecies]
   }, [plants])
-  return stands.map(([species, members]) => (
-    // While the file downloads, the simple shapes stand in.
-    <Suspense key={species} fallback={<Stand species={species} plants={members} detail={detail} />}>
-      <Modelled species={species} plants={members} detail={detail} />
-    </Suspense>
-  ))
+  return stands.map(([species, members]) => {
+    const build = BUILT[species]
+    if (build)
+      return (
+        <Stand key={species} species={species} plants={members} detail={detail} parts={build()} />
+      )
+    return (
+      // While the file downloads, the simple shapes stand in.
+      <Suspense
+        key={species}
+        fallback={<Stand species={species} plants={members} detail={detail} />}
+      >
+        <Modelled species={species} plants={members} detail={detail} />
+      </Suspense>
+    )
+  })
 }

@@ -3,14 +3,25 @@
  * (x east, y north). Built from the same generators the scene draws, so the
  * physics and the picture cannot disagree. No three.js.
  */
-import { BED, plant } from '../street/greenery.ts'
+import { BED } from '../street/greenery.ts'
 import type { Species } from '../street/species.ts'
 import { surface } from '../street/buildingSections.ts'
 import type { Point, Street } from '../street/types.ts'
-import { canal, WATER_DEPTH } from '../street/water.ts'
+import { WATER_DEPTH } from '../street/water.ts'
+import { mangroves, slab } from '../street/inundation.ts'
+import { WORLD } from '../street/world.ts'
 
 /** What a foot lands on, which decides how a step sounds. */
-export type Material = 'stone' | 'asphalt' | 'wood' | 'grass' | 'foliage' | 'concrete' | 'metal'
+export type Material =
+  | 'stone'
+  | 'asphalt'
+  | 'wood'
+  | 'grass'
+  | 'foliage'
+  | 'concrete'
+  | 'metal'
+  // the flooded street's walkways: hollow split culms, which knock rather than thud
+  | 'bamboo'
 
 /**
  * A vertical prism rising from street level to `top`; or, for a pit, ground
@@ -45,7 +56,8 @@ const CROWN: Partial<Record<Species, { trunk: number; spread: number }>> = {
   camphor: { trunk: 0.38, spread: 0.32 },
   orchid: { trunk: 0.38, spread: 0.32 },
   orange: { trunk: 0.3, spread: 0.34 },
-  palm: { trunk: 0.8, spread: 0.2 },
+  palm: { trunk: 0.41, spread: 0.36 },
+  mangrove: { trunk: 0.52, spread: 0.45 },
 }
 // A crown is only a floor where the walker fits under it (eye 1.7 m plus the head
 // above it): a 2.5 m orange tree's crown would wall off its whole planter.
@@ -53,7 +65,6 @@ const HEADROOM = 1.85
 // The floor of branches sits in the lower crown, and inside it, so whoever stands
 // there stands among leaves, not on air at the crown's rim.
 const BOUGHS = { depth: 0.6, reach: 0.8 } // fractions of the crown radius
-const TOPIARY_SQUEEZE = 0.8
 // Hedge tiers mirror Greenery.tsx: each is inset from the bed and stands on its soil.
 const HEDGE = [
   { inset: [3, 1.8], top: BED.height + 0.9 },
@@ -102,15 +113,23 @@ function circle([cx, cy]: Point, radius: number): Point[] {
   })
 }
 
-/** Every solid in the street: paving, buildings, planters, bridges, trunks and the sunken canal. */
-export function relief(street: Street): Solid[] {
-  const water = canal(street)
-  const planting = plant(street)
+/**
+ * Every solid in the street: paving, buildings, planters, bridges, trunks and the sunken canal.
+ * Flooded (ink-v2), the whole slab is water as deep as the canal, so the walker wades
+ * wherever there is no deck, planter or building to stand on.
+ */
+export function relief(street: Street, flooded = false): Solid[] {
+  const { water, beds, plants } = WORLD
+  // Flooded, the planters and shrubs are gone and the trees stand in the water.
+  const planting = flooded ? { beds: [], plants: mangroves(plants) } : { beds, plants }
   const solids: Solid[] = []
   for (const building of street.buildings) {
     solids.push(solid('mass', building.footprint, surface(building), 'concrete'))
   }
-  for (const surface of street.surfaces) solids.push(solid('skin', surface.outline, 0, 'stone'))
+  // Flooded, there is no paving: the slab is all water, walked through where nothing stands.
+  if (flooded) solids.push(solid('pit', slab(street), -WATER_DEPTH))
+  else
+    for (const surface of street.surfaces) solids.push(solid('skin', surface.outline, 0, 'stone'))
   for (const basin of water.basins) solids.push(solid('pit', basin, -WATER_DEPTH))
   for (const { center, angle, span } of water.bridges) {
     solids.push(solid('mass', rectangle(center, angle, DECK.width, span), DECK.top, 'wood'))
@@ -126,11 +145,6 @@ export function relief(street: Street): Solid[] {
       const tier = rectangle(center, angle, length - inset[0], width - inset[1])
       solids.push(solid('mass', tier, top, 'foliage'))
     }
-  }
-  // Topiary: the clipped ball, not just its stem, since the ball hangs at head height.
-  for (const { position, radius } of planting.blobs) {
-    const ball = circle([position[0], position[1]], radius * TOPIARY_SQUEEZE)
-    solids.push(solid('mass', ball, position[2] + radius, 'foliage'))
   }
   for (const { species, position, height } of planting.plants) {
     const [x, y, soil] = position

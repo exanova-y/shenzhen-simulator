@@ -6,6 +6,7 @@ import { storeSpeakers } from './speakers.ts'
 import type { Street } from '../street/types.ts'
 import { Paint } from '../rendering/Paint.tsx'
 import { box, frame } from './storefront.ts'
+import { CHROMA } from '../chroma/gamut.ts'
 
 // Metres, in the bay's frame (x along the wall, y up, z out of the store).
 const CABINET = { width: 0.6, height: 1.0, depth: 0.45 }
@@ -78,13 +79,13 @@ export function Amplifiers({ street }: { street: Street }) {
     <>
       <instancedMesh ref={cabinets} args={[undefined, undefined, count]} castShadow>
         <boxGeometry />
-        <Paint color="#1c1c20" />
+        <Paint color={CHROMA.audioFilers.cabinet} />
       </instancedMesh>
       <instancedMesh ref={woofers} args={[cone, undefined, count]}>
-        <Paint color="#5b5f66" />
+        <Paint color={CHROMA.audioFilers.woofer} />
       </instancedMesh>
       <instancedMesh ref={tweeters} args={[cone, undefined, count]}>
-        <Paint color="#9aa0a8" />
+        <Paint color={CHROMA.audioFilers.tweeter} />
       </instancedMesh>
     </>
   )

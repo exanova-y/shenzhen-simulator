@@ -7,17 +7,7 @@ export const WEATHERS: readonly Weather[] = ['clear', 'cloudy']
 /** Fraction of the sky under cloud for each weather. */
 export const COVERAGE: Record<Weather, number> = { clear: 0, cloudy: 0.8 }
 
-/** Sky pigments, in sRGB hex like the rest of the palette. */
-export const SKY = {
-  // Cerulean rather than Klein blue: Klein leans violet, which reads as red in the sky.
-  zenith: '#0058d6',
-  horizon: '#8fcdf7',
-  // Greys and cloud whites lean blue, not warm, so the whole dome stays cool.
-  overcast: '#c0c8d2',
-  sun: '#fff6d8',
-  cloudLit: '#f6f9fd',
-  cloudShade: '#bfc8d6',
-} as const
+// The sky's colours (SKY, SKY_GRADIENT) are in chroma/palette.ts.
 
 /** Where the sun stands, in world space (y up). Also places the shadow light. */
 export const SUN_POSITION: [number, number, number] = [-150, 300, 120]

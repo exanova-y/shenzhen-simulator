@@ -1,4 +1,5 @@
 // Thirty pedestrians and the stretches of the mall each one paces.
+import { CHROMA } from '../chroma/gamut.ts'
 import { clear } from '../physics/clearance.ts'
 import type { Station } from '../physics/clearance.ts'
 import type { Relief } from '../physics/collision.ts'
@@ -6,7 +7,8 @@ import { look, MIX, MOODS } from './crowdDemographics.ts'
 import type { Headwear, Look, Mood } from './crowdDemographics.ts'
 import { contains, distanceToLine, seeded, stations } from './polygon.ts'
 import type { Point, Street } from './types.ts'
-import { canal, halfWidth } from './water.ts'
+import { halfWidth } from './water.ts'
+import { WORLD } from './world.ts'
 
 export interface Walker {
   look: Look
@@ -28,15 +30,16 @@ const WATCHFUL_ONE_IN = 5
 // yarmulkes among the Russian visitors, two turbans among the Indian, a hijab
 // each among the African and Arab, and two white keffiyehs among the Arab. Set
 // by index rather than drawn at random, which would shift everyone else's looks.
+const HEADWEAR_COLOUR = CHROMA.crowd
 const HEADWEAR: Record<number, Headwear> = {
-  12: { kind: 'kippah', color: '#1d2b4f' },
-  15: { kind: 'kippah', color: '#26262b' },
-  18: { kind: 'turban', color: '#d9822b' },
-  21: { kind: 'turban', color: '#2b4a8a' },
-  25: { kind: 'hijab', color: '#2f6f73' },
-  27: { kind: 'keffiyeh', color: '#f4f2ec' },
-  28: { kind: 'hijab', color: '#b9a0c9' },
-  29: { kind: 'keffiyeh', color: '#f4f2ec' },
+  12: { kind: 'kippah', color: HEADWEAR_COLOUR.kippahNavy },
+  15: { kind: 'kippah', color: HEADWEAR_COLOUR.kippahCharcoal },
+  18: { kind: 'turban', color: HEADWEAR_COLOUR.turbanSaffron },
+  21: { kind: 'turban', color: HEADWEAR_COLOUR.turbanBlue },
+  25: { kind: 'hijab', color: HEADWEAR_COLOUR.hijabTeal },
+  27: { kind: 'keffiyeh', color: HEADWEAR_COLOUR.keffiyeh },
+  28: { kind: 'hijab', color: HEADWEAR_COLOUR.hijabLilac },
+  29: { kind: 'keffiyeh', color: HEADWEAR_COLOUR.keffiyeh },
 }
 const SHORTEST = 24 // metres; a shorter run is not worth pacing
 
@@ -57,7 +60,7 @@ const length = (run: Point[]) =>
 /** The lanes of the mall, steered clear of planters and trunks; walked by people, ridden by scooters. */
 export function routes(street: Street, relief: Relief): Point[][] {
   const roads = street.paths.filter((path) => path.kind === 'road')
-  const { basins } = canal(street)
+  const { basins } = WORLD.water
   const open = (p: Point) =>
     street.surfaces.some((s) => contains(s.outline, p)) &&
     !street.buildings.some((b) => contains(b.footprint, p)) &&
@@ -98,9 +101,13 @@ const PHONES: (Walker['look']['phone'] | undefined)[] = [
   'reading', undefined, 'reading', undefined, 'call',
 ]
 
-export function crowd(street: Street, relief: Relief): Walker[] {
+/** The crowd, each walker on one of `paths` (by default every lane of the mall). */
+export function crowd(
+  street: Street,
+  relief: Relief,
+  paths: Point[][] = routes(street, relief),
+): Walker[] {
   const random = seeded(19)
-  const paths = routes(street, relief)
   if (paths.length === 0) return []
 
   return MIX.map((origin, i): Walker => {

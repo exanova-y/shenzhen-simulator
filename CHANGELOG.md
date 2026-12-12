@@ -1,5 +1,185 @@
 # Changelog
 
+## 2026-12-07 — ink-v2: open water, floating gardens, giant lotus, bamboo footsteps
+
+- Flooded street: half the shops' stall sampans cast off and trade on the main waterway, each with its own sign and keeper, in two lanes 2.9 m either side of the axis (inside the floating gardens), each keeping to its right at one speed per lane so none runs into the next; they heave gently. The other half stay moored at their walls. The stall parts moved to `scene/stallRigging.ts` (boat-frame parts tagged by boat), drawn by `scene/FleetBatch.tsx` (an instanced batch whose copies follow their boats every frame); `street/channels.ts` gained `lane()` and `STALL_LANES`; `Stall.underway`.
+- Flooded street: the canal's two stone copings, and the people sitting on them, are gone; they lay on the flood water as two stripes. They show in the paved street only (`Banks` in `scene/Water.tsx`).
+- Vendor sampan: 15 drones instead of 5. Eight more fly demonstration loops, out over the water either side and up to 3.4 m over the canopy, and two more sit on crates on the foredeck (`DISPLAYS` in `street/vendors.ts`).
+- Flooded street keeps two walkways, one promenade along the shopfronts on either side (`boardwalk.ts` `shorefronts`, lanes past 21.5 m across), now 2.4 m wide. The crowd (`crowd(street, relief, paths)`) and mopeds keep to them. Deck heights are periodic along the cell (`boardwalkLevels.ts`), and lanes are decked again one cell ahead and behind, so a pedestrian folded across a torus seam stands on the same deck height.
+- No planters or shrubs in the water: the flooded copy draws only trees (`inundation.mangroves`), standing in it; Greenery shows only in the paved copy.
+- Open water (`street/lagoon.ts`): round floating gardens (raft of culms, soil bed, the street's shrubs, `scene/FloatingGardens.tsx`, walkable at −0.1 m) and giant lotus (`scene/GiantLotus.tsx`, two petal rings round a seed-pod seat on a wide pad). E within reach sits in one (`scene/lotusPerch.ts`, prompt `LotusPrompt.tsx`, salience rank 'perch'); E, WASD or Space stands up.
+- Giant water plants, all procedural: Victoria pads, lotus leaves and flowers, seed pods, reeds (`street/aquaticFlora.ts`, `street/clearance.ts`, `scene/AquaticFlora.tsx`, `hydrophyteForms.ts`, `hydrophyteInstances.ts`, `padVenation.ts`; colours `chroma/hydrophytes.ts`), kept off the gardens and lotus.
+- Bamboo footsteps: `Material` 'bamboo' for the decks, synthesised as a hollow culm knock with an occasional neighbouring rattle (`acoustics/culmStrike.ts` plan, `culmKnock.ts` playback). Tests: `lagoon`, `aquaticFlora`, `culmStrike`.
+
+## 2026-12-07 — ink is the default on every visit; colours back in TypeScript
+
+- Flooded street: the vendors' sampan no longer lies moored. Three of them, laden with components as Jensen's boat is with GPUs, sail the waterways at 0.9–1.6 m/s: `physics/cruise.ts` steps a boat along a channel network (a periodic main channel down the old canal, across the torus seams; side channels that open off it, which a passing boat turns into one time in three, runs to the dead end, comes about and leaves either way), easing the bow at most 0.6 rad/s so every change of channel is a turn. `street/channels.ts` holds the network; its side channels are empty until the waterway redesign under way says where they run. `scene/RoamingSampans.tsx` carries `VendorSampan`, which still rides its own swell. Tests: `tests/cruise.test.ts`.
+- Hawkers hold only two poses: a ware held out level ('offer') or both arms at the sides ('idle'); 'hoist' (overhead) is gone, and its three vendors on the vendor sampan now hold their wares out. The body (shapes, arm poses, haircuts, and `parts()`, every piece of one figure as a list) moved from `vendorFigures.tsx` to `scene/hawkerAnatomy.ts`.
+- Flooded street: every shop is a stall sampan moored along its own wall (`street/stalls.ts` places them; `scene/StallSampans.tsx` draws them): 6.2 m hull, canopy over the stern half, the shop's sign board on top, one keeper amidships facing the walkway in one of the two poses. Each boat tries gaps of 0.6–4.2 m from the wall and takes the first clear of the bamboo walkways and its neighbours. 80-odd boats, drawn as instanced batches per part (hull, wood, canopy, ware, four body shapes, one per sign). Storefronts show only in the paved street (`Shops` `trades`); building entrances stay in both. The stalls ride still (no bob).
+- `chroma/palette.json` → TypeScript, so editors show swatches. `palette.ts`: the shared palettes (PALETTE, SPRING, METROPOLITAN, SUNSET, HILLSIDE, PIGMENT, LUT) as raw hex, importing nothing. Module groups by domain: environs, populace, protagonists, conveyances, artifacts, signage; they name shared colours (`SUNSET.goldenOlive`) via import, and keep borrowings from other module groups (e.g. `expression.ink`) as hex with the source in a comment. New `gamut.ts` gathers everything as CHROMA (hex-checked at load) and exports SKY, SKY_GRADIENT, BUILDINGS, PLANTS, GROUNDCOVER; it is apart from palette.ts so the domain files can import palette.ts without a cycle. 57 importers of CHROMA now import from gamut.ts. Resolved colours checked identical to the old JSON.
+- `regime.ts`: the optics choice is kept in sessionStorage (per tab) rather than localStorage, and the old localStorage key is cleared at load. /walk and /walkv2 share the adiabatic.garden origin, so a v2 pick on either made every later visit open in v2 with the shader graph and pipeline window. v2 is still chosen with ◐ in developer mode or `?optics=v2`; ink never mounts ShaderGraph or Probe.
+- Boats float 10 cm higher: `physics/deck.ts` `DRAFT` 0.15 → 0.05 m. The walker's deck height reads the same pose, so riders stay on the boards.
+- Zipline cables get three discrete levels of detail (scene/Zipline.tsx), by the on-screen width of each span's nearest stretch: the 6 cm-radius tube from 2 device px, a one-pixel granite line (three.js Line, bent by the torus like any basic material) from 0.5 px, nothing below. The trolley shows only with the tube. Now in v2 too, which kept the tube at every distance. Roughly, at 1080p × 2 dpr: tube within ~90 m, line to ~370 m.
+- The same levels per torus copy (the O'Neill-cylinder view). New `scene/girth.ts` holds the rule (`tier`, `focal`, `drawsAs`); a mesh or line tagged `userData.girth` (radius, m; `hairline: true` for the stroke) is judged in `cull.ts` `inView` by girth at the near side of its bent ball, not by `SPECK`. `images.ts` passes the drawing buffer's focal length. Zipline.tsx now switches tube/line with layers rather than `visible`, so the torus survey still finds both. Zipline masts are tagged too (no hairline). `InkPass.tsx` leaves hairlines out of the normal pass: traced, a one-pixel line gave the edge test a broken trail. Far copies' cables were dashed arcs across the sky; now faint continuous lines.
+- O'Neill cylinder beacon: double click marks what the crosshair rests on (dashed vermilion ring, `scene/Beacon.tsx`); Space flies there (`physics/homing.ts` launch/home: eased arc along the offset as aimed, landing on the roof or paving at the mark; Space again drops out). The mark is found by `homing.ts` `sight`: step 1 m down the drawn sightline, `bend.ts` `unbend` each step (angle round the axis × R across, distance in from the ground circle as height; not a matrix, the roll is not linear), test against the highest surface there after `confine()` wraps it into the cell, then bisect. A first version intersected the bare ground cylinder only, so aiming at a tower marked the ground behind it and the flight landed elsewhere. The beacon keeps the aim unwrapped (`from`, `offset`) beside the wrapped `target` (ring, landing height): the cylinder is not symmetric about the viewer, so the nearest copy (`image()`) could lie the other way round from the one aimed at; only the steps walked between marking and Space go through `image()`. The march moved to `physics/sightline.ts` and returns the surface's normal: up on a roof or the ground, level off a wall (16 probes 0.4 m round the hit for open air); the ring lies on that surface (upright on a wall). The flight ends at the point aimed at, 0.6 m out from a wall, not on the roof: off a wall that is mid-air, and the walker's own gravity takes over. During the flight the gaze is steered (`homing.ts` steer) onto the mark as drawn from where the walker is, then eased level along the way flown over the last 30 %. Flights pass through buildings. `walker.ts`'s Terrain moved to `scene/terrain.ts` (re-exported) for the 200-line limit.
+- Ink look: a zipline cable (and its trolley) is not drawn once its nearest stretch would be under 2 device pixels across (`LEGIBLE` in `scene/Zipline.tsx`), so far cables no longer break into dashes against the sky. Masts and signs stay. v2 is unchanged.
+- Irresponsibility score floored at 0 (`street/irresponsibilityScore.ts`): time and good replies lower it only to 0, and a score saved below 0 loads as 0. Still uncapped above.
+- Mangroves in the flooded street (ink-v2): `mangroves()` (`street/inundation.ts`) now turns every paved-street tree (banyan, camphor, orchid, orange, palm) into a new `mangrove` species, rooted at the water level, 5–7.5 m tall. Built in code, not downloaded (`scene/mangroveGeometry.ts`): a trunk on 18 arching stilt roots that sink below the surface, six limbs, and a low crown of 14 squashed lumps, as toon parts in the unit frame. `GreenerySpecies` instances them through its `BUILT` table in place of a model file (`FLORA.model` is now optional), so LOD and the ink pass work as for any tree. Colours `PLANTS.mangrove` (with a new `bark` field); collision crown in `physics/relief.ts`. The free CGTrader downloads were untextured crossed-billboard cards, so were not used. Test: `tests/mangrove.test.ts`.
+- Delivery drones (ink, paved Huaqiangbei only): `physics/courier.ts` plans trips between stops (shop bays, set 2 m out from the wall, or a sampan's canopy roof, about one trip in four), at most 500 m apart (`RANGE`), and flies them as a function of the clock: 5 s on the stop, a climb to 20 m (`CRUISE`), a map-like staircase of alternating east/north legs about 60 m a pair (`zigzag`), each eased into its corner, then down onto where the stop is now (a sampan has drifted). `Dispatch` hands each of 8 drones its next trip from where the last ended. `scene/Couriers.tsx` draws them with the hawkers' `Quadcopter` at 2.5× (about 1.5 m) with a kraft parcel (`CHROMA.quadcopter.parcel`), leaning into each leg. `deck.ts` now exports `ROOF`. Tests: `tests/courier.test.ts`.
+- Bumps are said aloud. Every crowd walker's new bump bubble (`OUTCRIES` 哎呀！/哎哟/看路啊… when the walker runs into them, and a reader's `APOLOGIES` after walking into someone) is emitted on a new `outcries` cue (`acoustics/cues.ts`) and spoken by the browser synthesiser (`acoustics/shout.ts`, now Mandarin or English by script, pitch per walker from `timbre()` in `street/outcry.ts`). Silent when muted and beyond 15 m (`OUTCRY` in `scene/Soundscape.tsx`). The recorded Viraj walker keeps his takes and does not say the Chinese lines. Feed reactions stay as text only.
+- Ink look: buildings painted as a circuit board, `BUILDINGS_INK` in `chroma/environs.ts` — solder-mask green walls (one teal), copper/gold trace bands, black chip or white silkscreen roofs, all named palette colours. `scene/Buildings.tsx` picks it unless V2; v2 keeps `BUILDINGS`.
+- Torus mode can be drawn as an O'Neill cylinder (developer panel, ◎ button beside ∞, remembered as `oneill`): the mall stays straight and the street rolls into a 200 m-radius tube across it, so the city climbs both sides and arches overhead. `physics/bend.ts` gains `HABITATS` and `inhabit()`; an along radius of 0 means straight, in `bend()` and the vertex shader alike. The 292 m tower is taller than the radius, so its top is held at the core. Worst stretch 1.005, inside cull.ts's 1.01 slack.
+- **Ink-v2: the flooded street** (`?optics=ink-v2`, ≋ in developer mode; `FLOODED` in regime.ts). Ink look; water 0.6 m deep over the slab between the buildings and storefronts (`street/inundation.ts`, a slab-wide pit in `relief(street, true)`). Every crowd/moped lane becomes a 1.6 m bamboo walkway on stilts (`street/boardwalk.ts`, `scene/Boardwalks.tsx`): level stretches of 20–40 m at 0.15–1.4 m, joined by flights of 0.2 m risers, and steps on into the water at lane ends where clear (a jump reaches 0.9 m; the bed is −0.6). Crowd and mopeds are kept to the decks and lifted to them through a `Footing` (`physics/footing.ts`; Throng and Fleet take one, or a bare Relief as before). Physics setup moved from Scene.tsx to `scene/streetMechanics.ts`.
+- Vendors' sampan (subagent): 11 m hull, woven canopy, seven invented cutout vendors with drones (four hovering), bench oscilloscopes and lithosteppers (`scene/VendorSampan.tsx` and helpers, `street/vendors.ts`, `chroma/flotilla.ts`). Moored on the old canal, clear of bridges and seams.
+- With the torus on in ink-v2, the copies round the drum alternate boardwalk street / paved Huaqiangbei (`street/alternation.ts`, `scene/variants.ts`, `OnlyIn.tsx`): each copy's render shows one street's meshes and lifts figures only in flooded copies; crossing a seam across the mall (`seamsAcross` in torus.ts) swaps the walker into the other street and its relief.
+- Alternation now runs along the mall instead of round the drum: the copies ahead and behind take turns, and walking past a seam ahead or behind swaps streets (`seamsAlong` replaces `seamsAcross` in torus.ts). Copies round the drum repeat the walker's own street.
+- `tests/boardwalk.test.ts`: decks, stride-safe stairs end to end, wading, footing, mooring, alternation. Note: `tsc -p .` checks nothing (the root tsconfig has no files); use `pnpm typecheck`, which still reports pre-existing errors in src/rendering.
+
+## 2026-12-05 — every rendering value in rendering.json, every colour in palette.json
+
+- `src/chroma/palettes.ts` → `palette.json` (all colours, 913 lines with "//" notes) + `palette.ts` (typed door: `CHROMA`, the whole file resolved to hex, and the named palettes). A value is `#rrggbb` or `"GROUP.key"`, borrowing a colour named elsewhere; a bad reference throws at load. Each module that paints owns a group named after its file stem (crowdDemographics, salvage, jensen, glazing …); `water.ts` owns `water`, so `Water.tsx` uses `waterScene`.
+- About 450 colour literals moved out of 63 files in src/street, src/scene, src/rendering, JensenLoader and Echogram. Alpha stays in code as a number (`rgba()` helper in scene/hardware.ts). Not moved: CSS colours, world.json.
+- `rendering.json` gains groups hdri, firmament, scanTone, southPark, thinning, pixelRatioGovernor, relief, sward, foliage, surfaces, bark, skin, glazing, and keys in sky, shadow, reflection, water, leaf, palette. Values baked into a shader graph take effect on reload; the group notes say which.
+- `tuning.ts`: `Tuning` is now `typeof rendering.json`, so a new group needs no TypeScript; the field docs moved to "//" keys in the JSON. `LEAF_LIGHT` moved from the palette to `rendering.json` `leaf.light` (light gains, not a colour). Both JSON imports carry `with { type: 'json' }` so the node tests can load them.
+- Slight differences: the shop-light colour is now hex `#e8ecea` (≤0.003 linear from the old vector); `GRADE`, `RIPPLE.strength` and `REFLECTANCE.sky` start from rendering.json instead of dead defaults Pipeline.tsx overwrote each frame. pixelRatioGovernor reads rendering.json directly (not TUNING), so panel drafts reach it only after Save and reload.
+- `scripts/ledger.ts` save limit 16 kB → 128 kB.
+
+## 2026-12-05 — banyan leaves from LeafSet022
+
+- New `scripts/ficusLeafScatter.ts` (`pnpm models:banyan`): downloads ambientCG LeafSet022 (1K), cuts its four healthy leaves out of the 3 × 2 atlas, and scatters 64 of them, freely rotated, into a 1024 px cluster with alpha. The cluster replaces the red-blob leaf texture inside `public/models/banyan.glb`, and a normal map is added (its xy turned with each leaf).
+- `FLORA.banyan.redLeaves` removed: the leaves are green already. With a normal map, foliage.ts keeps the leaf relief and skips the sward (grassy) surface, as for the Pyrrosia hedge.
+
+## 2026-12-06 — shadows, contact, occlusion and bounce edited in rendering.json
+
+- rendering.json's `shadow`, `contact` (new), `occlusion` and `bounce` groups: each value has a `"//name"` comment beside it (plain JSON strings, kept by the panel's Save). The comments live there only; tuning.ts keeps the types.
+- New values, read when the chain is built (an edit to rendering.json reloads the page): `shadow.on/mapSize/cascades/far` (Daylight.tsx), `occlusion.on/samples/thickness/resolution` (occlusion.ts), `bounce.on/slices/steps/resolution` (chain.ts). Defaults are what was hard-coded, so the frame is unchanged.
+- `contact`: three's SSSNode, rays marched toward the sun through the depth buffer, multiplied with GTAO. Off by default; `distance/thickness/intensity/quality` follow TUNING each frame.
+- `bounce.on: false` replaces the commented-out SSGI line in chain.ts. A pass switched off is left out of the graph, so it costs nothing.
+- The sun is shared from `rendering/sunlight.ts`, because the chain is built before Daylight mounts.
+
+## 2026-12-06 — tree contact shadow
+
+- New `scene/Umbra.tsx` (v2 only, mounted in Greenery.tsx): an instanced, transparent black disc at the foot of every tree with a trunk, radius 0.2 × tree height, darkest (0.55) at the trunk with a squared falloff. Adds no light; sun shadows and GTAO are unchanged. GTAO could not draw it: a slim trunk blocks too little sky. Pitfalls met: reversed `smoothstep` edges are undefined in WGSL (came out 0); an `mrtNode` on the material stopped it drawing at all; soil height is below the paving (pavers 0.045, footway 0.06), so the disc is lifted 0.08 m.
+- rendering.json occlusion: radius 1.5, strength 1.5 (this browser's saved panel draft, 0.75 / 0.45, still overrides them).
+
+## 2026-12-06 — softer shadows, no new light
+
+- `TUNING.shadow.intensity` (rendering.json 0.6; Rheostat Shadows → darkness): three's `shadow.intensity`, set on every CSM cascade in Daylight.tsx. Set to 0.6: shade keeps 40% of the sun instead of going black; no light is added.
+- GTAO contact occlusion strength 0.9 → 0.35.
+
+## 2026-12-06 — sun only
+
+- Lighting cut to the sun (with its cascaded shadows) and GTAO contact shadow, for now. Commented out, with how to restore beside each: the HDRI sky fill (`scene.environment` and `environmentIntensity` in Daylight.tsx), SSGI bounce and SSR reflections (chain.ts). Untouched: the curtain wall's arcade reflection (its own envNode), leaf transmission of sunlight, emissive shop glow, haze. Shade now goes near black.
+
+## 2026-12-06 — saner indirect light
+
+- rendering.json: everything but the sun turned down so paints read as painted. HDRI fill 0.36 → 0.15, haze 0.28 → 0.15, SSGI bounce 10 → 2, SSR reflection 0.46 → 0.2. Sun, exposure and grade unchanged.
+
+## 2026-12-06 — palm fronds
+
+- `foliage.ts`: untextured leaf parts (the palm's fronds) take the `leaf` colour outright instead of at their own lightness, which turned a dark paint near white in the sun. A palm missing after a colour edit was most likely hot reload: it renders after a full reload.
+
+## 2026-12-06 — spring plants
+
+- `PLANTS` leaves, crowns and flowers back on SPRING (moss, fresh green, lawn, willow; cherry blossom and burgundy flowers; the orange keeps HILLSIDE.marigold). SPRING joins `PAINTED` so the LUT keeps those greens.
+
+## 2026-12-06 — exposure
+
+- Grade exposure 4 → 2.8 (rendering.json); the sky is unaffected.
+
+## 2026-12-06 — hillside palette, leaf colours
+
+- `HILLSIDE` (chroma/palettes.ts): twelve colours from a colorpalette.org card (lone tree on a hill at sunset). `PAINTED = { ...SUNSET, ...HILLSIDE }`.
+- Plant leaves take a palette colour: `PlantColour.tint` / `Flora.tint` renamed `leaf`. `foliage.ts` no longer multiplies a wash (which could only darken); it gives green texels the leaf colour's hue at their own luminance, leaving flowers in atlases and red stalks alone, and reaches the palm's solid fronds by material name. Crowns of the far-off shapes match their leaves.
+
+## 2026-12-06 — palm bark
+
+- The palm's trunk takes ambientCG Bark014 (`barkPalm`, 1.2 m tile from its metadata, height kept; `pnpm pbr barkPalm`). `bark.ts` gains the kind (bump depth 1.5); `foliage.ts` now scans materials named Bark… or …trunk, since the palm's is `phoenix trunk` (no other model has a trunk-named material). Fronds, stalks and cap are untouched.
+
+## 2026-12-05 — sunset palette
+
+- `SUNSET` (chroma/palettes.ts): six DMC thread colours sampled from a StitchPalettes swatch card (dark violet 327, light shell pink 223, light orange spice 722, light autumn gold 3855, golden olive 832, very dark avocado 936).
+- Everything but the sky takes it: `PAINTED = SUNSET` (the LUT; the sky is exempt), `SHADOW` dark violet, `HIGHLIGHT` light autumn gold, `BUILDINGS` walls gold/pink/orange with violet, avocado and olive trim, `PLANTS` crowns olive and avocado with pink and orange flowers, `GROUNDCOVER`. `SKY_GRADIENT`, `SKY` and `PIGMENT` unchanged.
+
+## 2026-12-05 — colours in two files
+
+- New `src/chroma/`: `palettes.ts` holds every world colour (PALETTE, SPRING, METROPOLITAN, PIGMENT, PAINTED, SHADOW/HIGHLIGHT; SKY_GRADIENT, SKY; BUILDINGS; PLANTS, GROUNDCOVER, LEAF_LIGHT); `lut.ts` holds the LUT maths. Removed `rendering/paletteLut.ts` and `rendering/pigment.ts`; SKY left `weather.ts`, the sky stops left `firmament.ts`, SCHEMES left `Buildings.tsx`, plant colours left `flora.ts` (now shapes, models and bark only). `tests/paletteLut.test.ts` → `tests/lut.test.ts`. No colour changed; `METROPOLITAN.hazeBlue` stored as `#94becf` (was `rgb(148, 190, 207)`, which the LUT's hex reader cannot parse).
+
+## 2026-12-05 — plant colours in one file
+
+- `src/scene/flora.ts` now holds every plant colour: `FLORA` (crown, accent, bloom, and a new per-species `tint` over the model's leaves), `GROUNDCOVER` (hedge, shrub bed, soil, far-tree trunk; from Greenery.tsx, GreenerySpecies.tsx) and `LEAF_LIGHT` (light through leaves; from translucency.ts). The banyan's hard-coded olive mute in foliage.ts became its `tint` (`#dae5bc`, same linear gains). No colour changed.
+
+## 2026-12-05 — grass density falls off instead of switching
+
+- Initial state: a whole planter bed switched from sparse (40 clumps/m²) to dense (2000/m²) in one frame when the camera came within 12 m; the bed's 150 k clumps were built in that frame and rebuilt on every return.
+- Goal state: no visible edge between grass levels, no hitch when one turns on.
+- Obstacle: per-bed granularity: the unit of switching and of work was a 20 m bed.
+- Scale: `rendering/thinning.ts`: each dense clump shrinks to its root as camera distance goes 7 → 12 m, at its own hashed rank, so clumps leave one at a time. `scene/meadowLattice.ts`: dense grass in ~4 m tiles (~33 k clumps), built nearest first, one per frame, from 16 m out, hidden past 12 m, freed past 42 m. `Meadow.tsx` `NEAR`/`LEAVE` replaced by `FADE = { inner: 7, outer: 12 }`.
+
+## 2026-12-05 — wider dense grass
+
+- Initial state: planter beds switched to dense cut grass (2000 clumps/m²) only within 6 m of the camera; the sparse layer showed beyond.
+- Goal state: the dense lawn reaches further, so the switch from dense to sparse happens further from the walker.
+- Obstacle: each dense bed is ~100 k+ instances; a wider radius keeps more beds built at once.
+- Scale: `Meadow.tsx` `NEAR` 6 → 12 m (`LEAVE` hysteresis unchanged at 4 m).
+
+## 2026-12-05 — spring palette
+
+- `METROPOLITAN` (paletteLut.ts): twelve colours of a city at golden hour (colorpalette.org). The LUT paints with SPRING + METROPOLITAN (`PAINTED`), so building colours are kept, not pulled to spring paints. Building schemes now all METROPOLITAN: walls limestone, taupe, mistBlue; bands duskBlue, asphaltBlack, harbourTeal, sunsetGold; roofs smokeGrey, charcoal, taupe, slateTeal. Glass wall unchanged.
+- Buildings (`Buildings.tsx`): masonry walls are white render, new `plaster` surface (ambientCG Plaster002, `pnpm pbr plaster`), washed `#f1ebe0` so the LUT keeps them near-white (SPRING.sandstone itself was pulled to khaki); bands soilBrown, mossLush, designBrown, soyCocoa; roofs lawn, felt, freshGreen, willowGreen. Glass scheme unchanged.
+- Curtain-wall glass reflects a covered arcade (`arcade.ts`, `public/hdri/arcade.exr`, ambientCG IndoorEnvironmentHDRI005 1K) instead of the sky; the LUT paints it with SPRING's new blues (steelBlue, eveningBlue, concreteShadow, concretePurple, parkingLotGray, coconut).
+- GroundSubstance001 was tried for sandstone: ambientCG offers it only as .sbsar, which needs Substance tools to render.
+- Building schemes (`Buildings.tsx`): the four masonry schemes take SPRING browns and greens (walls willowGreen, lawn, felt, soilBrown; bands soilBrown, lushGreen, barkBrown; roofs lawn, felt, freshGreen, willowGreen). The glass curtain-wall scheme is unchanged. Applies to ink optics too.
+- The palette LUT paints with `SPRING` (paletteLut.ts) through one switch, `PAINTED`; set it back to `PALETTE` for the earlier look. Tests check whichever is `PAINTED`.
+
+## 2026-12-05 — turquoise-to-flamingo sky
+
+- v2 sky (`firmament.ts`) is its own gradient, no longer the ink optics' blue: `PALETTE.darkTurquoise` overhead (from ~60°), `PALETTE.turquoise`, `PALETTE.flamingo` below ~3–25°, read straight from `paletteLut.ts`. Ink's `SKY` is unchanged.
+- Fixed: distant plants flickered against the sky. The sky was swapped in after TRAA from each frame's jittered depth, while edge history held the graded sky. `chain.ts` now tone-maps, applies the palette and swaps the sky first, then runs TRAA last on display colour.
+- New `TUNING.sky.dome` (0.65; optics panel → Sky light → "sky brightness (seen)"): the sky skips the grade, so exposure cannot dim it; this does.
+
+## 2026-12-05 — painted sky, lower sun
+
+- Sun elevation 57° → 35° in `rendering.json` (longer, more directional shadows). A browser with an unsaved optics-panel draft keeps its own value until Revert.
+- v2's SkyMesh (white under exposure 4, mauve-grey after the palette LUT) is replaced by `firmament.ts`: the ink optics' gradient (`SKY.horizon` → `SKY.zenith`, greyed by cloud cover). `chain.ts` shows depth-1 pixels (sky only) as painted, skipping grade, AgX and palette. Cloudy weather greys the dome; SkyMesh's clouds and sun disc are gone. The HDRI still lights the street.
+
+## 2026-12-05 — deeper contact shadows
+
+- Initial state: GTAO contact occlusion at strength 0.45; feet and kerbs read faintly on the pale paving.
+- Goal state: a darker seam where walkers, kerbs and planters meet the ground.
+- Obstacle: too much strength greys façades and corners as well as contacts.
+- Scale: `rendering.json` `occlusion.strength` 0.45 → 0.9 (radius unchanged at 0.75 m); still live-adjustable in the Rheostat panel.
+
+## 2026-12-05 — the palms from scene2.blend
+
+- Initial state: the avenue's palms were Quaternius's Palm Tree 1 standing in for a royal palm (3 k triangles).
+- Goal state: the Phoenix sylvestris palms placed in `blender/scene2.blend` by `palms.py`, in the page.
+- Obstacle: each source tree is ~370–405 k triangles; every palm instance draws a copy.
+- Scale: `blender/palmGlb.py` takes the tallest variant (Small04), decimates to 8 k triangles (material seams kept), and `public/models/palm.glb` is 347 kB after weld + quantize (was 76 kB).
+- `flora.ts` / `relief.ts`: palm trunk 0.8 → 0.41, spread 0.2 → 0.36 of height (fronds droop low and wide); crown ball colour darker green. `species.ts`: 银海枣 Silver date palm. Heights stay in world.json (7 palms, as placed).
+
+## 2026-12-05 — photoreal opens clean
+
+- In photoreal (`?optics=photoreal`/v2) the sound panels and the V2 optics panel are hidden by default; developer mode switches them (**Audioscape**, new **Optics panel**). The audioscape choice is remembered per optics (`audioscape:photoreal`), so an old 'on' does not carry over.
+- Developer mode's optics switch now reads **◐ Photoreal** / **◐ Ink**.
+- The cash/score block and the Shader graph (G) / Pipeline window / Close buttons take the Help (H) button's look: faint accent wash, accent outline, light text, Ubuntu.
+- `src/usePersisted.ts` replaces App.tsx's per-switch localStorage effects.
+
+## 2026-12-05 — no held item in the corner
+
+- Removed the walker's hand and held item from the bottom-right corner: `src/activeItem.tsx`, `src/activeItem.css` and `src/scene/Viewmodel.tsx` (its 3D models, used nowhere else). `hand.ts` stays: 1–8 and the wheel still pick the slot that is sold or taken apart.
+
+## 2026-12-05 — the whole scene as a .blend
+
+- Initial state: Blender saw only world.json's placed things as boxes, arrows and plant models (`pnpm world:blend`); grass, buildings' faces, shops and people existed only in the page.
+- Goal state: a picture of everything the page draws, in Blender.
+- Obstacle: node materials do not export (scanned surfaces leave their albedo and tiling in `material.userData.scan`); Blender makes an object per instance, so instances are baked into one mesh each; far plants are balls unless plant detail is 2; `Near` groups are hidden by distance (now marked `userData.near` and taken anyway).
+- Scale: 2,970 meshes, 3.47 M triangles, 251 MB .glb, 166 MB .blend; export ≈ 1 min, import 16 s.
+- `__exportScene()` (dev console, `src/scene/SceneGltfExport.tsx`, `sceneGltf.ts`) → POST `/__scene` (`scripts/sceneGlb.ts`) → `blender/scene.glb`; `pnpm scene:blend [name]` → `blender/<name>.blend`.
+- Paving, marble rims and bed soil carry their scans too: `userData.scan` holds the lay (`repeat`, `planar` frame, or `triplanar` span) and the exporter writes it into the baked UVs; a paving scan's gain rides as a material extra, multiplied in by `sceneBlend.py` (glTF caps a colour factor at 1).
+- `pnpm scene:blend` over a .blend it made replaces only what it imported (objects tagged `sceneGltf`): a camera or lights added in Blender stay.
+- `pnpm world:blend` and `world:read` take an optional file name (`world2` → `blender/world2.blend`).
+
 ## 2026-12-02 — Stage 1: empty street structure
 
 - Scaffolded Vite + React + TypeScript with three, @react-three/fiber, drei.
@@ -1385,3 +1565,173 @@
   1-based names match the database (it was reading 0-based `images/`, one frame off).
 - `stages/training.py` resumes splatfacto from its latest checkpoint and trains only the
   missing steps (nerfstudio counts `--max-num-iterations` from the resumed step).
+
+## 2026-12-04 — Outcries when walked into
+
+- `src/street/outcry.ts`: anyone the walker bumps cries out for the 2 s they look round
+  (哎呀！, 哎哟, 看路啊, 小心点！, 喂！, 干嘛呀), not only phone readers. `Crowd.tsx` gives every
+  walker a speech bubble; a reply to the walker's remark still comes first. Test: `tests/outcry.test.ts`.
+
+## 2026-12-05 — v2 (was photoreal); paper boats and trees; stone tone in ink
+
+- The photoreal optics are now `v2`: `?optics=v2`, `V2` in `regime.ts`, the ◐ button, the
+  panel title, comments. `?optics=photoreal` and a remembered `photoreal` still open v2.
+  Example image file names (`examples/photoreal-*`) are unchanged.
+- The V2 optics panel shows whenever v2 is on, no longer only in developer mode.
+- `rendering/substrate.ts`: paper as a material, not a screen filter. `papered()` wraps a
+  material's albedo with object-fixed tooth and fibres, maps it between a paper white and an
+  ink black, and removes gloss. Worn by the sampans (`<Paint paper>`) and by the five tree
+  species (`stature()` in `species.ts`; the bougainvillea shrub is left). New `paper` group
+  in `rendering.json` and a **Paper** folder in the panel.
+- `rendering/scanTone.ts`: in the ink look `<Paint toned>` keeps a scan's tone (six steps
+  about its mean) over the palette colour; used by the paving stones (`Pavement.tsx`).
+
+## 2026-12-05 — Clear blue v2 sky, no keycaps
+
+- `Daylight.tsx`: clear weather now has zero SkyMesh cloud cover (was 0.25 minimum) and turbidity 2 (was 6), so the v2 sky is plain blue; Cloudy still fades clouds in.
+- Removed the bottom-left walk keycaps overlay (`Keycaps.tsx`, `keycaps.css`).
+
+## 2026-12-05 — HUD: no inventory bar, cash and score beside Help
+
+- Removed the bottom-centre inventory hotbar and its SVG icons (`InventoryIcons.tsx`); 1–8 and the wheel still pick the item in hand, which `Held` shows.
+- Cash (`Wallet`) and irresponsibility score now sit in the Help button's top-right row, as tiles styled like the Help button.
+
+## 2026-12-05 — Burn rate paused; cash and score block top left
+
+- Burn rate paused: `livingCosts` is no longer in the walker's frame systems (`Scene.tsx`), so cash no longer drains and the walker can't go broke. `burnRate.ts` and its tests are unchanged.
+- Cash and score moved into one `.tally` block, top left: dark ink on translucent Help indigo (`--help-accent`), thin indigo outline, no bold, no yellow (the gold ¥ and gold sale flash are gone).
+
+## 2026-12-05 — Echogram: a 2D sound map
+
+- `Echogram.tsx` (walk mode, bottom left): a north-up canvas, 40 m around the walker, with the facades, your dot and facing wedge, the store speaker in reach, its direct path, and each first-order echo drawn speaker → bounce → ear, brighter the louder it arrives. Dashed ring = speaker reach (30 m). No text: the caption was removed.
+- `reflections.ts` echoes now carry `hit` (the bounce point); `telemetry.field` holds the sound field each frame (Soundscape writes the ear, `propagation.ts` adds speaker and echoes once audio runs).
+
+## 2026-12-05 — v2 skin: subsurface scattering; phone light on faces
+
+- Initial state: in v2 a phone reader's whole face went the flat colour of the feed (green, pink…): the screen's light was an additive shell painted over the head, and skin was plain Lambert, so heads had a hard grey terminator.
+- `rendering/skin.ts`: `SkinMaterial` wraps direct light round the terminator, red furthest (`SKIN.reach`), so the lit/unlit edge is soft and warm. `<Paint skin>` selects it; heads, hands, ears and the flautist's skin use it.
+- A reader's head gets its own `screenlit()` skin: the screen is an emissive term tinted by the skin, pooled toward the phone, scattered the same way (`SKIN.screen`, 1.2). The wash shell is ink-only now.
+- Tune live in the console: `__reflection.skin.reach.value`, `__reflection.skin.screen.value`. Not in the optics panel or `rendering.json` yet.
+- Echogram restyled to the mockup: pale indigo wash, white only, no text or frame; the walker is a pin, each echo a white dashed line out to its bounce (opacity by level) with a fainter dash on to the speaker. Walls, reach ring and facing wedge dropped.
+- Echogram is heading-up: it turns with the walker, so the way they face is always up.
+- Echogram shows every sound path while a store speaker is in reach: the direct sound (solid) and every first-order echo within 45 m, not just the 4 voiced. Paths are traced even before the first click unlocks audio (`Loudspeaker.trace`).
+
+## 2026-12-05 — Soundboard: spectrogram and waveform
+
+- `scope.ts` taps the store-speaker chain with two analysers: `dry` (the song as released) and `wet` (as heard, after street PA, air, echoes). They only listen, so nothing heard changes.
+- `Spectrogram.tsx`: the heard song scrolling (log frequency 40 Hz–20 kHz), with the released (faint) and heard (solid) spectra drawn over it, so the filters show as the gap between the curves.
+- `Oscilloscope.tsx`: released vs heard waveform.
+- `Soundboard.tsx` groups them with the `Echogram` bottom left; `useRaster.ts` is the shared canvas loop. `echogram.css` became `soundboard.css`; the indigo wash is 0.7 so it reads indigo over the paving.
+- Fix during build: the spectrogram's scroll used the default blend and piled alpha into solid white; it now copies.
+
+## 2026-12-05 — Grass surface on trees and shrubs (v2 optics)
+
+- Texture library: `foliage` set added to `scripts/pbr.ts` (ambientCG Grass004, CC0, 1.4 m tile, measured). `pnpm pbr <name…>` now fetches only the named sets and keeps the other SOURCES.md rows; only Grass004 was downloaded.
+- `sward.ts`: grass's relief (bump from its luminance), roughness (rescaled from the scan's 0.26 to a waxy-leaf 0.55 mean), AO and ±50 % mottling over the plant's own colour. Mapped triplanar in world space, as plant UVs are not in metres.
+- Applied to every model's leaf cards (`foliage.ts`; bark and blooms untouched) and, as `<Paint surface="foliage">`, to the planters' topiary balls and hedges. Ink look unchanged.
+
+## 2026-12-05 — v2 paving: brick and flag scans with parallax depth
+
+- Initial state: every paving stone wore the concrete scan, flat, tinted pale or dark.
+- `pnpm pbr` gains two ambientCG sets with a height map (`relief: true` → `height.jpg`): `slabs` (Tiles084; first tried Bricks113B) for the pale slabs, `flags` (Tiles140) for the dark bands and crossings.
+- `rendering/relief.ts`: parallax occlusion mapping (10 layers, linear refinement) over the height map, so joints sink and stone faces hide them at low angles. The scan is laid in the mall's frame as one sheet (slabs 3.2 m per repeat, 12 mm deep, albedo ×2.2; flags 4.8 m, one scan tile per 0.8 m stone, 8 mm deep, albedo ×1.6). Depth fades out between 15 and 60 m.
+- `Pavement.tsx` in v2: one batch per stone kind, untinted, no open joints. The ink look is unchanged.
+- Tune live: `__reflection.relief.depth.value` (0 = flat). Footway ribbons and the road still use the old `pavers` and `asphalt` sets.
+
+## 2026-12-05 — Shader graph: the clicked material as a node graph (v2)
+
+- Goal: see what a surface's material is actually doing, in the simulation, as a shader-graph editor would draw it.
+- `G` or the bottom-right button opens a panel along the bottom; with it open, a click on any surface (`Probe.tsx`) shows that material's live TSL nodes (`shaderGraph.ts`): textures, maths, uniforms and constants on the left, wired into Base Colour, Normal, Roughness, Metallic, AO, Emission, Opacity, Vertex Position. Plain properties (colour, roughness) stand in where a slot has no node.
+- Read-only. Drawn with React Flow (`@xyflow/react` 13, new dependency): pan, zoom, drag boxes.
+- Obstacles: an inline `Fn()` (e.g. the paving's parallax march) is one "Function" box, its body is code; graphs stop at 160 nodes; the lighting model (skin scatter, leaf transmission) and the post chain are not drawn yet.
+
+## 2026-12-05 — Pyrrosia hedges replace the box hedges
+
+- New species `pyrrosia` (石韦, tongue fern). Each hedge bed now plants a row of mounds every 2.4 m instead of the two box tiers; size and turn come from a hash, so the shared random sequence (and every other plant's layout) is unchanged. 66 mounds in all. LOD comes free from the species path (simple ball far, model near).
+- `pyrrosia.glb` (500 KB, 11.9k triangles, 2.2 × 0.9 m) built by `scripts/pyrrosia.ts` + `leafCard.ts` from PANDORA-Land's CGTrader model (Royalty Free, no AI; not CC0, recorded in models/SOURCES.md; committed at the user's choice). Bark dropped; 6k of 64k leaves kept as cards fitted by least squares to each leaf's UV patch, enlarged ×3.1; normals bent toward the mound's radius.
+- Fix during build: sharp's joinChannel lost the opacity channel (leaves rendered as rectangles); alpha is now interleaved by hand and asserted.
+- `foliage.ts`: leaves with their own normal map skip the grass surface. `chorus.test.ts` counts pyrrosia as a shrub.
+
+## 2026-12-05 — Rhaphiolepis shrubs replace the topiary balls
+
+- New species `rhaphiolepis` (车轮梅, Indian hawthorn, 0.8–1.1 m): 88 flowering shrubs stand where the clipped green balls on stems stood in the bougainvillea beds. They spend the same three random draws the balls did, so every other plant keeps its place. Balls, stems, their `Blob`/`Trunk` types and their physics solids are gone; the shrubs are solid like the other shrubs.
+- `rhaphiolepis.glb` (580 KB, 12k triangles, 1.05 × 0.59 m) built by `scripts/rhaphiolepis.ts` from a CGTrader model (Royalty Free, not CC0; models/SOURCES.md). Blender converts the FBX (the OBJ export lacks vertex colours). Leaves are modelled meshes with no cut-out map, so the atlas is redrawn: the leaf outline from the model's UVs, its vein map, four greens and one pink measured from vertex colours. Grey stamen parts are dropped.
+- Converter shared code moved out of `pyrrosia.ts` into `foliageCards.ts`; pyrrosia.glb rebuilds byte-identical.
+
+## 2026-12-05 — v2: Tiles084 pale paving, marble planter rims
+
+- Pale slabs: Bricks113B replaced by Tiles084 (`slabs` set; `bricks` removed).
+- Planter rims (`Greenery.tsx`): new `marble` surface (Marble016), mapped by world position from three sides since the rims are boxes of every length; no normal map. The ink look keeps the granite wash.
+
+## 2026-12-05 — Turf lawns; Ixora among the shrubs
+
+- Planter lawns in v2 optics: the scanned Grass004 turf (the base of the downloaded "Fur Setting" SketchUp grass, already in the PBR library as `foliage`) as albedo, mapped by world position at 1.4 m tiles, matte, with blade bump (`sward.ts` `lawn`, surface `'lawn'`). They were flat colour before: the SVG line-art tile is dropped by v2. The ink look is unchanged. The fur itself (a SketchUp plugin effect) and the archive's aerial_grass_rock are not used.
+- New species `ixora` (龙船花, 1.0–1.4 m): about one in five of the shrub spots beside the blossom mounds, chosen by a hash (13 Ixora, 75 Rhaphiolepis), so no random draws change.
+- `ixora.glb` (2.9k cards, 5.8k triangles) from a CGTrader OBJ with no maps or colours. Parts told apart by size (checked in a Blender render coloured by class). Leaf pairs touching at one stem vertex split by edge-connectivity (`parts(faces, true)`); each leaf becomes three cards along its length; florets become four-petal squares in their own plane (`discCard`). Atlas layout shared in `blossomAtlas.ts`. Pyrrosia and Rhaphiolepis rebuild byte-identical.
+
+## 2026-12-05 — Audioscape switch
+
+- Developer mode (`) gains an "Audioscape shown / hidden" button beside Sound on/off: it hides the sound panels (Echogram, Spectrogram, Oscilloscope), remembered in localStorage `audioscape`. Shown by default.
+
+## 2026-12-05 — Jensen's boat: a modelled skiff, on this machine only
+
+- `scene/Skiff.tsx` loads `public/models/local/Boat.obj` (a rowing skiff with oars), scaled to the sampan's 4.6 m and sunk so its deck boards sit at the built deck's height; `Sampan.tsx` draws it for Jensen's boat in place of the built hull and deck, keeping posts, canopy and cargo. Paper material in v2.
+- Obstacle: the file's material names show it comes from a commercial game, so its redistribution rights are unchecked. `public/models/local/` is git-ignored and withheld by `deploy.ts`; without the file (other machines, the published site) the built sampan is drawn.
+- The walkable deck (`physics/deck.ts`) is still the built sampan's plan, not the skiff's.
+
+## 2026-12-05 — Jensen's skiff tracked
+
+- At the user's decision the skiff model moved from the local-only folder to `public/models/boat.obj`; the git-ignore and deploy-withhold rules for it are removed. Provenance and the open rights question are in `public/models/SOURCES.md`.
+
+## 2026-12-05 — Grass from Grass.blend
+
+- New texture set `turf` (scripts/turf.ts, `pnpm textures:turf <Grass.blend>`): the .blend's packed lawn photo, extracted by Blender with scripts disabled, its shading flattened and its edges cross-faded into a seamless 1.2 m tile; normal and ORM maps derived from luminance. Planter lawns (`sward.ts` `lawn`) now use it instead of Grass004; shrubs keep Grass004.
+- The .blend's hair grass (730 guides × 100 children) is rebuilt as `scene/Tillers.tsx`: tufts of four single-triangle blades, 50 tufts/m², 5–10 cm, normals up, coloured by the turf under them and darker at the root. Clear of flower carpets; v2 only. About 400k triangles in one static mesh; 19.7 ms/frame measured beside a bed (not compared without it).
+- Source and licence of Grass.blend still to be recorded (textures/pbr/SOURCES.md).
+- Both boats (Jensen's and the empty one) now use the skiff model.
+
+## 2026-12-05 — Paper material removed
+
+- `rendering/substrate.ts` deleted, and with it the `paper` flag on `<Paint>`/`coat()`, the paper argument of `foliage()` and `prepare()`, `stature()` in `species.ts`, the panel's Paper folder, and the `paper` group in `tuning.ts`/`rendering.json`. Boats and trees are drawn as plain v2 materials again. `SHRUBS` is now exported, since `stature()` was its only reader.
+
+## 2026-12-05 — Meadow from the grass-field pack
+
+- `scripts/meadow.ts` (`pnpm models:meadow`): Blender scatters each chosen pack setting (cutted grass, small plants #1 and #2, savage flowers) on a plane; one instance of every prop gives its standing orientation (most props stand on local Y, the dandelions on X) and its own scale, baked into the mesh. The pack's Cycles materials are rewired to image colour + alpha, normals bent upward (`OWN` 0.35, else upright cards lit edge-on go black), images squared to 512 px (thin blade strips kept only 25–42 px across and vanished in the mips) and colour bled under the cut-out. 40 props, 23 textures, 730 KB.
+- `scene/Meadow.tsx` replaces `Tillers.tsx`: props instanced over every lawn, clear of the flower carpets, v2 only. The pack's size per setting (particle size × hair length) × 0.32 m per unit; cut grass at 80 clumps/m², the rest at the pack's count ratios; cut-out at 0.3. 120 clumps/m² at 0.35 measured 46.7 ms/frame (possibly during loading); 80 at 0.32 measured 19.2 ms. The pack's cut grass props are mostly single blades, so the lawn reads as stubble over the turf photo, not the pack's dense field (thousands per plane).
+
+## 2026-12-05 — Soil under the meadow, dense grass near the walker
+
+- Planter beds' ground is now ambientCG Ground072 (`soil` in scripts/pbr.ts, CC0, 1.75 m) via `lawn()` in rendering/sward.ts; the turf photo set and `scripts/turf.ts` (`textures:turf`) are removed.
+- `scene/Meadow.tsx`: a sparse layer of all four settings on every bed (40 cut clumps/m²), plus a dense cut-grass layer (2000/m², 10× the previous near density) built per bed only when the walker comes within `NEAR` (6 m) of a bed's end and freed past `NEAR + LEAVE`. Built lazily because all beds dense would be ~3.6M instances (~230 MB of matrices). `plant()` no longer copies its matrix lists per sprout (was quadratic).
+- Measured: 120/m² far + 2000/m² within 12 m: 98 ms/frame; 40 far + 2000 within 6 m: 74 ms/frame (37 ms at 40 + 200 within 25 m). Too slow; open question in CONTEXT.md.
+
+## 2026-12-05 — Rendering pipeline page (/pipeline/)
+
+- Goal: the optics panel and the shader graph (G) in a window of their own, off the street.
+- `pipeline/index.html` → `src/pipeline.tsx` → `PipelinePage.tsx`: the panel (`Rheostat`, now placeable in a container) down the left, the graph (`ShaderGraphView.tsx`, split out of `ShaderGraph.tsx`) filling the rest. Added to the Vite build inputs; `/pipeline` redirects to `/pipeline/` in dev.
+- `rendering/opticsLink.ts`: a BroadcastChannel joins the two tabs (same origin, so same port). The page says hello every second and sends TUNING on each edit; the street answers a new page with its TUNING, applies edits live, sends the laid-out graph of each click, and hides its own panel and graph while the page is open (gone 3 s → shown again).
+- The graph now refits once its boxes are measured and when its window is shown (`Refit`): one that arrived in a background tab was left zoomed into a corner.
+
+## 2026-12-05 — Dirt strips with three-colour Ixora
+
+- The pink flower carpet down each bougainvillea bed is now a strip of bare earth (`DirtStrip` in scene/Greenery.tsx): the soil scan in v2, an earth wash in the ink look. The meadow already keeps its grass 0.8 m clear of it. The `carpet` flower texture tile is removed from scene/textures.ts.
+- `scripts/ixora.ts` takes a bloom colour (`red`, `yellow`, `purple`): red still writes `ixora.glb` byte-identical; the others write `ixora-yellow.glb` and `ixora-purple.glb`. New species `ixoraYellow` (黄龙船花) and `ixoraPurple` (紫龙船花), 1.0–1.4 m like the red.
+- street/greenery.ts: an Ixora on the strip halfway (`STRIP_GAP` 1.1 m) between blossom mounds, colour, size and turn by hash so every seeded draw is unchanged: 35 red, 19 yellow, 33 purple on the strips (plus the 13 red beside them as before).
+
+## 2026-12-05 — prompts.json folded into prompts.ts
+
+- The user deleted `src/street/prompts.json`; the objectives, hints and game-over text it held are now a constant in `street/prompts.ts`, word for word, so the agenda, teardown and game-over screens are unchanged.
+
+## 2026-12-05 — Prompts removed
+
+- At the user's request, every prompt is gone: the objective banner (`Agenda.tsx`, `street/agenda.ts`, `agenda.css`), the game-over screen (`Gameover.tsx`), the teardown hints, and `street/prompts.ts` that held their words.
+- `Teardown.tsx` now shows only the green bar and its `hold E` key, and only when a phone can be torn down (screw set held, room for the parts). Salience ranks `broke`, `hint` and `objective` removed.
+- The game controller still has its `gameover` phase and `restart()`; with the burn rate paused it is unreachable, and nothing is drawn for it now. Tests for the agenda and the prompt names removed (215 → 213).
+
+## 2026-12-05 — The world's placed things, editable in Blender
+
+- `src/street/world.json` (+ `world.ts`, `WORLD`): a snapshot of every stationary thing that is not OpenStreetMap data — 22 beds, 11 dirt strips, 395 plants, canal and lake outlines and copings, 2 bridges, 3 seats, 3 boat stations, 87 shop bays, 10 zipline spans, 18 solar rows, 5 shacks, 10 guards' posts, 23 chairs, the PSA post, the flautist. Written by `scripts/worldSnapshot.ts` (`pnpm world:snapshot`), which runs the placers exactly as the game did at load (inside the torus cell, 5 m seam margin on roofs).
+- The game reads only the snapshot: Greenery, Scene (spans, water, PSA, flautist), rooftops (now a constant `ROOFTOPS`), Shops, the fence system, store speakers, Soundscape, Flautist, physics/relief, crowd and pavement. Shop bays store their building and paving by OSM id and are joined back by `bays(street)`. The placers stay, as generators and under test.
+- `pnpm world:blend` builds `blender/world.blend` (git-ignored working copy): OSM buildings (wire) and paving as unselectable reference; plants as instances of their GLB models normalised to 1 m; beds, bays, bridges, solar rows and shacks as boxes; seats, boats, guards, chairs, PSA and flautist as arrows; strips, basins, banks and spans as curves. Each object carries its record, its order and its built pose as custom properties.
+- `pnpm world:read` writes world.json back. Mapping lives in TypeScript (`worldObjects.ts` out, `worldRecords.ts` back, tested in `tests/worldRoundTrip.test.ts`); `worldBlend.py` only makes and dumps objects. Unmoved objects keep their records byte-for-byte (Blender holds single precision); order is kept so shop signs and doors stay with their bays; a duplicate is a new record, a deleted object is gone; a moved solar row carries its mast foot and battery.
+- Verified: build → read is byte-identical; a headless edit (plant moved 3 m, shack duplicated, chair deleted) changed exactly those records.

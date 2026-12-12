@@ -15,7 +15,7 @@ function tile(name: string, across: number, up: number): Texture {
   texture.colorSpace = SRGBColorSpace
   texture.anisotropy = 8
   texture.repeat.set(across, up)
-  // Line art: the photoreal optics drop it rather than light its ink as paint.
+  // Line art: the v2 optics drop it rather than light its ink as paint.
   texture.userData.inked = true
   return texture
 }
@@ -30,8 +30,6 @@ export const TEXTURE = {
   glass: tile('glass', PER_METRE, PER_METRE),
   /** blossom balls: a sphere's UVs span twice as far around as up */
   blossom: tile('flowers', 2, 1),
-  /** flower carpet: ribbon UVs run in ribbon-widths along the strip */
-  carpet: tile('flowers', 0.5, 1),
   /** planter lawns: the same boxes, seen mostly from above */
   lawn: tile('grass', 6, 1.5),
 }

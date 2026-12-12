@@ -2,6 +2,7 @@
  * Where the ten rooftop security guards stand or sit, what they wear, and the
  * plastic chairs littered round them, some knocked over. No three.js.
  */
+import { CHROMA } from '../chroma/gamut.ts'
 import { look, type Look } from './crowdDemographics.ts'
 import { surface } from './buildingSections.ts'
 import { fits, plantRoom, rectangle } from './plotter.ts'
@@ -21,9 +22,9 @@ const BODY = 1.2 // m square kept clear for a guard and their chair
 const TRIES = 60
 
 // Shenzhen property-management security: a dark uniform, a peaked cap of the same cloth.
-const UNIFORMS = ['#1f2a44', '#22252b', '#2b3550']
+const UNIFORMS = CHROMA.posts.uniforms
 // Moulded plastic: red and blue stools-with-backs, the white garden chair.
-const PLASTIC = ['#c0392b', '#2f6fb0', '#f1efe8', '#f1efe8', '#3f8f5a']
+const PLASTIC = CHROMA.posts.plastic
 
 export interface Post {
   look: Look

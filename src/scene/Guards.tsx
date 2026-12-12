@@ -10,6 +10,7 @@ import { SEAT } from './Chairs.tsx'
 import { Cutout } from './Cutout.tsx'
 import { Paint } from '../rendering/Paint.tsx'
 import { Shout } from './Shout.tsx'
+import { CHROMA } from '../chroma/gamut.ts'
 
 const BUBBLE = 1.95 // figure metres over the soles: clear of the cap
 // Figure metres: the left hand (+y) as Cutout hangs it; sitting lowers it with the children.
@@ -35,7 +36,7 @@ function Smoke() {
     <group key={i} ref={(g) => void (puffs.current[i] = g)}>
       <mesh>
         <icosahedronGeometry args={[1, 1]} />
-        <Paint color="#d9dcdf" />
+        <Paint color={CHROMA.guards.smoke} />
       </mesh>
     </group>
   ))
@@ -48,11 +49,11 @@ function Cigarette() {
     <group position={[x + 0.06, y, z]}>
       <mesh rotation-z={Math.PI / 2}>
         <cylinderGeometry args={[0.018, 0.018, 0.16, 6]} />
-        <Paint color="#f4f1e8" />
+        <Paint color={CHROMA.guards.paper} />
       </mesh>
       <mesh position-x={0.085}>
         <sphereGeometry args={[0.022, 6, 4]} />
-        <meshBasicMaterial color="#ff6a1a" toneMapped={false} />
+        <meshBasicMaterial color={CHROMA.guards.ember} toneMapped={false} />
       </mesh>
       <group position-x={0.085}>
         <Smoke />

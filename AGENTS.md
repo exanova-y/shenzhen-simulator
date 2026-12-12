@@ -15,7 +15,7 @@ First, reduce complexity by minimizing these three variables:
 - Human will write to AGENT.md, DESIGN.md mostly for notes, and README.md
 - Humans use the port 5173. 
 - Agents: README.md, CHANGELOG.md, CONTEXT.md. Agents are free to spin up subagents
-- Any agent handling long tasks should spin up subagents and have them leave comments on their work when they pass it along each other
+- Any agent handling long tasks should spin up 3 - 5 subagents and have them leave comments on their work when they pass it along each other
 
 ## Heuristics
 - Include a tree of the files in readme per the directory for easy parsing
@@ -24,6 +24,10 @@ First, reduce complexity by minimizing these three variables:
 - Current state in README.md. Include screenshots. be creative!
 - As your context gets filled up, record changes made to CHANGELOG.md. add takeaways, theoretical considerations or future questions to CONTEXT.md. Record in this format: initial state, goal state, obstacle, scale.
 - When picking new tools, compare possible tools by features, complexity, community size and date published
+
+## deploy
+
+Deploy to adiabatic.garden/walk & adiabatic.garden/walkv2
 
 ## Typescript and Python
 

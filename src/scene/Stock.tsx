@@ -3,7 +3,8 @@ import { Matrix4 } from 'three'
 import type { Shack } from '../street/shacks.ts'
 import { Batch } from './Batch.tsx'
 import { Paint } from '../rendering/Paint.tsx'
-import { PIGMENT } from '../rendering/pigment.ts'
+import { PIGMENT } from '../chroma/palette.ts'
+import { CHROMA } from '../chroma/gamut.ts'
 import { label } from './placard.ts'
 import { boards, crtScreen } from './salvage.ts'
 import {
@@ -34,7 +35,7 @@ function Labels({ shacks }: { shacks: Shack[] }) {
             rotation-x={UPRIGHT}
           >
             <planeGeometry args={[0.24, 0.12]} />
-            <Paint color="#ffffff" map={label(line.zh, line.en)} />
+            <Paint color={CHROMA.stock.label} map={label(line.zh, line.en)} />
           </mesh>
         ))}
     </group>
@@ -54,17 +55,17 @@ export function Stock({ shacks }: { shacks: Shack[] }) {
       </Batch>
       <Batch items={load.cartons} castShadow>
         <boxGeometry args={CARTON} />
-        <Paint color="#ffffff" />
+        <Paint color={CHROMA.stock.carton} />
       </Batch>
       {load.slabs.map((items, k) => (
         <Batch key={k} items={items}>
           <boxGeometry args={SLAB} />
-          <Paint color="#ffffff" map={faces[k]} />
+          <Paint color={CHROMA.stock.board} map={faces[k]} />
         </Batch>
       ))}
       <Batch items={load.screens} castShadow>
         <boxGeometry args={SCREEN} />
-        <Paint color="#d8cfb8" />
+        <Paint color={CHROMA.stock.monitorCase} />
       </Batch>
       {/* The glass, a plane just proud of each casing's front. */}
       <Batch
@@ -77,7 +78,7 @@ export function Stock({ shacks }: { shacks: Shack[] }) {
         }))}
       >
         <planeGeometry args={[SCREEN[0] - 0.06, SCREEN[2] - 0.06]} />
-        <Paint color="#ffffff" map={crtScreen()} />
+        <Paint color={CHROMA.stock.screen} map={crtScreen()} />
       </Batch>
     </group>
   )

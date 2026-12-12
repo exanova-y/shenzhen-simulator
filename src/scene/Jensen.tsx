@@ -13,10 +13,11 @@ import { Nod } from './JensenNod.tsx'
 import { Paint } from '../rendering/Paint.tsx'
 import { sightOf, toStreet } from './sight.ts'
 import { Speech } from './Speech.tsx'
+import { CHROMA } from '../chroma/gamut.ts'
 
-const SKIN = '#f0c8a0'
-const HAIR = '#cfcfcc'
-const INK = '#15161a'
+const SKIN = CHROMA.jensen.skin
+const HAIR = CHROMA.jensen.hair
+const INK = CHROMA.jensen.ink
 
 // Cylinders are built along y; the scene's up axis is z.
 const UPRIGHT = Math.PI / 2
@@ -75,7 +76,7 @@ export function Jensen() {
           </mesh>
           <mesh position={[0, y, 0.17]}>
             <boxGeometry args={[0.2, 0.2, 0.2]} />
-            <Paint color="#24252c" />
+            <Paint color={CHROMA.jensen.shoe} />
           </mesh>
         </group>
       ))}
@@ -95,11 +96,11 @@ export function Jensen() {
       <group ref={card} position={CARD}>
         <mesh>
           <boxGeometry args={[0.07, 0.42, 0.2]} />
-          <Paint color="#2b2d31" />
+          <Paint color={CHROMA.jensen.cardBoard} />
         </mesh>
         <mesh position={[0.04, 0, 0]}>
           <boxGeometry args={[0.02, 0.36, 0.14]} />
-          <Paint color="#76b900" />
+          <Paint color={CHROMA.jensen.cardPlate} />
         </mesh>
         {[-0.09, 0.09].map((y) => (
           <mesh key={y} position={[0.055, y, 0]} rotation-z={UPRIGHT}>
@@ -131,7 +132,7 @@ export function Jensen() {
             <group key={y} position={[0.33, y, 1.2]}>
               <mesh scale={[0.05, 0.11, 0.12]}>
                 <icosahedronGeometry args={[1, 2]} />
-                <Paint color="#ffffff" />
+                <Paint color={CHROMA.jensen.eyeWhite} />
               </mesh>
               <mesh position={[0.045, -Math.sign(y) * 0.03, 0]}>
                 <icosahedronGeometry args={[0.02, 1]} />
@@ -148,7 +149,7 @@ export function Jensen() {
               </mesh>
               <mesh position={[0.02, 0, 0.17]} rotation-x={Math.sign(y) * 0.18}>
                 <boxGeometry args={[0.03, 0.15, 0.022]} />
-                <Paint color="#8b8b88" />
+                <Paint color={CHROMA.jensen.brow} />
               </mesh>
             </group>
           ))}

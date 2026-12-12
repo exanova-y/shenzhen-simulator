@@ -1,8 +1,9 @@
 // Speech bubbles drawn on a canvas: the art shared by scripted talk (Speech) and shouts (Shout).
 import { CanvasTexture, DoubleSide, MeshBasicMaterial, SRGBColorSpace } from 'three'
 import type { Material, Texture } from 'three'
+import { CHROMA } from '../chroma/gamut.ts'
 
-const INK = '#15161a'
+const INK = CHROMA.bubble.outline
 export const WIDTH = 512 // canvas pixels
 const PAD = 28
 const LEADING = 40
@@ -34,7 +35,7 @@ export function draw(text: string): { texture: CanvasTexture; aspect: number } {
   const body = PAD * 2 + lines.length * LEADING
   canvas.width = WIDTH
   canvas.height = body + TAIL
-  pen.fillStyle = '#fffdf6'
+  pen.fillStyle = CHROMA.bubble.paper
   pen.strokeStyle = INK
   pen.lineWidth = 6
   pen.beginPath()

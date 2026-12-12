@@ -3,23 +3,30 @@ import { CanvasTexture, SRGBColorSpace } from 'three'
 import type { Look } from '../street/crowdDemographics.ts'
 import { Cutout } from './Cutout.tsx'
 import { Paint } from '../rendering/Paint.tsx'
+import { CHROMA } from '../chroma/gamut.ts'
 
 const LOOK: Look = {
   origin: 'indian',
-  skin: '#b9794f',
+  skin: CHROMA.yudhister.skin,
   hair: 'long',
-  hairColor: '#17120f',
+  hairColor: CHROMA.yudhister.hair,
   // Down to the hem of his sweater: the long model alone stops at the jaw.
   hairFall: 0.53,
   tracks: true,
   watchful: true,
-  top: '#2f6f6a',
-  bottom: '#2a2d36',
+  top: CHROMA.yudhister.shirt,
+  bottom: CHROMA.yudhister.trousers,
   stature: 1,
 }
 
 const COVER = { width: 0.34, height: 0.46, thickness: 0.09 }
-const WAKE = { width: 0.26, height: 0.39, thickness: 0.07, cloth: '#2f5a3a', letters: '#efe3bf' }
+const WAKE = {
+  width: 0.26,
+  height: 0.39,
+  thickness: 0.07,
+  cloth: CHROMA.yudhister.wakeCloth,
+  letters: CHROMA.yudhister.wakeLetters,
+}
 
 /** The cover of Grothendieck's Récoltes et Semailles, lettered by hand. */
 function recoltes(): CanvasTexture {
@@ -28,16 +35,16 @@ function recoltes(): CanvasTexture {
   canvas.height = 400
   const pen = canvas.getContext('2d')
   if (pen) {
-    pen.fillStyle = '#f3ead2'
+    pen.fillStyle = CHROMA.yudhister.recoltesPaper
     pen.fillRect(0, 0, canvas.width, canvas.height)
-    pen.strokeStyle = '#7a2e22'
+    pen.strokeStyle = CHROMA.yudhister.recoltesInk
     pen.lineWidth = 6
     pen.strokeRect(14, 14, canvas.width - 28, canvas.height - 28)
-    pen.fillStyle = '#7a2e22'
+    pen.fillStyle = CHROMA.yudhister.recoltesInk
     pen.textAlign = 'center'
     pen.font = 'bold 44px Georgia, serif'
     ;['RÉCOLTES', 'ET', 'SEMAILLES'].forEach((word, i) => pen.fillText(word, 148, 120 + i * 56))
-    pen.fillStyle = '#2a2a2a'
+    pen.fillStyle = CHROMA.yudhister.recoltesAuthor
     pen.font = 'italic 24px Georgia, serif'
     pen.fillText('A. Grothendieck', 148, 330)
   }
@@ -95,7 +102,7 @@ function Book({ size, body, cover, position }: BookProps) {
         <group key={turn} rotation-z={turn}>
           <mesh position={[0, -size.thickness / 2 - 0.003, 0]} rotation-x={Math.PI / 2}>
             <planeGeometry args={[size.width, size.height]} />
-            <Paint color="#ffffff" map={cover} />
+            <Paint color={CHROMA.yudhister.coverTint} map={cover} />
           </mesh>
         </group>
       ))}
@@ -112,7 +119,12 @@ export function Yudhister() {
   const covers = useMemo(() => ({ recoltes: recoltes(), wake: wake() }), [])
   return (
     <Cutout look={LOOK} seated speaker="yudhister">
-      <Book size={COVER} body="#f3ead2" cover={covers.recoltes} position={[0.16, -0.46, 0.52]} />
+      <Book
+        size={COVER}
+        body={CHROMA.yudhister.recoltesPaper}
+        cover={covers.recoltes}
+        position={[0.16, -0.46, 0.52]}
+      />
       {/* Smaller, and held a little lower, as a paperback is. */}
       <Book size={WAKE} body={WAKE.cloth} cover={covers.wake} position={[0.16, 0.45, 0.47]} />
     </Cutout>

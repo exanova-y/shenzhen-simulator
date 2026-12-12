@@ -1,7 +1,10 @@
-import { Box3, Frustum, Matrix4, Vector3 } from 'three'
+import { Box3, Frustum, Matrix4, Vector2, Vector3 } from 'three'
 import type { Camera, Scene, WebGLRenderer } from 'three'
-import { corners, images, type Cell } from '../physics/index.ts'
+import { corners, images, steps, type Cell } from '../physics/index.ts'
+import { variantAt } from '../street/alternation.ts'
 import { castShadows, drawnAt, inView, show, survey } from './cull.ts'
+import { focal } from './girth.ts'
+import { present } from './variants.ts'
 
 // Taller than the tallest tower, so a copy whose only visible part is a roof is still drawn.
 const CEILING = 400
@@ -12,6 +15,7 @@ const drawn = new Box3()
 const point = new Vector3()
 const frustum = new Frustum()
 const viewProjection = new Matrix4()
+const buffer = new Vector2()
 const toWorld = ([x, y]: [number, number]) => new Vector3(x, 0, -y)
 
 /**
@@ -69,6 +73,8 @@ export function tile(
 ): Tiling {
   // One pass over the scene's matrices serves every render of the frame.
   const { matrixWorldAutoUpdate } = scene
+  // Both streets on show while stock is taken, so either can be drawn in any copy.
+  present('both')
   scene.updateMatrixWorld()
   scene.matrixWorldAutoUpdate = false
   const census = survey(scene)
@@ -84,7 +90,9 @@ export function tile(
     camera.position.copy(eye)
     camera.updateMatrixWorld()
   }
-  const views: { eye: Vector3; shown: Uint8Array }[] = []
+  const pixels = focal(camera, gl.getDrawingBufferSize(buffer).y)
+  const views: { eye: Vector3; shown: Uint8Array; ahead: number }[] = []
+  const counted = steps()
   images(cell).forEach(([east, north], i) => {
     const eye = new Vector3(stood.x - east, stood.y, stood.z + north)
     stand(eye)
@@ -94,7 +102,8 @@ export function tile(
       const box = bentBox(ring, eye, axis)
       if (box.distanceToPoint(eye) > reach || !frustum.intersectsBox(box)) return
     }
-    views.push({ eye, shown: inView(census, eye, frustum, axis, reach) })
+    const shown = inView(census, eye, frustum, axis, reach, pixels)
+    views.push({ eye, shown, ahead: counted[i][1] })
   })
   stand(stood)
 
@@ -106,9 +115,10 @@ export function tile(
       // even with autoClear off, which would wipe the copies drawn before (the
       // normal pass uses one). The first render lays it down.
       const { background } = scene
-      views.forEach(({ eye, shown }, i) => {
+      views.forEach(({ eye, shown, ahead }, i) => {
         stand(eye)
         show(census, shown)
+        present(variantAt(ahead))
         gl.render(scene, camera)
         if (i > 0) return
         gl.autoClear = false
@@ -116,6 +126,7 @@ export function tile(
         for (const node of census.backdrops) node.visible = false
       })
       stand(stood)
+      present(variantAt(0))
       for (const node of census.backdrops) node.visible = true
       scene.background = background
       gl.autoClear = autoClear

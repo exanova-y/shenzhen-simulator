@@ -5,8 +5,9 @@ import type { Speaker } from '../street/timeline.ts'
 import { Articulation } from './FlautistArticulations.tsx'
 import { EYE_GAP, MOUTH, skin } from './figure.ts'
 import { Paint } from '../rendering/Paint.tsx'
+import { CHROMA } from '../chroma/gamut.ts'
 
-const INK = '#15161a'
+const INK = CHROMA.expression.ink
 const SIDES = [-1, 1] as const
 // Most fringes come down to the top of the eyes, leaving no forehead, and a
 // dark brow on dark hair vanishes. So brows sit on the eyes' upper rim instead,
@@ -149,7 +150,7 @@ export function Expression({ look, speaker }: { look: Look; speaker?: Speaker })
                   <sphereGeometry
                     args={[1, 16, 8, 0, Math.PI * 2, 0, Math.acos(1 - 2 * face.lid)]}
                   />
-                  <Paint color={look.skin} />
+                  <Paint color={look.skin} skin />
                 </mesh>
               )}
             </group>

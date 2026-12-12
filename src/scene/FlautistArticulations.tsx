@@ -7,8 +7,9 @@ import type { Speaker } from '../street/timeline.ts'
 import { said } from '../street/voice.ts'
 import { MOUTH, skin } from './figure.ts'
 import { Paint } from '../rendering/Paint.tsx'
+import { CHROMA } from '../chroma/gamut.ts'
 
-const INK = '#15161a'
+const INK = CHROMA.flautistArticulations.ink
 const VOWELS = /[aeiouy]/i
 const LETTER = /[a-z]/i
 // How far the jaw drops for each kind of sound, as a fraction of fully open.

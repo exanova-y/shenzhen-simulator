@@ -1,6 +1,7 @@
 import { Vector3 } from 'three'
 import { float, luminance, mix, saturation, smoothstep, uniform } from 'three/tsl'
 import type { Node } from 'three/webgpu'
+import { TUNING } from './tuning.ts'
 
 /**
  * One colour grade over the whole frame, applied to scene-linear light before
@@ -10,16 +11,18 @@ import type { Node } from 'three/webgpu'
  * composite to give away.
  *
  * Uniforms, so the developer panel or a weather change can move them live.
+ * They start at TUNING.grade, which Pipeline.tsx copies in again every frame.
  */
+const { exposure, warmth, contrast, saturation: chroma, shadeCool } = TUNING.grade
 export const GRADE = {
-  exposure: uniform(1.0),
+  exposure: uniform(exposure),
   /** RGB gains for white balance: slightly warm sun on a cool, hazy fill */
-  balance: uniform(new Vector3(1.03, 1.0, 0.96)),
+  balance: uniform(new Vector3(1 + warmth, 1, 1 - warmth)),
   /** about mid-grey, in log2 stops; >1 steepens */
-  contrast: uniform(1.08),
-  saturation: uniform(0.92),
+  contrast: uniform(contrast),
+  saturation: uniform(chroma),
   /** tint multiplied into the shadows only: smoggy cyan, as in Shenzhen street photography */
-  shade: uniform(new Vector3(0.94, 1.0, 1.04)),
+  shade: uniform(new Vector3(1 - shadeCool, 1, 1 + shadeCool)),
 }
 
 const MID_GREY = 0.18

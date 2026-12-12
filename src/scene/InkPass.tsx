@@ -12,12 +12,15 @@ import {
   Vector2,
   WebGLRenderTarget,
 } from 'three'
+import type { Object3D } from 'three'
 import { HORIZON, type Cell } from '../physics/index.ts'
 import { curve, curveAll, flattenAll, setBend } from './curvature.ts'
+import { present } from './variants.ts'
+import { variantAt } from '../street/alternation.ts'
 import { tile } from './images.ts'
 import { refineAll } from './refine.ts'
 import { fragment, vertex } from './ink.glsl.ts'
-import { PIGMENT } from '../rendering/pigment.ts'
+import { PIGMENT } from '../chroma/palette.ts'
 import { frameCost } from '../rendering/frameCost.ts'
 
 // Line half-width in CSS pixels; multiplied by the device pixel ratio.
@@ -110,13 +113,22 @@ export function InkPass({ cell }: InkPassProps) {
 
     gl.setRenderTarget(pass.paint)
     const torus = cell && tile(gl, scene, camera, cell, HORIZON.far)
+    // Off the torus only the walker's own street is drawn (tile() picks one per copy).
+    if (!torus) present(variantAt(0))
     const draw = () => (torus ? torus.draw() : gl.render(scene, camera))
     draw()
 
     // Swapped mesh by mesh rather than with scene.overrideMaterial, because
     // leaf cards need their own cut-out version (see models.ts).
     const painted: [Mesh, Mesh['material']][] = []
+    // A hairline (girth.ts) is already the line it stands for; traced too, its one pixel gives
+    // the edge test a broken trail, the dashes it replaced. It is left out of the normals.
+    const strokes: Object3D[] = []
     scene.traverse((node) => {
+      if (node.userData.hairline && node.visible) {
+        strokes.push(node)
+        node.visible = false
+      }
       const mesh = node as Mesh
       if (!mesh.isMesh) return
       painted.push([mesh, mesh.material])
@@ -129,6 +141,7 @@ export function InkPass({ cell }: InkPassProps) {
     torus?.done()
     scene.background = background
     for (const [mesh, material] of painted) mesh.material = material
+    for (const node of strokes) node.visible = true
 
     if (torus) {
       if (!pass.heavens.children.length) {

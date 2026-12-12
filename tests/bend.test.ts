@@ -1,7 +1,7 @@
 // The curved torus's shape: run with `pnpm test`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { bend, CURVATURE } from '../src/physics/bend.ts'
+import { bend, CURVATURE, inhabit } from '../src/physics/bend.ts'
 
 test('the viewer and what stands over them are not moved', () => {
   assert.deepEqual(bend([0, 0, 0]), [0, 0, 0])
@@ -68,4 +68,22 @@ test('bending never stretches: a ball round a thing still holds it once bent', (
           worst = Math.max(worst, bent / flat)
         }
   assert.ok(worst < 1.01, `stretched by ${worst}`)
+})
+
+test("the O'Neill cylinder: the mall stays straight, the ground climbs across it", () => {
+  inhabit('oneill')
+  try {
+    const [along, , up] = bend([150, 0, 0])
+    assert.equal(along, 150)
+    assert.equal(up, 0)
+    assert.deepEqual(bend([0, 0, 30]), [0, 0, 30])
+    const [, across, rise] = bend([0, 40, 0])
+    assert.ok(Math.abs(rise - 40 ** 2 / (2 * CURVATURE.across)) < 0.2, `${rise}`)
+    assert.ok(across < 40)
+    // A quarter turn across stands the street on its side, a wall the height of the radius.
+    const [, side, wall] = bend([0, (Math.PI / 2) * CURVATURE.across, 0])
+    assert.ok(Math.abs(side - CURVATURE.across) < 1e-6 && Math.abs(wall - CURVATURE.across) < 1e-6)
+  } finally {
+    inhabit('torus')
+  }
 })

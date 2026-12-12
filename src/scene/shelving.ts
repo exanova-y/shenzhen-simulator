@@ -4,6 +4,7 @@ import { Euler, Matrix4, Quaternion, Vector3 } from 'three'
 import { YARDS, type Yard } from '../street/scrapyard.ts'
 import { FITTINGS, SHACK, type Shack } from '../street/shacks.ts'
 import type { Placement } from './Batch.tsx'
+import { CHROMA } from '../chroma/gamut.ts'
 
 export type Triple = [number, number, number]
 /** How a line of stock is drawn: tubes and panels as screens, boards stood on edge, the rest boxed. */
@@ -87,7 +88,7 @@ function fill(
             y,
             z + CARTON[2] * (h + 0.5),
           ]),
-          color: h % 2 ? '#c9a46c' : tint,
+          color: h % 2 ? CHROMA.shelving.kraft : tint,
         })
   }
 }

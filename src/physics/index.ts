@@ -7,11 +7,14 @@
  */
 export { loadFactor } from './aerofoil.ts'
 export type { Glide } from './aerofoil.ts'
-export { CORE, CURVATURE, HALF_TURN, bend } from './bend.ts'
+export { CORE, CURVATURE, HALF_TURN, bend, inhabit, unbend } from './bend.ts'
+export type { Habitat } from './bend.ts'
 export { boresight, intercept } from './boresight.ts'
 export type { Sight, Vector } from './boresight.ts'
 export { climb } from './climb.ts'
 export { Relief } from './collision.ts'
+export { decked, paved, planked } from './footing.ts'
+export type { Footing } from './footing.ts'
 export { WING, commute, commuters } from './commute.ts'
 export type { Commuter } from './commute.ts'
 export { keepClear } from './contact.ts'
@@ -22,6 +25,9 @@ export { DOORWAY, furniture, sentinels, walls as shackWalls, within } from './en
 export { fold, instruments, meter, settle, soar, wingTap } from './flight.ts'
 export { Gait, RUN_BPM, WALK_BPM } from './gait.ts'
 export { HORIZON } from './horizon.ts'
+export { beacon, home, launch } from './homing.ts'
+export { sight } from './sightline.ts'
+export type { Homing } from './homing.ts'
 export { wobble } from './jolt.ts'
 export { DoubleTap, grounded, jump, stepVertical, toggleFlight } from './motion.ts'
 export type { Vertical } from './motion.ts'
@@ -36,6 +42,8 @@ export {
   corners,
   image,
   images,
+  seamsAlong,
+  steps,
   inside,
   locate,
   torus,

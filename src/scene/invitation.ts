@@ -1,10 +1,12 @@
 import { CanvasTexture, SRGBColorSpace } from 'three'
-import { PIGMENT } from '../rendering/pigment.ts'
+import { PIGMENT } from '../chroma/palette.ts'
+import { CHROMA } from '../chroma/gamut.ts'
 
 /** The board's proportions in metres; the canvas keeps the same ratio. */
 export const BOARD = { width: 2.4, height: 1.5 }
 const SCALE = 320 // px per metre
 const INK = PIGMENT.ink
+const RIDER = CHROMA.invitation
 
 /** A cutout executive hanging from a trolley bar by both hands, centred on x, bar at y. */
 function rider(c: CanvasRenderingContext2D, x: number, y: number): void {
@@ -30,10 +32,10 @@ function rider(c: CanvasRenderingContext2D, x: number, y: number): void {
     c.stroke()
   }
   // Arms first, so the head overlaps them as on the figure.
-  for (const side of [-1, 1]) part('#f6f5f0', () => c.rect(x + side * 78 - 13, y, 26, 190))
-  for (const side of [-1, 1]) part('#f0c8a0', () => c.arc(x + side * 78, y, 17, 0, Math.PI * 2))
-  for (const side of [-1, 1]) part('#2b3247', () => c.rect(x + side * 26 - 20, y + 268, 40, 46))
-  part('#f6f5f0', () => {
+  for (const side of [-1, 1]) part(RIDER.shirt, () => c.rect(x + side * 78 - 13, y, 26, 190))
+  for (const side of [-1, 1]) part(RIDER.skin, () => c.arc(x + side * 78, y, 17, 0, Math.PI * 2))
+  for (const side of [-1, 1]) part(RIDER.shoes, () => c.rect(x + side * 26 - 20, y + 268, 40, 46))
+  part(RIDER.shirt, () => {
     c.moveTo(x - 48, y + 172)
     c.lineTo(x + 48, y + 172)
     c.lineTo(x + 62, y + 272)
@@ -48,11 +50,11 @@ function rider(c: CanvasRenderingContext2D, x: number, y: number): void {
     c.lineTo(x - 14, y + 246)
     c.closePath()
   })
-  part('#f0c8a0', () => c.ellipse(x, y + 112, 78, 70, 0, 0, Math.PI * 2))
+  part(RIDER.skin, () => c.ellipse(x, y + 112, 78, 70, 0, 0, Math.PI * 2))
   // Parted hair, touching eyes and a wide smile.
-  part('#1c1a1a', () => c.ellipse(x, y + 84, 80, 44, 0, Math.PI, 0))
+  part(RIDER.hair, () => c.ellipse(x, y + 84, 80, 44, 0, Math.PI, 0))
   for (const side of [-1, 1]) {
-    part('#ffffff', () => c.arc(x + side * 19, y + 110, 19, 0, Math.PI * 2))
+    part(RIDER.eyeWhite, () => c.arc(x + side * 19, y + 110, 19, 0, Math.PI * 2))
     part(INK, () => c.arc(x + side * 13, y + 112, 5, 0, Math.PI * 2))
   }
   c.beginPath()
@@ -63,7 +65,7 @@ function rider(c: CanvasRenderingContext2D, x: number, y: number): void {
 /** What the rider says, in a bubble whose tail points left at them, and the key to press. */
 function bubble(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
   c.lineWidth = 7
-  c.fillStyle = '#ffffff'
+  c.fillStyle = RIDER.bubble
   c.beginPath()
   c.roundRect(x, y, w, h, 46)
   c.moveTo(x + 4, y + h * 0.5)
@@ -96,7 +98,7 @@ export function invitation(): CanvasTexture {
   bubble(c, 370, 60, 360, 250)
   // The key that clips on, drawn as a keycap.
   c.lineWidth = 6
-  c.fillStyle = '#ffffff'
+  c.fillStyle = RIDER.keycap
   c.beginPath()
   c.roundRect(400, 356, 70, 70, 12)
   c.fill()

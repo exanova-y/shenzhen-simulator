@@ -8,7 +8,6 @@
  *   loading ──arrive──▶ playing ──out of cash──▶ gameover ──restart──▶ playing
  */
 import { GameState, type System } from './gameState.ts'
-import { agenda } from './street/agenda.ts'
 import { burn } from './street/burnRate.ts'
 import { ledger } from './street/irresponsibilityScore.ts'
 import { custody, type Situation } from './street/jensenAwareness.ts'
@@ -38,10 +37,6 @@ export const livingCosts: System<unknown> = {
 }
 
 game.on('restarted', () => burn.restart())
-game.on('restarted', () => agenda.restart())
-// The objective moves on with the walker's first theft from Jensen and first sale (agenda.ts).
-game.on('stole', ({ item }) => item === 'gpu' && agenda.reach(1))
-game.on('sold', () => agenda.reach(2))
 
 burn.subscribe(() => {
   if (burn.broke) game.transition('gameover')

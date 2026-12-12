@@ -16,10 +16,13 @@ The help panel (H). Edit freely: it is ordinary Markdown.
 
 ### *Controls*
 
-Similar to minecraft, you can use WASD to walk and WW to run. Use arrow keys or mouse to look around. To fly, double space. Space to jump. While flying, Space rises and Shift or S sinks; you can glide with Shift.
+Similar to minecraft, you can use WASD to walk and WW to run. Use arrow keys or mouse to look around. Space to jump. To fly, double space. While flying, Space rises and Shift or S sinks. 
 
-Your pockets hold 8 kinds of thing. Pick what is in your hand with 1–8 or the mouse wheel: it shows in the bottom-right corner.
-
+Unintuitive navigation & the fun stuff:
+- The world is an O'Neill cylinder
+- The electronics market may be flooded with water in the future, and manifest as a floating village of vendors as a machinic swamp (in progress)
+- bio-inspired and soft robots interact with each other in the machinic garden
+- You can glide with Shift Space
 
 ### *Some irresponsible things to do (more to be discovered in simulation)*
 
@@ -37,7 +40,7 @@ Your pockets hold 8 kinds of thing. Pick what is in your hand with 1–8 or the 
 
 Every minute without mischief takes off 5 points.
 
-You arrive with ¥200. Living here costs ¥45 a day, and a day passes every 2 minutes: run out of cash and Shenzhen is over for you.
+You arrive with ¥200.
 
 ### Features
 - Huaqiangbei with a river

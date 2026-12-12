@@ -1,7 +1,7 @@
 /**
  * The inventory as a hotbar: SLOTS slots, one kind of thing to a slot (counts
  * stack), and one slot in the hand. What fills the selected slot is what the
- * walker holds, drawn in the bottom-right corner (Held.tsx). Picked with 1–8
+ * walker holds (no longer drawn on screen). Picked with 1–8
  * or the mouse wheel. No three.js.
  */
 import { ITEMS, type Item, type Stock } from './economics.ts'

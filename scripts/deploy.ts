@@ -11,7 +11,10 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = fileURLToPath(new URL('..', import.meta.url))
 const GARDEN = join(HERE, '..', 'garden')
-const TARGET = join(GARDEN, 'walk')
+// The garden folder, and so the URL path, to publish into: `--slot=walkv2` serves a second copy at
+// /walkv2/ beside /walk/. Each slot needs its own passthrough line in the garden's .eleventy.js.
+const SLOT = process.argv.find((arg) => arg.startsWith('--slot='))?.slice(7) || 'walk'
+const TARGET = join(GARDEN, SLOT)
 const DIST = join(HERE, 'dist')
 const BRANCH = 'main' // the garden's production branch
 // Cloudflare Pages refuses any single file over 25 MiB.
@@ -50,12 +53,13 @@ const branch = read('git', ['branch', '--show-current'], GARDEN)
 if (branch !== BRANCH) fail(`garden is on ${branch}, not ${BRANCH}`)
 const pending = read('git', ['status', '--porcelain'], GARDEN)
   .split('\n')
-  .filter((line) => line && !line.slice(3).startsWith('walk/'))
+  // Untracked files never enter the commit, which names the slot folder alone.
+  .filter((line) => line && !line.startsWith('??') && !line.slice(3).startsWith(`${SLOT}/`))
 if (pending.length) fail(`garden has other uncommitted changes:\n${pending.join('\n')}`)
 
 // The vite build alone, as the garden's README describes: `tsc -b` would also gate on the
 // tests, which other work in progress can leave failing without touching what ships.
-execFileSync('pnpm', ['exec', 'vite', 'build', '--base=/walk/'], {
+execFileSync('pnpm', ['exec', 'vite', 'build', `--base=/${SLOT}/`], {
   cwd: HERE,
   stdio: 'inherit',
   env: MUSIC_BASE ? { ...process.env, VITE_MUSIC_BASE: `${MUSIC_BASE}/` } : process.env,
@@ -66,20 +70,24 @@ if (heavy.length) fail(`over Cloudflare Pages' 25 MiB limit:\n${heavy.join('\n')
 rmSync(TARGET, { recursive: true, force: true })
 cpSync(DIST, TARGET, { recursive: true })
 for (const path of WITHHELD) rmSync(join(TARGET, path), { recursive: true, force: true })
-run('git', ['add', '--all', 'walk'], GARDEN)
-if (!read('git', ['status', '--porcelain', 'walk'], GARDEN)) {
-  console.log('deploy: walk/ is unchanged; nothing to publish')
+run('git', ['add', '--all', SLOT], GARDEN)
+if (!read('git', ['status', '--porcelain', SLOT], GARDEN)) {
+  console.log(`deploy: ${SLOT}/ is unchanged; nothing to publish`)
   process.exit(0)
 }
-run('git', ['diff', '--cached', '--stat', '--', 'walk'], GARDEN)
+run('git', ['diff', '--cached', '--stat', '--', SLOT], GARDEN)
 
 if (dry) {
-  console.log('deploy: dry run; walk/ is staged in the garden but not committed or pushed')
+  console.log(`deploy: dry run; ${SLOT}/ is staged in the garden but not committed or pushed`)
   process.exit(0)
 }
 // Name the source state, marked when it includes uncommitted work.
 const commit = read('git', ['rev-parse', '--short', 'HEAD'])
 const dirty = read('git', ['status', '--porcelain']) ? ' + uncommitted changes' : ''
-run('git', ['commit', '-m', `walk: publish walking-street ${commit}${dirty}`, '--', 'walk'], GARDEN)
+run(
+  'git',
+  ['commit', '-m', `${SLOT}: publish walking-street ${commit}${dirty}`, '--', SLOT],
+  GARDEN,
+)
 run('git', ['push', 'origin', BRANCH], GARDEN)
-console.log('deploy: pushed; adiabatic.garden/walk/ updates about a minute after Pages builds')
+console.log(`deploy: pushed; adiabatic.garden/${SLOT}/ updates about a minute after Pages builds`)

@@ -25,8 +25,8 @@ export const SPOKEN = Object.fromEntries(
 /**
  * Which recording each surface plays. Hard ground is the pavement step, slowed
  * a little for duller surfaces; a planter lawn is a step on grass; hedge tops
- * and tree crowns are a push through bushes. Planks have no recording and are
- * synthesised.
+ * and tree crowns are a push through bushes. Planks and bamboo have no recording and
+ * are synthesised (footstep.ts), never borrowing the pavement take.
  */
 export const RECORDED: Partial<Record<Material, Shot & { clip: keyof typeof CLIPS }>> = {
   stone: { clip: 'step', gain: 0.55 },

@@ -4,13 +4,14 @@ import { Color, MeshBasicMaterial } from 'three'
 import type { Group } from 'three'
 import { onAir } from '../acoustics/onair.ts'
 import { telemetry } from '../acoustics/telemetry.ts'
+import { CHROMA } from '../chroma/gamut.ts'
 
 const RING = 0.9 // radius round the cabinet's foot
 const SPIN = 1.5 // rad/s, so the ring reads as live rather than as street furniture
 // Green: the player is producing the song. Amber: a song is due but silent
 // (loading, or blocked by the browser's autoplay rule until a click).
-const PLAYING = new Color('#3dff7a')
-const SILENT = new Color('#ffb020')
+const PLAYING = new Color(CHROMA.playing.playing)
+const SILENT = new Color(CHROMA.playing.silent)
 
 /**
  * Debugging aid: a ring spinning on the paving round the store loudspeaker

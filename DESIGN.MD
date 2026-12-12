@@ -1,4 +1,22 @@
-## Shenzhen Huaqiangbei electronics market Monopoly
+## Shenzhen Huaqiangbei electronics market 
+
+plans as of dec 5:
+- edit materials and place shrubs correctly using a library
+- rendering pipeline in tsl gui
+- context separation
+
+three.js
+- ink
+- v2 uses WebGPU for processing
+- Lil GUI
+
+OpenStreetMap
+AmbientCG obj files
+
+## UI
+![](public/audio-map-mockup.png)
+
+
 
 ## refactor
 delineations
@@ -116,6 +134,18 @@ Drill press, lathe, calipers, micrometer, torque wrench, CNC mill, vise, angle g
 
 
 ### rendering:
+
+For shrubs: 
+https://ambientcg.com/view?id=Marble016
+Hedges
+- Viburnum 
+- lxora flowering beds
+- Loropetalum
+![](public/rendering-pipeline-ui-mockup)
+
+I want to change the road to have 3d depth including these bricks https://ambientcg.com/view?id=Bricks113B for vertical tiles and these https://ambientcg.com/view?id=Tiles140 for the more gray tiles
+
+  
 graphics performance
 30 - 60 fps means 16.7 ms per frame. this number is not stable but oscillates based on rendering condition, so that rendering could be stable.
 

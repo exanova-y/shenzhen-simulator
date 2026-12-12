@@ -10,6 +10,7 @@ import {
   roughness,
   uniform,
 } from 'three/tsl'
+import { TUNING } from './tuning.ts'
 
 /**
  * The scene's environment map is the sky as *fill light*, so Daylight turns it
@@ -31,8 +32,9 @@ export const REFLECTANCE = {
    * so 1 left water and glass a dull grey. 6 makes the reflected sky match the
    * dome by eye (measured 2026-12-04); revisit whenever the map changes, e.g.
    * when the HDRI replaces it.
+   * Now rendering.json water.skyReflectance, which Pipeline also writes here each frame.
    */
-  sky: uniform(6),
+  sky: uniform(TUNING.water.skyReflectance),
 }
 
 class Specular extends EnvironmentNode {

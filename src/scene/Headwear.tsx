@@ -1,6 +1,7 @@
 import type { Headwear as Worn } from '../street/crowdDemographics.ts'
 import { HEAD } from './figure.ts'
 import { Paint } from '../rendering/Paint.tsx'
+import { CHROMA } from '../chroma/gamut.ts'
 
 // What hangs from the head onto the body (a hijab's shawl, long hair) is drawn in
 // the body's frame by HeadwearDrapes; importers reach it through this file.
@@ -24,7 +25,7 @@ const BAND = { rise: 0.3, radius: 0.37, tube: 0.085, tilt: 0.3 }
 // meets the crown's shell exactly, so cloth and cap read as one piece; it then
 // flares by FLARE to clear the shoulders.
 const FALL = { top: 1.3, bottom: 0.74, flare: 1.08, gap: (Math.PI * 2) / 3 }
-const AGAL = { heights: [0.25, 0.3], tube: 0.028, color: '#17171a' }
+const AGAL = { heights: [0.25, 0.3], tube: 0.028, color: CHROMA.headwear.agal }
 // A yarmulke sits on the hair at the back of the crown.
 const KIPPAH = { fit: 1.34, reach: 0.5, tilt: -0.1 }
 // Figure metres. A uniform cap: a band round the brow, a crown flaring to a flat
@@ -32,8 +33,8 @@ const KIPPAH = { fit: 1.34, reach: 0.5, tilt: -0.1 }
 const BROW = { rise: 0.24, height: 0.1, radius: 0.4 }
 const CROWN = { rise: 0.34, height: 0.12, foot: 0.41, top: 0.47 }
 const PEAK = { radius: 0.34, from: 0.2, rise: 0.22, tip: 0.3, thick: 0.02 }
-const BLACK = '#121317'
-const GOLD = '#d4af37'
+const BLACK = CHROMA.headwear.black
+const GOLD = CHROMA.headwear.gold
 
 const fitted = (fit: number) => HEAD.radii.map((r) => r * fit) as [number, number, number]
 

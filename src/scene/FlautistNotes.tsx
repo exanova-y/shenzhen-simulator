@@ -4,8 +4,9 @@ import { useEffect, useMemo, useRef } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import type { Group } from 'three'
 import { cutout } from './bubble.ts'
+import { CHROMA } from '../chroma/gamut.ts'
 
-const INK = '#15161a'
+const INK = CHROMA.flautistNotes.ink
 const GLYPHS = ['♪', '♫', '♩']
 const RISE = 0.9 // metres climbed by a note before it is gone
 const LIFE = 3.2 // seconds each note takes to rise and fade
@@ -21,7 +22,7 @@ function glyph(text: string): CanvasTexture {
     pen.textBaseline = 'middle'
     // A paper-white rim, so the note reads against dark paving and pale sky alike.
     pen.lineWidth = 14
-    pen.strokeStyle = '#fffdf6'
+    pen.strokeStyle = CHROMA.flautistNotes.rim
     pen.strokeText(text, 64, 70)
     pen.fillStyle = INK
     pen.fillText(text, 64, 70)

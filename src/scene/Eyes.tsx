@@ -6,7 +6,8 @@ import type { Look } from '../street/crowdDemographics.ts'
 import { EYE_GAP } from './figure.ts'
 import { Lens } from './Glasses.tsx'
 import { Paint } from '../rendering/Paint.tsx'
-import { PIGMENT } from '../rendering/pigment.ts'
+import { PIGMENT } from '../chroma/palette.ts'
+import { CHROMA } from '../chroma/gamut.ts'
 
 const SIDES = [-1, 1]
 // How far a pupil can slide from the middle of its eye, sideways and up.
@@ -41,7 +42,7 @@ export function Eyes({ look }: { look: Look }) {
         <group key={side} position={[0, side * EYE_GAP, 0]}>
           <mesh scale={[0.05, 0.11, 0.12]}>
             <icosahedronGeometry args={[1, 2]} />
-            <Paint color="#ffffff" />
+            <Paint color={CHROMA.eyes.white} />
           </mesh>
           <mesh
             ref={(mesh) => {

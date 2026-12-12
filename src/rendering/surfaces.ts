@@ -1,9 +1,23 @@
 import { Color, DoubleSide, FrontSide, RepeatWrapping, SRGBColorSpace, TextureLoader } from 'three'
 import type { Texture } from 'three'
 import { MeshStandardNodeMaterial } from 'three/webgpu'
-import { materialColor, normalMap, texture, uv } from 'three/tsl'
+import {
+  float,
+  materialColor,
+  normalMap,
+  normalWorld,
+  positionWorld,
+  texture,
+  triplanarTexture,
+  uv,
+  vec4,
+} from 'three/tsl'
+import { arcade } from './arcade.ts'
 import { glazing } from './glazing.ts'
 import { mirror } from './specular.ts'
+import { SkinMaterial } from './skin.ts'
+import { grassy, lawn } from './sward.ts'
+import { TUNING } from './tuning.ts'
 import { water } from './water.ts'
 
 /**
@@ -11,45 +25,46 @@ import { water } from './water.ts'
  * `water` and `glass`, which have no maps: their look is all reflection.
  */
 export type Surface = Scanned | Clear
-type Scanned = 'pavers' | 'asphalt' | 'concrete' | 'tiles' | 'facade' | 'metal' | 'fabric'
+type Scanned =
+  | 'pavers'
+  | 'asphalt'
+  | 'concrete'
+  | 'tiles'
+  // building walls: clean white render (Plaster002), tinted pale sandstone by Buildings.tsx
+  | 'plaster'
+  | 'facade'
+  | 'metal'
+  | 'fabric'
+  | 'foliage'
+  // planter beds: the soil set (Ground072) under the meadow, drawn by sward.ts
+  | 'lawn'
+  // polished black marble (Marble016): the rims of the planting beds
+  | 'marble'
 type Clear = 'water' | 'glass'
 
 /** Each clear surface is one material for the whole scene, whatever colour is asked for. */
 const CLEAR: Record<Clear, () => MeshStandardNodeMaterial> = { water, glass: glazing }
 
-/** Metres of real surface one texture tile shows, from each asset's capture. */
-const SPAN: Record<Scanned, number> = {
-  pavers: 1.8,
-  asphalt: 2.5,
-  concrete: 1.4,
-  tiles: 0.6,
-  facade: 26,
-  metal: 1,
-  fabric: 0.15,
-}
+/** Metres of real surface one texture tile shows, from each asset's capture (rendering.json surfaces.span). */
+// lawn: the soil set's, from its source metadata
+export const SPAN: Record<Scanned, number> = TUNING.surfaces.span
 
 /** Gloss the maps do not carry: a scale on scanned roughness, and metalness where the set has none. */
-const FINISH: Record<Scanned, { rough: number; metal?: number }> = {
-  pavers: { rough: 1 },
-  asphalt: { rough: 1 },
-  concrete: { rough: 1 },
-  tiles: { rough: 0.7 },
-  // The facade scan marks its glass metallic and smooth; the scale only takes the edge off.
-  facade: { rough: 0.6 },
-  metal: { rough: 0.8, metal: 0.9 },
-  fabric: { rough: 1 },
-}
+// facade: The facade scan marks its glass metallic and smooth; the scale only takes the edge off.
+// foliage, lawn: unused: sward.ts sets its own gloss
+const FINISH: Record<Scanned, { rough: number; metal?: number }> = TUNING.surfaces.finish
 
 const loader = new TextureLoader()
 const sets = new Map<string, { color: Texture; normal: Texture; orm: Texture }>()
 
-function load(name: string) {
+/** A scanned set's three maps, loaded once and shared (sward.ts reads the foliage set through it). */
+export function load(name: string) {
   let set = sets.get(name)
   if (!set) {
     const fetch = (file: string, srgb: boolean) => {
       const t = loader.load(`${import.meta.env.BASE_URL}textures/pbr/${name}/${file}.jpg`)
       t.wrapS = t.wrapT = RepeatWrapping
-      t.anisotropy = 8
+      t.anisotropy = TUNING.surfaces.anisotropy
       if (srgb) t.colorSpace = SRGBColorSpace
       return t
     }
@@ -68,6 +83,8 @@ export interface Coat {
   /** metres per unit of the mesh's UVs; ground and walls use 1, ribbons their width */
   metresPerUV?: number
   doubleSided?: boolean
+  /** living skin (skin.ts): light scatters under it */
+  skin?: boolean
 }
 
 const coats = new Map<string, MeshStandardNodeMaterial>()
@@ -80,7 +97,7 @@ const coats = new Map<string, MeshStandardNodeMaterial>()
  */
 export function coat(c: Coat): MeshStandardNodeMaterial {
   const scale = c.metresPerUV ?? 1
-  const key = `${c.color}|${c.map?.uuid}|${c.normalMap?.uuid}|${c.surface}|${scale}|${c.doubleSided}`
+  const key = `${c.color}|${c.map?.uuid}|${c.normalMap?.uuid}|${c.surface}|${scale}|${c.doubleSided}|${c.skin}`
   let material = coats.get(key)
   if (material) return material
   if (c.surface === 'water' || c.surface === 'glass') {
@@ -89,28 +106,50 @@ export function coat(c: Coat): MeshStandardNodeMaterial {
     return material
   }
   const finish = FINISH[c.surface ?? 'fabric']
-  material = new MeshStandardNodeMaterial({
+  material = new (c.skin ? SkinMaterial : MeshStandardNodeMaterial)({
     color: new Color(c.color),
     map: c.map?.userData.inked ? null : (c.map ?? null),
     normalMap: c.normalMap ?? null,
-    roughness: c.surface ? finish.rough : 0.78,
+    roughness: c.surface ? finish.rough : TUNING.surfaces.matte,
     metalness: finish.metal ?? 0,
     side: c.doubleSided ? DoubleSide : FrontSide,
   })
-  if (c.surface) {
+  // Plants: grass's surface mapped by world position, since box and ball UVs are not in metres.
+  if (c.surface === 'foliage') grassy(material, vec4(materialColor, 1))
+  else if (c.surface === 'lawn') lawn(material)
+  else if (c.surface === 'marble') {
+    // Mapped by world position from three sides: the rims are boxes of every length, and
+    // box UVs would stretch one tile over each. No normal map: polished stone is flat.
+    const set = load(c.surface)
+    const sample = (map: Texture) =>
+      triplanarTexture(texture(map), null, null, float(1 / SPAN.marble), positionWorld, normalWorld)
+    material.colorNode = sample(set.color).rgb.mul(materialColor)
+    material.userData.scan = { map: set.color, triplanar: SPAN.marble }
+    const orm = sample(set.orm)
+    material.aoNode = orm.r
+    material.roughnessNode = orm.g
+  } else if (c.surface) {
     const set = load(c.surface)
     const st = uv().mul(scale / SPAN[c.surface])
     // The scan is the albedo; the palette colour only tints it, so a vermilion
     // trim stays vermilion but gains the grain of real paint.
     material.colorNode = texture(set.color, st).rgb.mul(materialColor)
+    // Node graphs do not export: the scene's glTF (scene/sceneGltf.ts) reads the scan here.
+    material.userData.scan = { map: set.color, repeat: scale / SPAN[c.surface] }
     material.normalNode = normalMap(texture(set.normal, st))
     const orm = texture(set.orm, st)
     material.aoNode = orm.r
     material.roughnessNode = orm.g.mul(finish.rough)
     if (finish.metal === undefined) material.metalnessNode = orm.b
-    // Curtain wall: its glass should mirror the sky as brightly as a shop window does.
-    if (c.surface === 'facade') mirror(material)
+    // Curtain wall: its glass mirrors the arcade (arcade.ts) as brightly as a shop window
+    // mirrors the sky.
+    if (c.surface === 'facade') {
+      material.envNode = arcade()
+      mirror(material)
+    }
   }
+  // Named for the scene's glTF, so a surface can be found by name in Blender.
+  if (c.surface) material.name = c.surface
   coats.set(key, material)
   return material
 }

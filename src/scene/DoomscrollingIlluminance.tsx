@@ -6,11 +6,16 @@ import {
   Color,
   IcosahedronGeometry,
   MeshBasicMaterial,
+  Vector3,
 } from 'three'
+import { V2 } from '../rendering/regime.ts'
+import { screenlit } from '../rendering/skin.ts'
+import type { Screenlit } from '../rendering/skin.ts'
 import { HEAD } from './figure.ts'
+import { CHROMA } from '../chroma/gamut.ts'
 
 // What a feed throws off a screen: each cut to a new clip floods it with another hue.
-const HUES = ['#29e0ff', '#ff3d9a', '#ffb21f', '#7dff5a', '#9b6bff', '#fff4dc', '#ff4b3a']
+const HUES = CHROMA.doomscrollingIlluminance.hues
 // s; a cut every 1.5–2.4 s, the pace of a short-video feed.
 const CUT = { least: 1.5, most: 2.4 }
 // s; each cut opens on a brief white-hot frame before settling.
@@ -21,7 +26,7 @@ const WASH = 0.55
 const TOWARD = { x: 1, z: -0.75 }
 // The wash shell sits just proud of the skin so it never fights it for depth.
 const PROUD = 1.025
-const WHITE = new Color('#ffffff')
+const WHITE = new Color(CHROMA.doomscrollingIlluminance.flash)
 
 /**
  * The face lit by the screen: an ellipsoid over the head whose vertex shade
@@ -49,10 +54,12 @@ const unseen = new MeshBasicMaterial({ visible: false })
 export interface Glow {
   screen: MeshBasicMaterial
   wash: MeshBasicMaterial
+  /** v2 optics: the reader's own head skin, lit by the screen, in place of the wash shell */
+  skin: Screenlit | null
 }
 
 /** A phone screen cutting between clips, and the same colour cast on its reader's face. */
-export function useGlow(on: boolean): Glow | null {
+export function useGlow(on: boolean, skin: string): Glow | null {
   const glow = useMemo(
     () =>
       on
@@ -65,9 +72,10 @@ export function useGlow(on: boolean): Glow | null {
               depthWrite: false,
               toneMapped: false,
             }),
+            skin: V2 ? screenlit(skin, new Vector3(TOWARD.x, 0, TOWARD.z)) : null,
           }
         : null,
-    [on],
+    [on, skin],
   )
   // Each phone keeps its own beat, so a crowd of readers never flashes in unison.
   const beatRef = useRef({ hue: 0, cut: 0, next: -1 })
@@ -77,6 +85,7 @@ export function useGlow(on: boolean): Glow | null {
     () => () => {
       glow?.screen.dispose()
       glow?.wash.dispose()
+      glow?.skin?.material.dispose()
     },
     [glow],
   )
@@ -95,6 +104,7 @@ export function useGlow(on: boolean): Glow | null {
     hue.set(HUES[beat.hue]).lerp(WHITE, flash * 0.6)
     glow.screen.color.copy(hue)
     glow.wash.color.copy(hue).multiplyScalar(WASH * (1 + flash))
+    glow.skin?.hue.value.set(hue.r, hue.g, hue.b).multiplyScalar(1 + flash)
   })
 
   return glow

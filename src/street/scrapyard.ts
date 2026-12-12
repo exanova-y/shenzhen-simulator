@@ -1,3 +1,5 @@
+import { CHROMA } from '../chroma/gamut.ts'
+
 export interface Yard {
   zh: string
   en: string
@@ -7,13 +9,15 @@ export interface Yard {
   note: { zh: string; en: string }
 }
 
+const SIGN = CHROMA.scrapyard
+
 // Invented rooftop salvage traders. Each specialises in one teardown stream, as the real
 // 回收 trade around 华强北 splits by part type rather than by device.
 export const YARDS: Yard[] = [
   {
     zh: '老陈电子回收',
     en: 'OLD CHEN E-SALVAGE',
-    color: '#c92a2a',
+    color: SIGN.oldChen,
     stock: [
       { zh: '旧手机', en: 'OLD PHONES' },
       { zh: '主板', en: 'MOTHERBOARDS' },
@@ -25,7 +29,7 @@ export const YARDS: Yard[] = [
   {
     zh: '鑫源拆机料',
     en: 'XINYUAN PULLED PARTS',
-    color: '#1864ab',
+    color: SIGN.xinyuan,
     stock: [
       { zh: '拆机屏', en: 'PULLED SCREENS' },
       { zh: '排线', en: 'FLEX CABLES' },
@@ -37,7 +41,7 @@ export const YARDS: Yard[] = [
   {
     zh: '恒达显示器回收',
     en: 'HENGDA MONITOR SALVAGE',
-    color: '#2b8a3e',
+    color: SIGN.hengda,
     stock: [
       { zh: '旧显示器', en: 'CRT MONITORS' },
       { zh: '显像管', en: 'PICTURE TUBES' },
@@ -48,8 +52,8 @@ export const YARDS: Yard[] = [
   {
     zh: '金盘数据回收',
     en: 'GOLDEN PLATTER DRIVES',
-    color: '#f1c40f',
-    ink: '#212529',
+    color: SIGN.goldenPlatter,
+    ink: SIGN.goldenPlatterInk,
     stock: [
       { zh: '硬盘', en: 'HARD DRIVES' },
       { zh: '内存条', en: 'RAM' },
@@ -62,7 +66,7 @@ export const YARDS: Yard[] = [
   {
     zh: '再生线路板',
     en: 'REBORN PCB SCRAP',
-    color: '#087f5b',
+    color: SIGN.reborn,
     stock: [
       { zh: '废旧线路板', en: 'SCRAP PCBS' },
       { zh: '拆机芯片', en: 'PULLED CHIPS' },

@@ -1,6 +1,6 @@
 import type { Glasses } from '../street/crowdDemographics.ts'
 import { Paint } from '../rendering/Paint.tsx'
-import { PIGMENT } from '../rendering/pigment.ts'
+import { PIGMENT } from '../chroma/palette.ts'
 
 // A torus lies flat; a quarter turn about y stands it up facing +x.
 const UPRIGHT = Math.PI / 2

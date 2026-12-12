@@ -29,10 +29,15 @@ const BEND = /* glsl */ `
     if (bendOn < 0.5) return world;
     vec2 across = vec2(-bendAxis.y, bendAxis.x);
     vec2 d = world.xz - cameraPosition.xz;
-    float t = clamp(dot(d, bendAxis) / bendRadii.x, -${HALF_TURN}, ${HALF_TURN});
-    float r = max(${CORE}.0, bendRadii.x - world.y);
-    float along = r * sin(t);
-    float height = bendRadii.x - r * cos(t);
+    float along = dot(d, bendAxis);
+    float height = world.y;
+    // An along radius of 0 is a straight mall: the O'Neill cylinder.
+    if (bendRadii.x > 0.0) {
+      float t = clamp(along / bendRadii.x, -${HALF_TURN}, ${HALF_TURN});
+      float r = max(${CORE}.0, bendRadii.x - world.y);
+      along = r * sin(t);
+      height = bendRadii.x - r * cos(t);
+    }
     float p = clamp(dot(d, across) / bendRadii.y, -${HALF_TURN}, ${HALF_TURN});
     float q = max(${CORE}.0, bendRadii.y - height);
     vec2 ground = cameraPosition.xz + bendAxis * along + across * q * sin(p);
@@ -131,6 +136,7 @@ export function flattenAll(scene: Object3D) {
 export function setBend(cell: Cell | null, far: number) {
   uniforms.bendOn.value = cell ? 1 : 0
   uniforms.bendFar.value = far
+  uniforms.bendRadii.value.set(CURVATURE.along, CURVATURE.across)
   if (!cell) return
   // Street x east / y north is world x / −z.
   uniforms.bendAxis.value.set(Math.cos(cell.angle), -Math.sin(cell.angle))

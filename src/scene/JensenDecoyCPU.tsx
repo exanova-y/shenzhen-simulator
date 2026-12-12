@@ -4,6 +4,7 @@ import { CanvasTexture, SRGBColorSpace } from 'three'
 import type { Group } from 'three'
 import { custody, manifested } from '../street/jensenAwareness.ts'
 import { Paint } from '../rendering/Paint.tsx'
+import { CHROMA } from '../chroma/gamut.ts'
 
 const UPRIGHT = Math.PI / 2
 const LID = 0.17 // metres; drawn larger than life so the print reads from the bank
@@ -17,15 +18,15 @@ function print(): CanvasTexture {
   canvas.width = canvas.height = 256
   const pen = canvas.getContext('2d')
   if (pen) {
-    pen.fillStyle = '#c9ccd1'
+    pen.fillStyle = CHROMA.jensenDecoyCPU.lid
     pen.fillRect(0, 0, 256, 256)
-    pen.fillStyle = '#1a1a1a'
+    pen.fillStyle = CHROMA.jensenDecoyCPU.lidLettering
     pen.textAlign = 'center'
     pen.font = 'bold 64px Helvetica, Arial, sans-serif'
     pen.fillText('AMD FX', 128, 96, 236)
     pen.font = 'bold 40px Helvetica, Arial, sans-serif'
     pen.fillText('FX-9590', 128, 152, 236)
-    pen.fillStyle = '#c4361b'
+    pen.fillStyle = CHROMA.jensenDecoyCPU.wattage
     pen.font = 'bold 34px Helvetica, Arial, sans-serif'
     pen.fillText('220W 🔥', 128, 212, 236)
   }
@@ -51,13 +52,13 @@ export function Decoy({ position }: { position: [number, number, number] }) {
     <group ref={chip} position={position} visible={false}>
       <mesh>
         <boxGeometry args={[0.02, LID + 0.06, LID + 0.06]} />
-        <Paint color="#1f6b3a" />
+        <Paint color={CHROMA.jensenDecoyCPU.substrate} />
       </mesh>
       {/* A plane faces +z; a quarter turn about x stands it facing −y, one about z turns it to +x. */}
       <group rotation-z={UPRIGHT}>
         <mesh position={[0, -0.012, 0]} rotation-x={UPRIGHT}>
           <planeGeometry args={[LID, LID]} />
-          <Paint color="#ffffff" map={lid} />
+          <Paint color={CHROMA.jensenDecoyCPU.lidTint} map={lid} />
         </mesh>
       </group>
     </group>

@@ -1,5 +1,19 @@
 # Context
 
+## Disposing in a React effect cleanup must leave the object rebuildable
+
+- Initial state: `Lattice.dispose()` freed every built tile's geometry but kept its "built" mark.
+- Goal state: an object handed to `useEffect(() => () => x.dispose())` survives StrictMode's mount → cleanup → mount.
+- Obstacle: the dev cleanup ran once at mount; tiles stayed marked built with no position attribute, so the dense grass drew nothing and looked like a shader bug through four shader experiments.
+- Scale: any memoised three object disposed in an effect cleanup (the lattice now resets each tile to unbuilt). Check `geometry.attributes` on the live mesh before bisecting a shader.
+
+## Thinning shares vertex buffers between tile geometries
+
+- Initial state: each dense tile needs a per-instance `clumpRoot` attribute; the prop geometry is shared by every tile.
+- Goal state: one copy of each prop's vertices, a root buffer per tile.
+- Obstacle: three's WebGPU `geometry.dispose()` frees every attribute it holds, shared ones included.
+- Scale: `thinning.ts` `unroot()` detaches the shared attributes before disposing. Open question: whether the 7–12 m fade should go wider now there is no edge to hide, traded against ~33 k clumps a tile.
+
 ## SEG Plaza reads as one 291.6 m block
 
 - Initial state: OSM maps SEG Plaza as a single outline at tower height, plus
@@ -493,3 +507,15 @@ cell would avoid cutting real buildings at the east and west edges altogether._
   the same GPU is the likeliest cause.
 - Scale: if the slowdown is only on the dev server after many edits, a reload clears it. The fixed
   cost is the 6 torus views; the 2× ink-line resolution is never reached on this machine.
+
+## Dense grass cost (2026-12-05)
+- Initial state: pack cut-grass clumps (~4.4 triangles, alpha-tested cards) instanced at 2000/m² within 6 m of the walker; 74 ms/frame.
+- Goal state: that density in view at ≤ 20 ms/frame.
+- Obstacle: unprofiled. Suspects: alpha-tested overdraw of ~0.5M small triangles per bed, multiplied by each v2 pass that redraws the scene (depth/normal prepass for GTAO, SSR). Candidates: draw the dense layer only in the main pass; blades as a camera-facing shell or a GPU-generated field (compute) instead of instanced cards; fade density with distance inside one patch that follows the camera.
+- Scale: one bed ≈ 60 m² of lawn ≈ 120k clumps ≈ 530k triangles.
+
+## World edits vs. the placers' rules (2026-12-05)
+- Initial state: placed things live in src/street/world.json, edited in Blender; the placers only generate a fresh snapshot.
+- Goal state: edits that stay consistent with the rules the placers enforced.
+- Obstacle: nothing checks an edited world. `halfWidth` (water.ts) still describes the canal by formula, so the crowd's lanes and any regenerated planting ignore an edited basin; a shack or guard moved off its roof keeps its old deck height unless moved in z; the torus seam trimming is not reapplied; shop signs and doors are by list order, so a duplicated bay takes the next sign along. A `world.check` (lint for world.json: things on roofs, out of water, off seams) would catch these.
+- Scale: ~600 records; a Blender build or read takes ~4 s.

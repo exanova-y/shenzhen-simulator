@@ -1,9 +1,10 @@
 import { useMemo } from 'react'
 import { Shape } from 'three'
 import { Paint } from '../rendering/Paint.tsx'
+import { CHROMA } from '../chroma/gamut.ts'
 
-const SAIL = '#e9e3d2'
-const TUBE = '#3a3d44'
+const SAIL = CHROMA.glider.sail
+const TUBE = CHROMA.glider.tube
 // Metres. A rigid hang-glider of 10.5 m², near aerofoil.ts's 10 m²: nose
 // ahead, a swept trailing edge, the keel 1.3 m over the hands on the bar.
 const SPAN = 10

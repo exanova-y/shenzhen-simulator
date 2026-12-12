@@ -1,12 +1,20 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
-import { CatmullRomCurve3, TubeGeometry, Vector3 } from 'three'
-import type { Group, Texture } from 'three'
+import {
+  BufferGeometry,
+  CatmullRomCurve3,
+  Line as Polyline,
+  LineBasicMaterial,
+  TubeGeometry,
+  Vector3,
+} from 'three'
+import type { Group, Mesh, Texture } from 'three'
 import { gauge } from '../physics/index.ts'
 import { hang, MAST, run, type Anchor, type Span } from '../street/zipline.ts'
 import { BOARD, invitation } from './invitation.ts'
 import { Paint } from '../rendering/Paint.tsx'
-import { PIGMENT } from '../rendering/pigment.ts'
+import { PIGMENT } from '../chroma/palette.ts'
+import { drawsAs, focal, tier } from './girth.ts'
 
 // Thicker than a real 12 mm rope, which at roof distance would be thinner than a pixel.
 const CABLE = 0.06 // m, radius
@@ -19,7 +27,9 @@ function Mast({ top }: { top: Anchor }) {
   const height = MAST + 0.3
   return (
     <group position={[top[0], top[1], top[2] + 0.3 - height / 2]}>
-      <mesh castShadow>
+      {/* Tall and thin, so judged by girth (girth.ts): across the torus a mast too slim to draw
+          whole would be a stray tick of ink. It has no hairline; it simply goes. */}
+      <mesh castShadow userData={{ girth: POST / 2 }}>
         <boxGeometry args={[POST, POST, height]} />
         <Paint color={PIGMENT.slate} />
       </mesh>
@@ -78,25 +88,45 @@ export function Trolley() {
 
 function Line({ span, text }: { span: Span; text: Texture }) {
   const trolley = useRef<Group>(null)
-  const cable = useMemo(() => {
+  const wire = useRef<Mesh>(null)
+  const hair = useRef<Polyline>(null)
+  const { cable, hairline, points } = useMemo(() => {
     const count = Math.ceil(run(span) / SEGMENT)
     const points = Array.from(
       { length: count + 1 },
       (_, i) => new Vector3(...hang(span, i / count)),
     )
-    return new TubeGeometry(new CatmullRomCurve3(points), count, CABLE, 5)
+    const curve = new CatmullRomCurve3(points)
+    const hairline = new Polyline(
+      new BufferGeometry().setFromPoints(curve.getPoints(count * 2)),
+      new LineBasicMaterial({ color: PIGMENT.granite }),
+    )
+    // Tagged for girth.ts; the torus street (cull.ts) picks per copy which of the two to draw.
+    hairline.userData = { girth: CABLE, hairline: true }
+    return { cable: new TubeGeometry(curve, count, CABLE, 5), hairline, points }
   }, [span])
   const heading = Math.atan2(span.low[1] - span.high[1], span.low[0] - span.high[0])
   // The trolley rolls with whoever rides this cable, and waits at the high mast otherwise.
-  useFrame(() => {
+  useFrame(({ camera, size, viewport }) => {
     const t = gauge.ride?.span === span ? gauge.ride.t : PARKED
     trolley.current?.position.set(...hang(span, t))
+    if (!wire.current || !hair.current || !trolley.current) return
+    // The cable is judged by its nearest stretch, so a span running past the eye stays whole.
+    let nearest = Infinity
+    for (const p of points) nearest = Math.min(nearest, p.distanceTo(camera.position))
+    const chosen = tier(CABLE, nearest, focal(camera, size.height * viewport.dpr))
+    // Layers, not visible, so the torus's survey (cull.ts) still finds both and decides per copy.
+    wire.current.layers.mask = +drawsAs(wire.current.userData, chosen)
+    hair.current.layers.mask = +drawsAs(hair.current.userData, chosen)
+    // The trolley is smaller still, so it goes with the tube.
+    trolley.current.visible = chosen === 'solid'
   })
   return (
     <>
-      <mesh geometry={cable}>
+      <mesh ref={wire} geometry={cable} userData={{ girth: CABLE }}>
         <Paint color={PIGMENT.granite} />
       </mesh>
+      <primitive ref={hair} object={hairline} />
       <Mast top={span.high} />
       <Sign span={span} text={text} />
       <Mast top={span.low} />

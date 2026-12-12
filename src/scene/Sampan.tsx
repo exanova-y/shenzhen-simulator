@@ -8,7 +8,9 @@ import { Cargo } from './Boats.tsx'
 import { toShape } from './geometry.ts'
 import { Jensen } from './Jensen.tsx'
 import { Paint } from '../rendering/Paint.tsx'
-import { PIGMENT } from '../rendering/pigment.ts'
+import { PIGMENT } from '../chroma/palette.ts'
+import { CHROMA } from '../chroma/gamut.ts'
+import { Skiff, useSkiff } from './Skiff.tsx'
 
 const POSTS: [number, number][] = [
   [-0.8, 0.5],
@@ -27,6 +29,9 @@ interface SampanProps {
  * its bow or stern and it carries you (scene/ferry.ts). */
 export function Sampan({ boat, index }: SampanProps) {
   const group = useRef<Group>(null)
+  const jensen = !!boat.passengers?.includes('jensen')
+  // Every boat is the modelled skiff; the hull and deck built here stand in while it loads.
+  const skiff = useSkiff()
   const hull = useMemo(
     () => new ExtrudeGeometry(toShape(HULL), { depth: 0.5, bevelEnabled: false }),
     [],
@@ -42,13 +47,19 @@ export function Sampan({ boat, index }: SampanProps) {
 
   return (
     <group ref={group}>
-      <mesh geometry={hull} castShadow>
-        <Paint color={PIGMENT.wood} />
-      </mesh>
-      <mesh position={[0, 0, 0.52]}>
-        <boxGeometry args={[2.6, 0.9, 0.04]} />
-        <Paint color="#c9a273" />
-      </mesh>
+      {skiff ? (
+        <Skiff parts={skiff} />
+      ) : (
+        <>
+          <mesh geometry={hull} castShadow>
+            <Paint color={PIGMENT.wood} />
+          </mesh>
+          <mesh position={[0, 0, 0.52]}>
+            <boxGeometry args={[2.6, 0.9, 0.04]} />
+            <Paint color={CHROMA.sampan.thwart} />
+          </mesh>
+        </>
+      )}
       {POSTS.map(([x, y]) => (
         <mesh key={`${x},${y}`} position={[x, y, 0.95]}>
           <boxGeometry args={[0.07, 0.07, 0.9]} />
@@ -60,7 +71,7 @@ export function Sampan({ boat, index }: SampanProps) {
         <Paint color={PIGMENT.ochre} />
       </mesh>
       {/* At the bow, forward of the canopy, which is too low to stand under. */}
-      {boat.passengers?.includes('jensen') && (
+      {jensen && (
         <>
           <group position={[1.4, 0, 0.5]}>
             <Jensen />

@@ -10,6 +10,7 @@ import { Moped } from './Moped.tsx'
 import { SADDLE, type Kit } from './chassis.ts'
 import { Paint } from '../rendering/Paint.tsx'
 import { Shout } from './Shout.tsx'
+import { useDeckLift } from './variants.ts'
 
 const WALKING_EYE = 3 // metres; as in Crowd, higher than this the viewer is not on the street
 const BUBBLE = 2.45 // metres above the road: clear of the tallest rider's helmet on the saddle
@@ -57,6 +58,7 @@ function Ridden({ rider }: { rider: Rider }) {
  */
 export function Scooters({ fleet }: { fleet: Fleet }) {
   const yaws = useRef<(Group | null)[]>([])
+  const lift = useDeckLift(yaws)
   const rolls = useRef<(Group | null)[]>([])
   const last = useRef<[number, number] | null>(null)
 
@@ -71,7 +73,11 @@ export function Scooters({ fleet }: { fleet: Fleet }) {
         : null
     for (const alarm of fleet.step(clock.elapsedTime, dt, viewer, torus.cell)) alarms.emit(alarm)
     fleet.scooters.forEach((s, i) => {
-      yaws.current[i]?.position.set(s.position[0], s.position[1], 0)
+      yaws.current[i]?.position.set(
+        s.position[0],
+        s.position[1],
+        lift(i, fleet.footing.height(s.position)),
+      )
       yaws.current[i]?.rotation.set(0, 0, Math.atan2(s.heading[1], s.heading[0]))
       rolls.current[i]?.rotation.set(-s.lean, 0, 0)
     })

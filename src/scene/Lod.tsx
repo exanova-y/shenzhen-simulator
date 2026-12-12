@@ -25,7 +25,8 @@ export function Near({ range, position, children }: NearProps) {
     }
   })
   return (
-    <group ref={group} position={position}>
+    // Marked for the scene's glTF (sceneGltf.ts), which takes fine detail however far it is.
+    <group ref={group} position={position} userData={{ near: true }}>
       {children}
     </group>
   )

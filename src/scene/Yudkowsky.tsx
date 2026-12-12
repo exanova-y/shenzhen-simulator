@@ -3,11 +3,12 @@ import { beard, LOCK } from './beard.ts'
 import { Cutout } from './Cutout.tsx'
 import { FACE, HEAD } from './figure.ts'
 import { Paint } from '../rendering/Paint.tsx'
+import { CHROMA } from '../chroma/gamut.ts'
 
 // Cylinders are built along y; the scene's up axis is z.
 const UPRIGHT = Math.PI / 2
-const HAIR = '#4a3426'
-const BLACK = '#17171a'
+const HAIR = CHROMA.yudkowsky.hair
+const BLACK = CHROMA.yudkowsky.black
 // The hat is pulled down over the crown, wide enough to take the head and the
 // cropped hair on it: the head is broader than deep, so the hat is oval too.
 const HAT = { rest: HEAD.height + 0.2, brim: 0.5, crown: [0.34, 0.35], height: 0.36, oval: 1.14 }
@@ -21,7 +22,7 @@ const MANE = { top: HAT.rest, length: 0.46, radius: [0.4, 0.45], oval: 1.15, fac
 
 const LOOK: Look = {
   origin: 'russian',
-  skin: '#f0cdb2',
+  skin: CHROMA.yudkowsky.skin,
   // Cropped under the hat, which no model fits inside; the length below the brim is MANE and the drape.
   hair: 'crop',
   hairFall: 0.25,
@@ -53,7 +54,7 @@ export function Yudkowsky() {
         </mesh>
         <mesh position={[0, 0, 0.045]} rotation-x={UPRIGHT}>
           <cylinderGeometry args={[HAT.crown[1] + 0.006, HAT.crown[1] + 0.008, 0.06, 20]} />
-          <Paint color="#3a3a40" />
+          <Paint color={CHROMA.yudkowsky.hatBand} />
         </mesh>
       </group>
 
@@ -97,7 +98,7 @@ export function Yudkowsky() {
       {/* The white shirt, showing where the coat is open at the chest. */}
       <mesh position={[0.262, 0, 0.6]} rotation-y={0.16}>
         <boxGeometry args={[0.03, 0.13, 0.34]} />
-        <Paint color="#f2f2ee" />
+        <Paint color={CHROMA.yudkowsky.shirt} />
       </mesh>
     </Cutout>
   )

@@ -1,13 +1,13 @@
 import { WebGPURenderer } from 'three/webgpu'
 
 /**
- * The photoreal renderer, for <Canvas gl>. Browsers without WebGPU get the
+ * The v2 renderer, for <Canvas gl>. Browsers without WebGPU get the
  * same renderer on its WebGL 2 backend: the node materials and the
  * post-processing chain are written in TSL, which compiles to either.
  * No MSAA: TRAA resolves edges from the jittered history instead, and MSAA
  * would multiply the size of every attachment in the G-buffer.
  */
-export async function photoreal({ canvas }: { canvas: unknown }) {
+export async function v2({ canvas }: { canvas: unknown }) {
   const renderer = new WebGPURenderer({
     canvas: canvas as HTMLCanvasElement,
     antialias: false,

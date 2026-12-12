@@ -3,12 +3,14 @@ import { useRef, useSyncExternalStore } from 'react'
 import type { Group } from 'three'
 import { torus, type Throng, type Viewer } from '../physics/index.ts'
 import { ambience } from '../acoustics/ambience.ts'
-import { voices } from '../acoustics/cues.ts'
+import { outcries, voices } from '../acoustics/cues.ts'
 import { LINES, voiced } from '../street/dubbing.ts'
+import { BUMPED, outcry, timbre } from '../street/outcry.ts'
 import { retort } from '../street/retort.ts'
 import { apology, reaction, scrolling } from '../street/scrollPhone.ts'
 import { Cutout } from './Cutout.tsx'
 import { Shout } from './Shout.tsx'
+import { useDeckLift } from './variants.ts'
 import { sightOf } from './sight.ts'
 
 // Above this, the viewer is flying or looking down on the map, not walking among people.
@@ -45,6 +47,7 @@ function feed(throng: Throng, time: number, [x, y, z]: number[]): typeof ambienc
  */
 export function Crowd({ throng }: { throng: Throng }) {
   const groups = useRef<(Group | null)[]>([])
+  const lift = useDeckLift(groups)
   const last = useRef<[number, number] | null>(null)
   // The clock, for bubbles read outside the frame loop.
   const now = useRef(0)
@@ -53,12 +56,15 @@ export function Crowd({ throng }: { throng: Throng }) {
   // Redrawn once per phone taken, so the robbed lower an empty hand.
   useSyncExternalStore(retort.subscribe, () => retort.robberies)
 
-  // A reader says sorry while looking round after a bump, else reacts to the feed now and then.
-  // An answer to the walker's remark comes first; a caller has nothing else to say aloud.
+  // Anyone the walker walks into cries out while looking round. A reader says sorry after
+  // walking into someone, else reacts to the feed now and then. An answer to the walker's
+  // remark comes first; a caller has nothing else to say aloud.
   const said = (i: number) => {
-    const { reader, startledUntil } = throng.agents[i]
+    const { reader, startledUntil, heedUntil } = throng.agents[i]
     const answer = retort.line(i, now.current)
-    if (answer || !reader) return answer
+    if (answer) return answer
+    if (now.current < heedUntil) return outcry(i, heedUntil)
+    if (!reader) return null
     return now.current < startledUntil ? apology(i, startledUntil) : reaction(i, now.current)
   }
 
@@ -83,14 +89,17 @@ export function Crowd({ throng }: { throng: Throng }) {
     retort.survey(people, viewer && sightOf(camera), clock.elapsedTime)
     // Robbed, a reader has nothing to read: they look where they are going again.
     throng.agents.forEach((agent, i) => void (agent.reader &&= !retort.bereft(i)))
-    // The voiced walker says each new bubble aloud, once, as it appears.
+    // Each new bubble is said once, as it appears: the voiced walker's from recorded takes,
+    // and everyone else's bumps by the synthesiser. Feed reactions stay silent text.
     throng.agents.forEach(({ walker, position }, i) => {
-      if (!voiced(walker.look)) return
       const line = said(i)
       if (line === spoken.current[i]) return
       spoken.current[i] = line
-      if (line && LINES.includes(line))
-        voices.emit({ line, distance: Math.hypot(position[0] - here[0], position[1] - here[1]) })
+      if (!line) return
+      const distance = Math.hypot(position[0] - here[0], position[1] - here[1])
+      if (voiced(walker.look)) {
+        if (LINES.includes(line)) voices.emit({ line, distance })
+      } else if (BUMPED.has(line)) outcries.emit({ line, distance, pitch: timbre(i) })
     })
 
     throng.agents.forEach(({ walker, position, pose }, i) => {
@@ -98,7 +107,10 @@ export function Crowd({ throng }: { throng: Throng }) {
       if (!group) return
       // Cutout characters do not stride: they hop from foot to foot and rock.
       const step = clock.elapsedTime * walker.speed * 5 + walker.start
-      group.position.set(position[0], position[1], 0.05 * Math.abs(Math.sin(step)))
+      // In the flooded street, at the height of the walkway underfoot.
+      group.userData.bob = 0.05 * Math.abs(Math.sin(step))
+      const deck = lift(i, throng.footing.height(position))
+      group.position.set(position[0], position[1], deck + group.userData.bob)
       group.rotation.set(0.07 * Math.sin(step), 0, Math.atan2(pose.heading[1], pose.heading[0]))
     })
   })
@@ -111,9 +123,8 @@ export function Crowd({ throng }: { throng: Throng }) {
         heed={() => Math.max(agent.heedUntil, retort.attention(i))}
         scan={() => agent.startledUntil}
       />
-      {agent.walker.look.phone && (
-        <Shout line={() => said(i)} height={BUBBLE * agent.walker.look.stature} />
-      )}
+      {/* Everyone can be walked into, so everyone has a bubble; it draws only while speaking. */}
+      <Shout line={() => said(i)} height={BUBBLE * agent.walker.look.stature} />
     </group>
   ))
 }

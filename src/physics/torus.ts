@@ -108,6 +108,22 @@ export function images(cell: Cell): Point[] {
   return offsets
 }
 
+/** The same copies as images(), in the same order, counted in cells: [across, along]. */
+export function steps(): Point[] {
+  const found: Point[] = [[0, 0]]
+  for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) if (i || j) found.push([i, j])
+  return found
+}
+
+/**
+ * Seams crossed along the mall between two places a frame apart, both inside
+ * the cell: a wrap shows as a jump of a whole length, signed by its direction.
+ */
+export function seamsAlong(cell: Cell, from: Point, to: Point): number {
+  const [, along] = toCell(cell, [to[0] - from[0], to[1] - from[1]])
+  return Math.round(along / cell.period[1])
+}
+
 /**
  * The cell's four edges as inward half-planes of the street plane: a point p
  * is inside when normal · p + constant ≥ 0 for all four.

@@ -1,7 +1,8 @@
 // Deciding, mesh by mesh, what a render of the bent torus street can leave out.
 import { PerspectiveCamera, Sphere, Vector3 } from 'three'
-import type { Frustum, InstancedMesh, Mesh, Object3D, Scene, WebGLRenderer } from 'three'
+import type { Frustum, InstancedMesh, Line, Mesh, Object3D, Scene, WebGLRenderer } from 'three'
 import { bend } from '../physics/index.ts'
+import { drawsAs, tier } from './girth.ts'
 
 // bend() never lengthens a distance by more than 0.2 % (tests/bend.test.ts),
 // so a ball round a mesh on the flat street, moved to where its centre is
@@ -12,9 +13,9 @@ const SLACK = 1.01
 // out, it is not missed, and a person far off costs four draw calls, not thirty.
 const SPECK = 0.0015
 
-/** Every mesh that may be drawn this frame, with a ball round it on the flat street. */
+/** Every mesh (and girth-tagged line, girth.ts) that may be drawn this frame, with a ball round it on the flat street. */
 export interface Census {
-  meshes: Mesh[]
+  meshes: (Mesh | Line)[]
   balls: Sphere[]
   /** the sky: drawn once, behind everything */
   backdrops: Object3D[]
@@ -29,7 +30,7 @@ export function survey(scene: Object3D): Census {
   scene.traverseVisible((node) => {
     if (node.userData.backdrop) return void census.backdrops.push(node)
     const mesh = node as Mesh
-    if (!mesh.isMesh) return
+    if (!mesh.isMesh && !((node as Line).isLine && node.userData.girth)) return
     // An instanced mesh keeps one ball round all its copies.
     const owner = (mesh as InstancedMesh).isInstancedMesh ? (mesh as InstancedMesh) : mesh.geometry
     if (!owner.boundingSphere) owner.computeBoundingSphere()
@@ -62,7 +63,7 @@ export function drawnAt(target: Vector3, flat: Vector3, eye: Vector3, axis: numb
 /**
  * Which meshes a render from `eye` must draw, one flag each: those whose bent
  * ball reaches into the frustum, lies within `far` metres and is not too small
- * to see. three.js's own
+ * to see; a long, thin thing by its girth instead (girth.ts), `pixels` from focal(). three.js's own
  * test cannot do this, since it asks where a mesh stands on the flat street.
  */
 export function inView(
@@ -71,6 +72,7 @@ export function inView(
   frustum: Frustum,
   axis: number[],
   far: number,
+  pixels: number,
 ): Uint8Array {
   const shown = new Uint8Array(census.meshes.length)
   census.balls.forEach((flat, i) => {
@@ -78,7 +80,13 @@ export function inView(
     drawnAt(ball.center, flat.center, eye, axis)
     ball.radius = flat.radius * SLACK
     const distance = ball.center.distanceTo(eye)
-    if (distance - ball.radius > far || flat.radius < distance * SPECK) return
+    if (distance - ball.radius > far) return
+    const { userData } = census.meshes[i]
+    // The ball's near side stands in for the cable's nearest point: never further, so never too thin.
+    if (userData.girth) {
+      const nearest = Math.max(distance - ball.radius, 1)
+      if (!drawsAs(userData, tier(userData.girth as number, nearest, pixels))) return
+    } else if (flat.radius < distance * SPECK) return
     if (frustum.intersectsSphere(ball)) shown[i] = 1
   })
   return shown

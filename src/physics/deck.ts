@@ -22,8 +22,8 @@ export const HULL: Point[] = [
 // Heights above the hull's keel, as Sampan.tsx builds it.
 const GUNWALE = 0.5 // the hull's top
 const BOARDS = 0.54 // the deck laid in the middle, 2.6 × 0.9 m
-const ROOF = 1.485 // the canopy's top, 1.9 × 1.25 m
-const DRAFT = 0.15 // how far the keel sits below the water
+export const ROOF = 1.485 // the canopy's top, 1.9 × 1.25 m
+const DRAFT = 0.05 // how far the keel sits below the water; was 0.15, raised so more hull shows
 const BODY = 0.25 // m; the walker's half width, kept off the canopy's edge
 
 /** Seconds each boat is offset by, so they do not drift in step. */
