@@ -65,10 +65,14 @@
 
 .help ul {
   margin: 0;
-  padding: 0;
-  list-style: none;
+  padding: 0 0 0 1.1em;
+  list-style: disc;
   font-size: 13px;
   line-height: 1.6;
+}
+
+.help li::marker {
+  color: rgb(var(--help-accent) / 0.7);
 }
 
 /* A score in bold at the start of an item: a fixed-width column, so the scores line up. */

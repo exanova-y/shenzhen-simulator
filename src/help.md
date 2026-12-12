@@ -18,11 +18,13 @@ The help panel (H). Edit freely: it is ordinary Markdown.
 
 Similar to minecraft, you can use WASD to walk and WW to run. Use arrow keys or mouse to look around. Space to jump. To fly, double space. While flying, Space rises and Shift or S sinks. 
 
-Unintuitive navigation & the fun stuff:
+**Unintuitive navigation & the fun stuff**
 - The world is an O'Neill cylinder
-- The electronics market may be flooded with water in the future, and manifest as a floating village of vendors as a machinic swamp (in progress)
-- bio-inspired and soft robots interact with each other in the machinic garden
-- You can glide with Shift Space
+- You can double click and space to jump to any point
+- The electronics market is be flooded with water and manifest as a floating village of vendors as a machinic swamp (in progress)
+- bio-inspired and soft robots interact with each other in the machinic garden (in progress)
+- You can glide with Shift Space + release
+
 
 ### *Some irresponsible things to do (more to be discovered in simulation)*
 

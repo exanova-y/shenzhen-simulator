@@ -1,0 +1,9373 @@
+{
+ "beds": [
+  {
+   "kind": "hedge",
+   "center": [
+    7.200023,
+    204.626867
+   ],
+   "angle": -1.553629,
+   "length": 19,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "bougainvillea",
+   "center": [
+    -6.789331,
+    203.886616
+   ],
+   "angle": -1.553629,
+   "length": 18,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "bougainvillea",
+   "center": [
+    7.706422,
+    175.131213
+   ],
+   "angle": -1.553629,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "hedge",
+   "center": [
+    -6.291516,
+    174.890889
+   ],
+   "angle": -1.553629,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "hedge",
+   "center": [
+    8.221403,
+    145.135634
+   ],
+   "angle": -1.553629,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "bougainvillea",
+   "center": [
+    -5.776534,
+    144.895309
+   ],
+   "angle": -1.553629,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "hedge",
+   "center": [
+    9.25895,
+    85.147209
+   ],
+   "angle": -1.553258,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "bougainvillea",
+   "center": [
+    -4.738897,
+    84.901681
+   ],
+   "angle": -1.553258,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "bougainvillea",
+   "center": [
+    9.78528,
+    55.151826
+   ],
+   "angle": -1.553258,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "hedge",
+   "center": [
+    -4.212966,
+    54.906291
+   ],
+   "angle": -1.553258,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "hedge",
+   "center": [
+    12.238729,
+    25.190246
+   ],
+   "angle": -1.553258,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "bougainvillea",
+   "center": [
+    -5.614154,
+    24.877099
+   ],
+   "angle": -1.553258,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "bougainvillea",
+   "center": [
+    16.169505,
+    -4.745422
+   ],
+   "angle": -1.553258,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "hedge",
+   "center": [
+    -8.492668,
+    -5.178006
+   ],
+   "angle": -1.553258,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "hedge",
+   "center": [
+    11.611028,
+    -34.829994
+   ],
+   "angle": -1.553258,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "bougainvillea",
+   "center": [
+    -2.88193,
+    -35.084206
+   ],
+   "angle": -1.553258,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "bougainvillea",
+   "center": [
+    11.889604,
+    -64.829722
+   ],
+   "angle": -1.553258,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "hedge",
+   "center": [
+    -2.108245,
+    -65.07525
+   ],
+   "angle": -1.553258,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "hedge",
+   "center": [
+    12.415734,
+    -94.825108
+   ],
+   "angle": -1.553258,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "bougainvillea",
+   "center": [
+    -1.582113,
+    -95.070636
+   ],
+   "angle": -1.553258,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "bougainvillea",
+   "center": [
+    12.941864,
+    -124.820494
+   ],
+   "angle": -1.553258,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  },
+  {
+   "kind": "hedge",
+   "center": [
+    -1.055983,
+    -125.066022
+   ],
+   "angle": -1.553258,
+   "length": 20,
+   "width": 5,
+   "height": 0.5
+  }
+ ],
+ "strips": [],
+ "plants": [
+  {
+   "species": "orange",
+   "position": [
+    7.342502,
+    196.32809,
+    0.5
+   ],
+   "height": 2.883835,
+   "turn": 4.392127
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    7.227021,
+    211.128288,
+    0.5
+   ],
+   "height": 1.224867,
+   "turn": 0.955143
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    7.240418,
+    208.728164,
+    0.5
+   ],
+   "height": 1.265682,
+   "turn": 0.55095
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    7.238817,
+    206.327783,
+    0.5
+   ],
+   "height": 1.291216,
+   "turn": 2.025354
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    7.224679,
+    203.927187,
+    0.5
+   ],
+   "height": 1.299999,
+   "turn": 3.383264
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    7.201189,
+    201.52643,
+    0.5
+   ],
+   "height": 1.291528,
+   "turn": 4.546578
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    7.172066,
+    199.125576,
+    0.5
+   ],
+   "height": 1.266288,
+   "turn": 5.448383
+  },
+  {
+   "species": "orange",
+   "position": [
+    -6.442577,
+    183.689592,
+    0.5
+   ],
+   "height": 2.803097,
+   "turn": 4.623917
+  },
+  {
+   "species": "orange",
+   "position": [
+    -6.140454,
+    166.092185,
+    0.5
+   ],
+   "height": 2.660919,
+   "turn": 6.22188
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -6.422036,
+    181.889679,
+    0.5
+   ],
+   "height": 1.299993,
+   "turn": 3.430915
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -6.315867,
+    179.491149,
+    0.5
+   ],
+   "height": 1.290877,
+   "turn": 4.585535
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -6.204213,
+    177.092712,
+    0.5
+   ],
+   "height": 1.26503,
+   "turn": 5.476408
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -6.185083,
+    174.692687,
+    0.5
+   ],
+   "height": 1.22394,
+   "turn": 6.052291
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -6.213071,
+    172.291852,
+    0.5
+   ],
+   "height": 1.169969,
+   "turn": 6.280062
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -6.234377,
+    169.891133,
+    0.5
+   ],
+   "height": 1.106222,
+   "turn": 6.146619
+  },
+  {
+   "species": "orange",
+   "position": [
+    8.070342,
+    153.934337,
+    0.5
+   ],
+   "height": 2.626517,
+   "turn": 4.627284
+  },
+  {
+   "species": "orange",
+   "position": [
+    8.372464,
+    136.33693,
+    0.5
+   ],
+   "height": 2.868772,
+   "turn": 3.073859
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    8.027546,
+    152.133337,
+    0.5
+   ],
+   "height": 1.285363,
+   "turn": 4.860481
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    7.99748,
+    149.732467,
+    0.5
+   ],
+   "height": 1.255118,
+   "turn": 5.668739
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    8.100194,
+    147.333877,
+    0.5
+   ],
+   "height": 1.210199,
+   "turn": 6.150945
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    8.209119,
+    144.935393,
+    0.5
+   ],
+   "height": 1.153189,
+   "turn": 6.279364
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    8.310321,
+    142.536777,
+    0.5
+   ],
+   "height": 1.087369,
+   "turn": 6.04661
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    8.40035,
+    140.137969,
+    0.5
+   ],
+   "height": 1.016523,
+   "turn": 5.46607
+  },
+  {
+   "species": "orange",
+   "position": [
+    9.104618,
+    93.945855,
+    0.5
+   ],
+   "height": 2.600581,
+   "turn": 6.195472
+  },
+  {
+   "species": "orange",
+   "position": [
+    9.413281,
+    76.348562,
+    0.5
+   ],
+   "height": 2.788703,
+   "turn": 3.114173
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    9.09089,
+    92.145337,
+    0.5
+   ],
+   "height": 1.180001,
+   "turn": 6.266584
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    9.196898,
+    89.746828,
+    0.5
+   ],
+   "height": 1.117681,
+   "turn": 6.195043
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    9.293209,
+    87.348148,
+    0.5
+   ],
+   "height": 1.048593,
+   "turn": 5.767178
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    9.376703,
+    84.949243,
+    0.5
+   ],
+   "height": 1.023291,
+   "turn": 5.0076
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    9.445,
+    82.550072,
+    0.5
+   ],
+   "height": 1.093835,
+   "turn": 3.959997
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    9.496592,
+    80.150608,
+    0.5
+   ],
+   "height": 1.158981,
+   "turn": 2.684625
+  },
+  {
+   "species": "orange",
+   "position": [
+    -4.367298,
+    63.704938,
+    0.5
+   ],
+   "height": 2.718808,
+   "turn": 1.071023
+  },
+  {
+   "species": "orange",
+   "position": [
+    -4.058635,
+    46.107645,
+    0.5
+   ],
+   "height": 2.367213,
+   "turn": 1.285737
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -4.370444,
+    61.904606,
+    0.5
+   ],
+   "height": 1.099109,
+   "turn": 6.111791
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -4.379316,
+    59.504081,
+    0.5
+   ],
+   "height": 1.02884,
+   "turn": 5.588987
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -4.374635,
+    57.103794,
+    0.5
+   ],
+   "height": 1.043088,
+   "turn": 4.744718
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -4.354247,
+    54.703782,
+    0.5
+   ],
+   "height": 1.112537,
+   "turn": 3.627545
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -4.316906,
+    52.304068,
+    0.5
+   ],
+   "height": 1.175514,
+   "turn": 2.301725
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -4.262337,
+    49.904656,
+    0.5
+   ],
+   "height": 1.228395,
+   "turn": 0.843516
+  },
+  {
+   "species": "orange",
+   "position": [
+    12.084397,
+    33.988892,
+    0.5
+   ],
+   "height": 2.816274,
+   "turn": 0.193539
+  },
+  {
+   "species": "orange",
+   "position": [
+    12.393061,
+    16.391599,
+    0.5
+   ],
+   "height": 2.223408,
+   "turn": 5.907907
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    12.213438,
+    32.190879,
+    0.5
+   ],
+   "height": 1.00896,
+   "turn": 5.386156
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    12.288777,
+    29.791831,
+    0.5
+   ],
+   "height": 1.062695,
+   "turn": 4.460919
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    12.347971,
+    27.3925,
+    0.5
+   ],
+   "height": 1.130744,
+   "turn": 3.279101
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    12.390037,
+    24.992869,
+    0.5
+   ],
+   "height": 1.191273,
+   "turn": 1.908678
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    12.414975,
+    22.592937,
+    0.5
+   ],
+   "height": 1.2408,
+   "turn": 0.428472
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    12.423772,
+    20.192722,
+    0.5
+   ],
+   "height": 1.276477,
+   "turn": 1.076378
+  },
+  {
+   "species": "orange",
+   "position": [
+    -8.647,
+    3.620641,
+    0.5
+   ],
+   "height": 2.722999,
+   "turn": 3.258839
+  },
+  {
+   "species": "orange",
+   "position": [
+    -8.338337,
+    -13.976652,
+    0.5
+   ],
+   "height": 2.777376,
+   "turn": 1.70474
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -8.752552,
+    1.818513,
+    0.5
+   ],
+   "height": 1.082025,
+   "turn": 4.157454
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -8.72289,
+    -0.581336,
+    0.5
+   ],
+   "height": 1.148374,
+   "turn": 2.916201
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -8.676001,
+    -2.980883,
+    0.5
+   ],
+   "height": 1.206188,
+   "turn": 1.507216
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -8.61216,
+    -5.380132,
+    0.5
+   ],
+   "height": 1.252143,
+   "turn": 0.01154
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -8.532618,
+    -7.779106,
+    0.5
+   ],
+   "height": 1.283596,
+   "turn": 1.4848
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -8.439529,
+    -10.177843,
+    0.5
+   ],
+   "height": 1.298736,
+   "turn": 2.895738
+  },
+  {
+   "species": "orange",
+   "position": [
+    11.456696,
+    -26.031347,
+    0.5
+   ],
+   "height": 2.328126,
+   "turn": 2.055891
+  },
+  {
+   "species": "orange",
+   "position": [
+    11.765359,
+    -43.62864,
+    0.5
+   ],
+   "height": 2.690375,
+   "turn": 4.057929
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    11.638216,
+    -27.82844,
+    0.5
+   ],
+   "height": 1.16535,
+   "turn": 2.540444
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    11.670755,
+    -30.285854,
+    0.5
+   ],
+   "height": 1.220195,
+   "turn": 1.099109
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    11.686592,
+    -32.942848,
+    0.5
+   ],
+   "height": 1.262375,
+   "turn": 0.405443
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    11.687237,
+    -35.634083,
+    0.5
+   ],
+   "height": 1.289463,
+   "turn": 1.886676
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    11.675075,
+    -38.671806,
+    0.5
+   ],
+   "height": 1.299903,
+   "turn": 3.259392
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    11.653225,
+    -41.769627,
+    0.5
+   ],
+   "height": 1.293093,
+   "turn": 4.444636
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -5.637959,
+    211.55751,
+    0.5
+   ],
+   "height": 1.153916,
+   "turn": 1.955552
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    8.843202,
+    183.651978,
+    0.5
+   ],
+   "height": 1.153916,
+   "turn": 1.955552
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -4.639754,
+    153.416077,
+    0.5
+   ],
+   "height": 1.153916,
+   "turn": 1.955552
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -3.605279,
+    93.422874,
+    0.5
+   ],
+   "height": 1.153916,
+   "turn": 1.955923
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    10.918899,
+    63.673019,
+    0.5
+   ],
+   "height": 1.153916,
+   "turn": 1.955923
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -4.480536,
+    33.398293,
+    0.5
+   ],
+   "height": 1.153916,
+   "turn": 1.955923
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    17.303122,
+    3.775771,
+    0.5
+   ],
+   "height": 1.153916,
+   "turn": 1.955923
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -1.748312,
+    -26.563014,
+    0.5
+   ],
+   "height": 1.153916,
+   "turn": 1.955923
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    13.023222,
+    -56.308525,
+    0.5
+   ],
+   "height": 1.153916,
+   "turn": 1.955923
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -0.448495,
+    -86.549438,
+    0.5
+   ],
+   "height": 1.153916,
+   "turn": 1.955923
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    14.075482,
+    -116.299301,
+    0.5
+   ],
+   "height": 1.153916,
+   "turn": 1.955923
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -5.732134,
+    210.56575,
+    0.5
+   ],
+   "height": 1.361055,
+   "turn": 1.229242
+  },
+  {
+   "species": "ixora",
+   "position": [
+    8.750916,
+    182.550232,
+    0.5
+   ],
+   "height": 1.361055,
+   "turn": 1.229242
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -4.732041,
+    152.314331,
+    0.5
+   ],
+   "height": 1.361055,
+   "turn": 1.229242
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -3.697157,
+    92.321091,
+    0.5
+   ],
+   "height": 1.361055,
+   "turn": 1.229613
+  },
+  {
+   "species": "ixora",
+   "position": [
+    10.827021,
+    62.571236,
+    0.5
+   ],
+   "height": 1.361055,
+   "turn": 1.229613
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -4.572414,
+    32.296509,
+    0.5
+   ],
+   "height": 1.361055,
+   "turn": 1.229613
+  },
+  {
+   "species": "ixora",
+   "position": [
+    17.211245,
+    2.673989,
+    0.5
+   ],
+   "height": 1.361055,
+   "turn": 1.229613
+  },
+  {
+   "species": "ixora",
+   "position": [
+    12.931344,
+    -57.410309,
+    0.5
+   ],
+   "height": 1.361055,
+   "turn": 1.229613
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -0.540373,
+    -87.651222,
+    0.5
+   ],
+   "height": 1.361055,
+   "turn": 1.229613
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -1.84019,
+    -27.664795,
+    0.5
+   ],
+   "height": 1.361055,
+   "turn": 1.229613
+  },
+  {
+   "species": "ixora",
+   "position": [
+    13.983604,
+    -117.401085,
+    0.5
+   ],
+   "height": 1.361055,
+   "turn": 1.229613
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -6.722479,
+    205.899963,
+    0.517269
+   ],
+   "height": 0.828381,
+   "turn": 0.949524
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    7.769436,
+    177.368073,
+    0.517269
+   ],
+   "height": 0.828381,
+   "turn": 0.949524
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.71352,
+    147.132172,
+    0.517269
+   ],
+   "height": 0.828381,
+   "turn": 0.949524
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -4.676713,
+    87.138565,
+    0.517269
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    9.847464,
+    57.388706,
+    0.517269
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.55197,
+    27.113979,
+    0.517269
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    16.231688,
+    -2.508541,
+    0.517269
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -2.819746,
+    -32.847324,
+    0.517269
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    11.951788,
+    -62.592838,
+    0.517269
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -1.519929,
+    -92.833755,
+    0.517269
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    13.004047,
+    -122.583618,
+    0.517269
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -2.461314,
+    -34.174767,
+    0.480293
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -3.910907,
+    -28.929609,
+    0.438464
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -3.491738,
+    -27.851904,
+    0.427202
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -4.396321,
+    -29.934328,
+    0.466047
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -4.74971,
+    -31.20957,
+    0.505173
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -6.366829,
+    204.705719,
+    0.480293
+   ],
+   "height": 0.828381,
+   "turn": 0.949524
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -7.805429,
+    209.424515,
+    0.438464
+   ],
+   "height": 0.828381,
+   "turn": 0.949524
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -7.384023,
+    210.395065,
+    0.427202
+   ],
+   "height": 0.828381,
+   "turn": 0.949524
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -8.292926,
+    208.519562,
+    0.466047
+   ],
+   "height": 0.828381,
+   "turn": 0.949524
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -8.648966,
+    207.371323,
+    0.505173
+   ],
+   "height": 0.828381,
+   "turn": 0.949524
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    8.127376,
+    176.040497,
+    0.480293
+   ],
+   "height": 0.828381,
+   "turn": 0.949524
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    6.679729,
+    181.286194,
+    0.438464
+   ],
+   "height": 0.828381,
+   "turn": 0.949524
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    7.099298,
+    182.363739,
+    0.427202
+   ],
+   "height": 0.828381,
+   "turn": 0.949524
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    6.193942,
+    180.281647,
+    0.466047
+   ],
+   "height": 0.828381,
+   "turn": 0.949524
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    5.84008,
+    179.006546,
+    0.505173
+   ],
+   "height": 0.828381,
+   "turn": 0.949524
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.355581,
+    145.804596,
+    0.480293
+   ],
+   "height": 0.828381,
+   "turn": 0.949524
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -6.803227,
+    151.050293,
+    0.438464
+   ],
+   "height": 0.828381,
+   "turn": 0.949524
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -6.383658,
+    152.127838,
+    0.427202
+   ],
+   "height": 0.828381,
+   "turn": 0.949524
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -7.289014,
+    150.045746,
+    0.466047
+   ],
+   "height": 0.828381,
+   "turn": 0.949524
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -7.642876,
+    148.770645,
+    0.505173
+   ],
+   "height": 0.828381,
+   "turn": 0.949524
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -4.318281,
+    85.811119,
+    0.480293
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.767874,
+    91.056274,
+    0.438464
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.348704,
+    92.13398,
+    0.427202
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -6.253288,
+    90.051559,
+    0.466047
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -6.606676,
+    88.776314,
+    0.505173
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    10.205896,
+    56.061264,
+    0.480293
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    8.756304,
+    61.306419,
+    0.438464
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    9.175472,
+    62.384125,
+    0.427202
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    8.270889,
+    60.301704,
+    0.466047
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    7.9175,
+    59.026459,
+    0.505173
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.193538,
+    25.786537,
+    0.480293
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -6.643131,
+    31.031694,
+    0.438464
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -6.223962,
+    32.109398,
+    0.427202
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -7.128545,
+    30.026976,
+    0.466047
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -7.481934,
+    28.751734,
+    0.505173
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    16.59012,
+    -3.835983,
+    0.480293
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    15.140528,
+    1.409174,
+    0.438464
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    15.559696,
+    2.48688,
+    0.427202
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    14.655113,
+    0.404456,
+    0.466047
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    14.301724,
+    -0.870786,
+    0.505173
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    12.31022,
+    -63.92028,
+    0.480293
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    10.860626,
+    -58.675125,
+    0.438464
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    11.279796,
+    -57.59742,
+    0.427202
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    10.375213,
+    -59.67984,
+    0.466047
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    10.021824,
+    -60.955086,
+    0.505173
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -1.161497,
+    -94.161194,
+    0.480293
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -2.61109,
+    -88.916039,
+    0.438464
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -2.191921,
+    -87.838333,
+    0.427202
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -3.096504,
+    -89.920753,
+    0.466047
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -3.449893,
+    -91.195999,
+    0.505173
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    13.36248,
+    -123.911057,
+    0.480293
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    11.912888,
+    -118.665901,
+    0.438464
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    12.332056,
+    -117.588196,
+    0.427202
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    11.427473,
+    -119.670616,
+    0.466047
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    11.074084,
+    -120.945862,
+    0.505173
+   ],
+   "height": 0.828381,
+   "turn": 0.949895
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -6.303218,
+    209.565796,
+    0.5
+   ],
+   "height": 1.100262,
+   "turn": 4.487684
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    8.18172,
+    181.440292,
+    0.5
+   ],
+   "height": 1.100262,
+   "turn": 4.487684
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -5.301237,
+    151.204391,
+    0.5
+   ],
+   "height": 1.100262,
+   "turn": 4.487684
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -4.265941,
+    91.210945,
+    0.5
+   ],
+   "height": 1.100262,
+   "turn": 4.488055
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    10.258236,
+    61.46109,
+    0.5
+   ],
+   "height": 1.100262,
+   "turn": 4.488055
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -5.141198,
+    31.186363,
+    0.5
+   ],
+   "height": 1.100262,
+   "turn": 4.488055
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    16.64246,
+    1.563843,
+    0.5
+   ],
+   "height": 1.100262,
+   "turn": 4.488055
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -2.408974,
+    -28.774941,
+    0.5
+   ],
+   "height": 1.100262,
+   "turn": 4.488055
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    12.36256,
+    -58.520454,
+    0.5
+   ],
+   "height": 1.100262,
+   "turn": 4.488055
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -1.109157,
+    -88.761368,
+    0.5
+   ],
+   "height": 1.100262,
+   "turn": 4.488055
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    13.41482,
+    -118.51123,
+    0.5
+   ],
+   "height": 1.100262,
+   "turn": 4.488055
+  },
+  {
+   "species": "ixora",
+   "position": [
+    7.788367,
+    180.333389,
+    0.5
+   ],
+   "height": 1.207552,
+   "turn": 3.280449
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -5.694589,
+    150.097488,
+    0.5
+   ],
+   "height": 1.207552,
+   "turn": 3.280449
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -4.658883,
+    90.103882,
+    0.5
+   ],
+   "height": 1.207552,
+   "turn": 3.28082
+  },
+  {
+   "species": "ixora",
+   "position": [
+    9.865294,
+    60.354027,
+    0.5
+   ],
+   "height": 1.207552,
+   "turn": 3.28082
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -5.53414,
+    30.079302,
+    0.5
+   ],
+   "height": 1.207552,
+   "turn": 3.28082
+  },
+  {
+   "species": "ixora",
+   "position": [
+    16.249519,
+    0.456782,
+    0.5
+   ],
+   "height": 1.207552,
+   "turn": 3.28082
+  },
+  {
+   "species": "ixora",
+   "position": [
+    11.969618,
+    -59.627518,
+    0.5
+   ],
+   "height": 1.207552,
+   "turn": 3.28082
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -1.502099,
+    -89.868431,
+    0.5
+   ],
+   "height": 1.207552,
+   "turn": 3.28082
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -2.801916,
+    -29.882002,
+    0.5
+   ],
+   "height": 1.207552,
+   "turn": 3.28082
+  },
+  {
+   "species": "ixora",
+   "position": [
+    13.021878,
+    -119.618294,
+    0.5
+   ],
+   "height": 1.207552,
+   "turn": 3.28082
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -6.69846,
+    208.568863,
+    0.5
+   ],
+   "height": 1.207552,
+   "turn": 3.280449
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.597913,
+    208.74115,
+    0.300598
+   ],
+   "height": 1.092893,
+   "turn": 3.190374
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -4.594336,
+    150.286804,
+    0.300598
+   ],
+   "height": 1.092893,
+   "turn": 3.190374
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -3.558699,
+    90.29361,
+    0.300598
+   ],
+   "height": 1.092893,
+   "turn": 3.190745
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    10.965478,
+    60.543755,
+    0.300598
+   ],
+   "height": 1.092893,
+   "turn": 3.190745
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -4.433956,
+    30.26903,
+    0.300598
+   ],
+   "height": 1.092893,
+   "turn": 3.190745
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    17.349703,
+    0.64651,
+    0.300598
+   ],
+   "height": 1.092893,
+   "turn": 3.190745
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -1.701732,
+    -29.692274,
+    0.300598
+   ],
+   "height": 1.092893,
+   "turn": 3.190745
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    13.069801,
+    -59.43779,
+    0.300598
+   ],
+   "height": 1.092893,
+   "turn": 3.190745
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -0.401915,
+    -89.678703,
+    0.300598
+   ],
+   "height": 1.092893,
+   "turn": 3.190745
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    14.122062,
+    -119.428566,
+    0.300598
+   ],
+   "height": 1.092893,
+   "turn": 3.190745
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    8.88862,
+    180.522705,
+    0.300598
+   ],
+   "height": 1.092893,
+   "turn": 3.190374
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -7.496235,
+    207.565018,
+    0.5
+   ],
+   "height": 1.293038,
+   "turn": 4.83884
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    6.992479,
+    179.219559,
+    0.5
+   ],
+   "height": 1.293038,
+   "turn": 4.83884
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -6.490477,
+    148.983658,
+    0.5
+   ],
+   "height": 1.293038,
+   "turn": 4.83884
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -5.454357,
+    88.989761,
+    0.5
+   ],
+   "height": 1.293038,
+   "turn": 4.839211
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    9.06982,
+    59.239906,
+    0.5
+   ],
+   "height": 1.293038,
+   "turn": 4.839211
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -6.329614,
+    28.965179,
+    0.5
+   ],
+   "height": 1.293038,
+   "turn": 4.839211
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    15.454044,
+    -0.657341,
+    0.5
+   ],
+   "height": 1.293038,
+   "turn": 4.839211
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -3.59739,
+    -30.996124,
+    0.5
+   ],
+   "height": 1.293038,
+   "turn": 4.839211
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    11.174144,
+    -60.741638,
+    0.5
+   ],
+   "height": 1.293038,
+   "turn": 4.839211
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -2.297573,
+    -90.982552,
+    0.5
+   ],
+   "height": 1.293038,
+   "turn": 4.839211
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    12.226404,
+    -120.732414,
+    0.5
+   ],
+   "height": 1.293038,
+   "turn": 4.839211
+  },
+  {
+   "species": "ixora",
+   "position": [
+    6.604276,
+    178.112732,
+    0.5
+   ],
+   "height": 1.157165,
+   "turn": 0.28996
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -6.87868,
+    147.876831,
+    0.5
+   ],
+   "height": 1.157165,
+   "turn": 0.28996
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -5.842149,
+    87.88279,
+    0.5
+   ],
+   "height": 1.157165,
+   "turn": 0.290331
+  },
+  {
+   "species": "ixora",
+   "position": [
+    8.682028,
+    58.132935,
+    0.5
+   ],
+   "height": 1.157165,
+   "turn": 0.290331
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -6.717406,
+    27.858208,
+    0.5
+   ],
+   "height": 1.157165,
+   "turn": 0.290331
+  },
+  {
+   "species": "ixora",
+   "position": [
+    15.066252,
+    -1.764312,
+    0.5
+   ],
+   "height": 1.157165,
+   "turn": 0.290331
+  },
+  {
+   "species": "ixora",
+   "position": [
+    10.786352,
+    -61.84861,
+    0.5
+   ],
+   "height": 1.157165,
+   "turn": 0.290331
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -2.685365,
+    -92.089523,
+    0.5
+   ],
+   "height": 1.157165,
+   "turn": 0.290331
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -3.985182,
+    -32.103096,
+    0.5
+   ],
+   "height": 1.157165,
+   "turn": 0.290331
+  },
+  {
+   "species": "ixora",
+   "position": [
+    11.838612,
+    -121.839386,
+    0.5
+   ],
+   "height": 1.157165,
+   "turn": 0.290331
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -7.886327,
+    206.568176,
+    0.5
+   ],
+   "height": 1.157165,
+   "turn": 0.28996
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -6.259337,
+    207.387024,
+    0.49072
+   ],
+   "height": 0.91017,
+   "turn": 4.156436
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.253199,
+    148.783524,
+    0.49072
+   ],
+   "height": 0.91017,
+   "turn": 4.156436
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -4.217004,
+    88.790092,
+    0.49072
+   ],
+   "height": 0.91017,
+   "turn": 4.156807
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    10.307173,
+    59.040237,
+    0.49072
+   ],
+   "height": 0.91017,
+   "turn": 4.156807
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    16.691397,
+    -0.857008,
+    0.49072
+   ],
+   "height": 0.91017,
+   "turn": 4.156807
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -2.360038,
+    -31.195791,
+    0.49072
+   ],
+   "height": 0.91017,
+   "turn": 4.156807
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    12.411496,
+    -60.941307,
+    0.49072
+   ],
+   "height": 0.91017,
+   "turn": 4.156807
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -1.06022,
+    -91.18222,
+    0.49072
+   ],
+   "height": 0.91017,
+   "turn": 4.156807
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    13.463757,
+    -120.932083,
+    0.49072
+   ],
+   "height": 0.91017,
+   "turn": 4.156807
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    8.229757,
+    179.019424,
+    0.49072
+   ],
+   "height": 0.91017,
+   "turn": 4.156436
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.092261,
+    28.765512,
+    0.49072
+   ],
+   "height": 0.91017,
+   "turn": 4.156807
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -8.051922,
+    205.575195,
+    0.5
+   ],
+   "height": 1.469268,
+   "turn": 2.387904
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    6.440569,
+    177.009766,
+    0.5
+   ],
+   "height": 1.469268,
+   "turn": 2.387904
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -7.042387,
+    146.773865,
+    0.5
+   ],
+   "height": 1.469268,
+   "turn": 2.387904
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -6.005446,
+    86.779755,
+    0.5
+   ],
+   "height": 1.469268,
+   "turn": 2.388275
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    8.51873,
+    57.029903,
+    0.5
+   ],
+   "height": 1.469268,
+   "turn": 2.388275
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -6.880704,
+    26.755177,
+    0.5
+   ],
+   "height": 1.469268,
+   "turn": 2.388275
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    14.902954,
+    -2.867343,
+    0.5
+   ],
+   "height": 1.469268,
+   "turn": 2.388275
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -4.14848,
+    -33.206129,
+    0.5
+   ],
+   "height": 1.469268,
+   "turn": 2.388275
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    10.623054,
+    -62.951641,
+    0.5
+   ],
+   "height": 1.469268,
+   "turn": 2.388275
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -2.848663,
+    -93.192551,
+    0.5
+   ],
+   "height": 1.469268,
+   "turn": 2.388275
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    11.675314,
+    -122.942413,
+    0.5
+   ],
+   "height": 1.469268,
+   "turn": 2.388275
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    -7.714697,
+    204.590836,
+    0.5
+   ],
+   "height": 1.361865,
+   "turn": 6.23036
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    6.779682,
+    175.915421,
+    0.5
+   ],
+   "height": 1.361865,
+   "turn": 6.23036
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    -6.703274,
+    145.67952,
+    0.5
+   ],
+   "height": 1.361865,
+   "turn": 6.23036
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    -5.665928,
+    85.685547,
+    0.5
+   ],
+   "height": 1.361865,
+   "turn": 6.230731
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    8.85825,
+    55.935688,
+    0.5
+   ],
+   "height": 1.361865,
+   "turn": 6.230731
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    -6.541184,
+    25.660961,
+    0.5
+   ],
+   "height": 1.361865,
+   "turn": 6.230731
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    15.242474,
+    -3.961559,
+    0.5
+   ],
+   "height": 1.361865,
+   "turn": 6.230731
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    10.962573,
+    -64.045853,
+    0.5
+   ],
+   "height": 1.361865,
+   "turn": 6.230731
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    -2.509144,
+    -94.286774,
+    0.5
+   ],
+   "height": 1.361865,
+   "turn": 6.230731
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    12.014833,
+    -124.036636,
+    0.5
+   ],
+   "height": 1.361865,
+   "turn": 6.230731
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    -3.808961,
+    -34.300343,
+    0.5
+   ],
+   "height": 1.361865,
+   "turn": 6.230731
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -6.882692,
+    210.995682,
+    0.571941
+   ],
+   "height": 0.87385,
+   "turn": 0.399179
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.883456,
+    152.794235,
+    0.571941
+   ],
+   "height": 0.87385,
+   "turn": 0.399179
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -4.84875,
+    92.80056,
+    0.571941
+   ],
+   "height": 0.87385,
+   "turn": 0.39955
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    9.675426,
+    63.050705,
+    0.571941
+   ],
+   "height": 0.87385,
+   "turn": 0.39955
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    16.05965,
+    3.153456,
+    0.571941
+   ],
+   "height": 0.87385,
+   "turn": 0.39955
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -2.991784,
+    -27.185328,
+    0.571941
+   ],
+   "height": 0.87385,
+   "turn": 0.39955
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    11.77975,
+    -56.93084,
+    0.571941
+   ],
+   "height": 0.87385,
+   "turn": 0.39955
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -1.691967,
+    -87.171753,
+    0.571941
+   ],
+   "height": 0.87385,
+   "turn": 0.39955
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    12.83201,
+    -116.921616,
+    0.571941
+   ],
+   "height": 0.87385,
+   "turn": 0.39955
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    7.5995,
+    183.030136,
+    0.571941
+   ],
+   "height": 0.87385,
+   "turn": 0.399179
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.724008,
+    32.775978,
+    0.571941
+   ],
+   "height": 0.87385,
+   "turn": 0.39955
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -6.818053,
+    203.616074,
+    0.5
+   ],
+   "height": 1.481182,
+   "turn": 1.023646
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    7.678215,
+    174.830673,
+    0.5
+   ],
+   "height": 1.481182,
+   "turn": 1.023646
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -5.804741,
+    144.594772,
+    0.5
+   ],
+   "height": 1.481182,
+   "turn": 1.023646
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -4.766993,
+    84.601135,
+    0.5
+   ],
+   "height": 1.481182,
+   "turn": 1.024017
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    9.757184,
+    54.851284,
+    0.5
+   ],
+   "height": 1.481182,
+   "turn": 1.024017
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -5.64225,
+    24.576557,
+    0.5
+   ],
+   "height": 1.481182,
+   "turn": 1.024017
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    16.141409,
+    -5.045963,
+    0.5
+   ],
+   "height": 1.481182,
+   "turn": 1.024017
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -2.910026,
+    -35.384745,
+    0.5
+   ],
+   "height": 1.481182,
+   "turn": 1.024017
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    11.861507,
+    -65.130264,
+    0.5
+   ],
+   "height": 1.481182,
+   "turn": 1.024017
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -1.610209,
+    -95.37117,
+    0.5
+   ],
+   "height": 1.481182,
+   "turn": 1.024017
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    12.913768,
+    -125.121033,
+    0.5
+   ],
+   "height": 1.481182,
+   "turn": 1.024017
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    -6.361674,
+    202.633774,
+    0.5
+   ],
+   "height": 1.157009,
+   "turn": 0.921482
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    8.136482,
+    173.738388,
+    0.5
+   ],
+   "height": 1.157009,
+   "turn": 0.921482
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    -5.346474,
+    143.502487,
+    0.5
+   ],
+   "height": 1.157009,
+   "turn": 0.921482
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    -4.30832,
+    83.509018,
+    0.5
+   ],
+   "height": 1.157009,
+   "turn": 0.921853
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    10.215858,
+    53.759163,
+    0.5
+   ],
+   "height": 1.157009,
+   "turn": 0.921853
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    -5.183577,
+    23.484436,
+    0.5
+   ],
+   "height": 1.157009,
+   "turn": 0.921853
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    16.60008,
+    -6.138084,
+    0.5
+   ],
+   "height": 1.157009,
+   "turn": 0.921853
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    -2.451353,
+    -36.476869,
+    0.5
+   ],
+   "height": 1.157009,
+   "turn": 0.921853
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    12.320181,
+    -66.222382,
+    0.5
+   ],
+   "height": 1.157009,
+   "turn": 0.921853
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    -1.151536,
+    -96.463295,
+    0.5
+   ],
+   "height": 1.157009,
+   "turn": 0.921853
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    13.372441,
+    -126.213158,
+    0.5
+   ],
+   "height": 1.157009,
+   "turn": 0.921853
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.477675,
+    202.738953,
+    0.5
+   ],
+   "height": 0.829279,
+   "turn": 2.103443
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -4.462647,
+    143.617676,
+    0.5
+   ],
+   "height": 0.829279,
+   "turn": 2.103443
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -3.424536,
+    83.624535,
+    0.5
+   ],
+   "height": 0.829279,
+   "turn": 2.103814
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    11.099642,
+    53.87468,
+    0.5
+   ],
+   "height": 0.829279,
+   "turn": 2.103814
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    17.483866,
+    -6.022567,
+    0.5
+   ],
+   "height": 0.829279,
+   "turn": 2.103814
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -1.567569,
+    -36.361351,
+    0.5
+   ],
+   "height": 0.829279,
+   "turn": 2.103814
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    13.203964,
+    -66.106865,
+    0.5
+   ],
+   "height": 0.829279,
+   "turn": 2.103814
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -0.267752,
+    -96.347778,
+    0.5
+   ],
+   "height": 0.829279,
+   "turn": 2.103814
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    14.256226,
+    -126.097641,
+    0.5
+   ],
+   "height": 0.829279,
+   "turn": 2.103814
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    9.020308,
+    173.853577,
+    0.5
+   ],
+   "height": 0.829279,
+   "turn": 2.103443
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -4.299793,
+    23.599953,
+    0.5
+   ],
+   "height": 0.829279,
+   "turn": 2.103814
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -6.162634,
+    201.647034,
+    0.5
+   ],
+   "height": 1.391916,
+   "turn": 4.585058
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    8.33741,
+    172.641678,
+    0.5
+   ],
+   "height": 1.391916,
+   "turn": 4.585058
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -5.145545,
+    142.405777,
+    0.5
+   ],
+   "height": 1.391916,
+   "turn": 4.585058
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -4.106985,
+    82.412384,
+    0.5
+   ],
+   "height": 1.391916,
+   "turn": 4.585429
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    10.417192,
+    52.662525,
+    0.5
+   ],
+   "height": 1.391916,
+   "turn": 4.585429
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -4.982242,
+    22.387798,
+    0.5
+   ],
+   "height": 1.391916,
+   "turn": 4.585429
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    16.801416,
+    -7.234722,
+    0.5
+   ],
+   "height": 1.391916,
+   "turn": 4.585429
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -2.250018,
+    -37.573506,
+    0.5
+   ],
+   "height": 1.391916,
+   "turn": 4.585429
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    12.521516,
+    -67.319016,
+    0.5
+   ],
+   "height": 1.391916,
+   "turn": 4.585429
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -0.950201,
+    -97.559937,
+    0.5
+   ],
+   "height": 1.391916,
+   "turn": 4.585429
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    13.573776,
+    -127.309799,
+    0.5
+   ],
+   "height": 1.391916,
+   "turn": 4.585429
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    -5.534033,
+    200.667694,
+    0.5
+   ],
+   "height": 1.369962,
+   "turn": 4.147035
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    8.9679,
+    171.552338,
+    0.5
+   ],
+   "height": 1.369962,
+   "turn": 4.147035
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    -4.515056,
+    141.316437,
+    0.5
+   ],
+   "height": 1.369962,
+   "turn": 4.147035
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    -3.476091,
+    81.323273,
+    0.5
+   ],
+   "height": 1.369962,
+   "turn": 4.147406
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    11.048086,
+    51.573421,
+    0.5
+   ],
+   "height": 1.369962,
+   "turn": 4.147406
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    -4.351348,
+    21.298695,
+    0.5
+   ],
+   "height": 1.369962,
+   "turn": 4.147406
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    17.43231,
+    -8.323826,
+    0.5
+   ],
+   "height": 1.369962,
+   "turn": 4.147406
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    13.15241,
+    -68.408127,
+    0.5
+   ],
+   "height": 1.369962,
+   "turn": 4.147406
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    -0.319307,
+    -98.649033,
+    0.5
+   ],
+   "height": 1.369962,
+   "turn": 4.147406
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    14.20467,
+    -128.398895,
+    0.5
+   ],
+   "height": 1.369962,
+   "turn": 4.147406
+  },
+  {
+   "species": "ixoraPurple",
+   "position": [
+    -1.619124,
+    -38.662609,
+    0.5
+   ],
+   "height": 1.369962,
+   "turn": 4.147406
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -7.541522,
+    202.500656,
+    0.514795
+   ],
+   "height": 0.804662,
+   "turn": 1.235477
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -6.526107,
+    143.356842,
+    0.514795
+   ],
+   "height": 0.804662,
+   "turn": 1.235477
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.487899,
+    83.36293,
+    0.514795
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    9.036279,
+    53.613079,
+    0.514795
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    15.420503,
+    -6.284168,
+    0.514795
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -3.630932,
+    -36.622952,
+    0.514795
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    11.140602,
+    -66.368469,
+    0.514795
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -2.331115,
+    -96.609375,
+    0.514795
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    12.192863,
+    -126.359238,
+    0.514795
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -2.972482,
+    -39.536789,
+    0.540686
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -3.247026,
+    -38.146053,
+    0.533288
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -3.740252,
+    -40.700714,
+    0.422327
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -4.407688,
+    -41.938686,
+    0.315065
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -6.889175,
+    199.879028,
+    0.540686
+   ],
+   "height": 0.804662,
+   "turn": 1.235477
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -7.160808,
+    201.130356,
+    0.533288
+   ],
+   "height": 0.804662,
+   "turn": 1.235477
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -7.659351,
+    198.830399,
+    0.422327
+   ],
+   "height": 0.804662,
+   "turn": 1.235477
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -8.329351,
+    197.715271,
+    0.315065
+   ],
+   "height": 0.804662,
+   "turn": 1.235477
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    6.956849,
+    173.592743,
+    0.514795
+   ],
+   "height": 0.804662,
+   "turn": 1.235477
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    7.614217,
+    170.678665,
+    0.540686
+   ],
+   "height": 0.804662,
+   "turn": 1.235477
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    7.340189,
+    172.069504,
+    0.533288
+   ],
+   "height": 0.804662,
+   "turn": 1.235477
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    6.846016,
+    169.515015,
+    0.422327
+   ],
+   "height": 0.804662,
+   "turn": 1.235477
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    6.178121,
+    168.277298,
+    0.315065
+   ],
+   "height": 0.804662,
+   "turn": 1.235477
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.868739,
+    140.442764,
+    0.540686
+   ],
+   "height": 0.804662,
+   "turn": 1.235477
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -6.142766,
+    141.833603,
+    0.533288
+   ],
+   "height": 0.804662,
+   "turn": 1.235477
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -6.63694,
+    139.279114,
+    0.422327
+   ],
+   "height": 0.804662,
+   "turn": 1.235477
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -7.304835,
+    138.041397,
+    0.315065
+   ],
+   "height": 0.804662,
+   "turn": 1.235477
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -4.829449,
+    80.449097,
+    0.540686
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.103993,
+    81.839836,
+    0.533288
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.597219,
+    79.285172,
+    0.422327
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -6.264654,
+    78.047195,
+    0.315065
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    9.694728,
+    50.699242,
+    0.540686
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    9.420184,
+    52.089977,
+    0.533288
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    8.926959,
+    49.535316,
+    0.422327
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    8.259522,
+    48.297344,
+    0.315065
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -6.363155,
+    23.338352,
+    0.514795
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.704706,
+    20.424515,
+    0.540686
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.97925,
+    21.81525,
+    0.533288
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -6.472475,
+    19.26059,
+    0.422327
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -7.139912,
+    18.022617,
+    0.315065
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    16.078953,
+    -9.198005,
+    0.540686
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    15.804408,
+    -7.80727,
+    0.533288
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    15.311183,
+    -10.361931,
+    0.422327
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    14.643746,
+    -11.599903,
+    0.315065
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    11.799051,
+    -69.282303,
+    0.540686
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    11.524508,
+    -67.891563,
+    0.533288
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    11.031282,
+    -70.446228,
+    0.422327
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    10.363846,
+    -71.684204,
+    0.315065
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -1.672665,
+    -99.523216,
+    0.540686
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -1.947209,
+    -98.132477,
+    0.533288
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -2.440434,
+    -100.687141,
+    0.422327
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -3.107871,
+    -101.92511,
+    0.315065
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    12.851312,
+    -129.273071,
+    0.540686
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    12.576768,
+    -127.882339,
+    0.533288
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    12.083543,
+    -130.437012,
+    0.422327
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    11.416106,
+    -131.674973,
+    0.315065
+   ],
+   "height": 0.804662,
+   "turn": 1.235848
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -5.632347,
+    199.675858,
+    0.5
+   ],
+   "height": 1.330556,
+   "turn": 0.958997
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    8.871474,
+    170.450516,
+    0.5
+   ],
+   "height": 1.330556,
+   "turn": 0.958997
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -4.611482,
+    140.214615,
+    0.5
+   ],
+   "height": 1.330556,
+   "turn": 0.958997
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -3.572108,
+    80.22142,
+    0.5
+   ],
+   "height": 1.330556,
+   "turn": 0.959368
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    10.952069,
+    50.471569,
+    0.5
+   ],
+   "height": 1.330556,
+   "turn": 0.959368
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -4.447365,
+    20.196842,
+    0.5
+   ],
+   "height": 1.330556,
+   "turn": 0.959368
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    17.336292,
+    -9.425678,
+    0.5
+   ],
+   "height": 1.330556,
+   "turn": 0.959368
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -1.715141,
+    -39.764463,
+    0.5
+   ],
+   "height": 1.330556,
+   "turn": 0.959368
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    13.056393,
+    -69.509979,
+    0.5
+   ],
+   "height": 1.330556,
+   "turn": 0.959368
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -0.415324,
+    -99.750893,
+    0.5
+   ],
+   "height": 1.330556,
+   "turn": 0.959368
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    14.108653,
+    -129.500748,
+    0.5
+   ],
+   "height": 1.330556,
+   "turn": 0.959368
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    8.246981,
+    169.33963,
+    0.5
+   ],
+   "height": 1.079989,
+   "turn": 3.313569
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    -4.196189,
+    79.110306,
+    0.5
+   ],
+   "height": 1.079989,
+   "turn": 3.31394
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    10.327989,
+    49.360451,
+    0.5
+   ],
+   "height": 1.079989,
+   "turn": 3.31394
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    -5.071445,
+    19.085724,
+    0.5
+   ],
+   "height": 1.079989,
+   "turn": 3.31394
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    16.712212,
+    -10.536797,
+    0.5
+   ],
+   "height": 1.079989,
+   "turn": 3.31394
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    -2.339222,
+    -40.875579,
+    0.5
+   ],
+   "height": 1.079989,
+   "turn": 3.31394
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    12.432312,
+    -70.621094,
+    0.5
+   ],
+   "height": 1.079989,
+   "turn": 3.31394
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    -6.258729,
+    198.674957,
+    0.5
+   ],
+   "height": 1.079989,
+   "turn": 3.313569
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    -5.235975,
+    139.103729,
+    0.5
+   ],
+   "height": 1.079989,
+   "turn": 3.313569
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    -1.039405,
+    -100.862007,
+    0.5
+   ],
+   "height": 1.079989,
+   "turn": 3.31394
+  },
+  {
+   "species": "ixoraYellow",
+   "position": [
+    13.484572,
+    -130.611877,
+    0.5
+   ],
+   "height": 1.079989,
+   "turn": 3.31394
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.380977,
+    198.0103,
+    0.031289
+   ],
+   "height": 0.910886,
+   "turn": 0.056211
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -4.356927,
+    138.363571,
+    0.031289
+   ],
+   "height": 0.910886,
+   "turn": 0.056211
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -3.316866,
+    78.370476,
+    0.031289
+   ],
+   "height": 0.910886,
+   "turn": 0.056582
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    11.207311,
+    48.620621,
+    0.031289
+   ],
+   "height": 0.910886,
+   "turn": 0.056582
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    17.591536,
+    -11.276626,
+    0.031289
+   ],
+   "height": 0.910886,
+   "turn": 0.056582
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -1.4599,
+    -41.61541,
+    0.031289
+   ],
+   "height": 0.910886,
+   "turn": 0.056582
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    13.311634,
+    -71.360924,
+    0.031289
+   ],
+   "height": 0.910886,
+   "turn": 0.056582
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -0.160082,
+    -101.601837,
+    0.031289
+   ],
+   "height": 0.910886,
+   "turn": 0.056582
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    14.363894,
+    -131.3517,
+    0.031289
+   ],
+   "height": 0.910886,
+   "turn": 0.056582
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    9.126029,
+    168.599472,
+    0.031289
+   ],
+   "height": 0.910886,
+   "turn": 0.056211
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -4.192123,
+    18.345894,
+    0.031289
+   ],
+   "height": 0.910886,
+   "turn": 0.056582
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    7.418496,
+    168.22525,
+    0.5
+   ],
+   "height": 1.312849,
+   "turn": 1.892136
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -6.06446,
+    137.989349,
+    0.5
+   ],
+   "height": 1.312849,
+   "turn": 1.892136
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -5.02426,
+    77.995613,
+    0.5
+   ],
+   "height": 1.312849,
+   "turn": 1.892507
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    9.499917,
+    48.245758,
+    0.5
+   ],
+   "height": 1.312849,
+   "turn": 1.892507
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -5.899517,
+    17.971031,
+    0.5
+   ],
+   "height": 1.312849,
+   "turn": 1.892507
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    15.884141,
+    -11.651489,
+    0.5
+   ],
+   "height": 1.312849,
+   "turn": 1.892507
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -3.167293,
+    -41.990272,
+    0.5
+   ],
+   "height": 1.312849,
+   "turn": 1.892507
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    11.60424,
+    -71.735786,
+    0.5
+   ],
+   "height": 1.312849,
+   "turn": 1.892507
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -1.867476,
+    -101.9767,
+    0.5
+   ],
+   "height": 1.312849,
+   "turn": 1.892507
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    12.656501,
+    -131.726562,
+    0.5
+   ],
+   "height": 1.312849,
+   "turn": 1.892507
+  },
+  {
+   "species": "bougainvillea",
+   "position": [
+    -7.089102,
+    197.670547,
+    0.5
+   ],
+   "height": 1.312849,
+   "turn": 1.892136
+  },
+  {
+   "species": "ixora",
+   "position": [
+    6.955435,
+    167.117142,
+    0.5
+   ],
+   "height": 1.359084,
+   "turn": 1.674453
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -6.527521,
+    136.881241,
+    0.5
+   ],
+   "height": 1.359084,
+   "turn": 1.674453
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -5.48691,
+    76.887329,
+    0.5
+   ],
+   "height": 1.359084,
+   "turn": 1.674824
+  },
+  {
+   "species": "ixora",
+   "position": [
+    9.037268,
+    47.137474,
+    0.5
+   ],
+   "height": 1.359084,
+   "turn": 1.674824
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -6.362166,
+    16.862747,
+    0.5
+   ],
+   "height": 1.359084,
+   "turn": 1.674824
+  },
+  {
+   "species": "ixora",
+   "position": [
+    15.421492,
+    -12.759773,
+    0.5
+   ],
+   "height": 1.359084,
+   "turn": 1.674824
+  },
+  {
+   "species": "ixora",
+   "position": [
+    11.141591,
+    -72.84407,
+    0.5
+   ],
+   "height": 1.359084,
+   "turn": 1.674824
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -3.629943,
+    -43.098557,
+    0.5
+   ],
+   "height": 1.359084,
+   "turn": 1.674824
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -2.330126,
+    -103.084984,
+    0.5
+   ],
+   "height": 1.359084,
+   "turn": 1.674824
+  },
+  {
+   "species": "ixora",
+   "position": [
+    12.193851,
+    -132.834839,
+    0.5
+   ],
+   "height": 1.359084,
+   "turn": 1.674824
+  },
+  {
+   "species": "ixora",
+   "position": [
+    -7.554051,
+    196.672424,
+    0.5
+   ],
+   "height": 1.359084,
+   "turn": 1.674453
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -4.948471,
+    136.785721,
+    0.28555
+   ],
+   "height": 0.931576,
+   "turn": 4.850657
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -3.907824,
+    76.792404,
+    0.28555
+   ],
+   "height": 0.931576,
+   "turn": 4.851028
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    10.616353,
+    47.042549,
+    0.28555
+   ],
+   "height": 0.931576,
+   "turn": 4.851028
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    17.000576,
+    -12.854697,
+    0.28555
+   ],
+   "height": 0.931576,
+   "turn": 4.851028
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -2.050858,
+    -43.193481,
+    0.28555
+   ],
+   "height": 0.931576,
+   "turn": 4.851028
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    12.720676,
+    -72.938995,
+    0.28555
+   ],
+   "height": 0.931576,
+   "turn": 4.851028
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -0.75104,
+    -103.179909,
+    0.28555
+   ],
+   "height": 0.931576,
+   "turn": 4.851028
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    13.772937,
+    -132.929779,
+    0.28555
+   ],
+   "height": 0.931576,
+   "turn": 4.851028
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -5.975212,
+    196.589172,
+    0.28555
+   ],
+   "height": 0.931576,
+   "turn": 4.850657
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    8.534485,
+    167.021622,
+    0.28555
+   ],
+   "height": 0.931576,
+   "turn": 4.850657
+  },
+  {
+   "species": "rhaphiolepis",
+   "position": [
+    -4.783081,
+    16.767822,
+    0.28555
+   ],
+   "height": 0.931576,
+   "turn": 4.851028
+  },
+  {
+   "species": "orange",
+   "position": [
+    -2.262577,
+    -56.276603,
+    0.5
+   ],
+   "height": 2.634272,
+   "turn": 5.158048
+  },
+  {
+   "species": "orange",
+   "position": [
+    -1.953913,
+    -73.873896,
+    0.5
+   ],
+   "height": 2.258862,
+   "turn": 4.967365
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -2.36578,
+    -58.07869,
+    0.5
+   ],
+   "height": 1.23323,
+   "turn": 0.686157
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -2.293049,
+    -60.477784,
+    0.5
+   ],
+   "height": 1.271449,
+   "turn": 0.820639
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -2.205703,
+    -62.876621,
+    0.5
+   ],
+   "height": 1.294055,
+   "turn": 2.280234
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -2.106345,
+    -65.275247,
+    0.5
+   ],
+   "height": 1.299748,
+   "turn": 3.608676
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -1.998267,
+    -67.67372,
+    0.5
+   ],
+   "height": 1.2882,
+   "turn": 4.729556
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -1.885267,
+    -70.072108,
+    0.5
+   ],
+   "height": 1.260075,
+   "turn": 5.578404
+  },
+  {
+   "species": "orange",
+   "position": [
+    12.261402,
+    -86.026461,
+    0.5
+   ],
+   "height": 2.84256,
+   "turn": 1.123332
+  },
+  {
+   "species": "orange",
+   "position": [
+    12.570065,
+    -103.623755,
+    0.5
+   ],
+   "height": 2.483859,
+   "turn": 4.643726
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    12.385964,
+    -87.824553,
+    0.5
+   ],
+   "height": 1.279327,
+   "turn": 1.232217
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    12.379188,
+    -90.225041,
+    0.5
+   ],
+   "height": 1.297351,
+   "turn": 2.66374
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    12.361247,
+    -92.625725,
+    0.5
+   ],
+   "height": 1.298271,
+   "turn": 3.942051
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    12.335595,
+    -95.026544,
+    0.5
+   ],
+   "height": 1.282036,
+   "turn": 4.993626
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    12.316581,
+    -97.427247,
+    0.5
+   ],
+   "height": 1.249578,
+   "turn": 5.757979
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    12.429929,
+    -99.825628,
+    0.5
+   ],
+   "height": 1.202766,
+   "turn": 6.191149
+  },
+  {
+   "species": "orange",
+   "position": [
+    -1.210314,
+    -116.267375,
+    0.5
+   ],
+   "height": 2.785099,
+   "turn": 4.452091
+  },
+  {
+   "species": "orange",
+   "position": [
+    -0.901651,
+    -133.864668,
+    0.5
+   ],
+   "height": 2.812391,
+   "turn": 2.823317
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -1.20727,
+    -118.067599,
+    0.5
+   ],
+   "height": 1.299335,
+   "turn": 3.035502
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -1.102651,
+    -120.466133,
+    0.5
+   ],
+   "height": 1.295479,
+   "turn": 4.258047
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -0.991361,
+    -122.86455,
+    0.5
+   ],
+   "height": 1.274628,
+   "turn": 5.23568
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -0.927616,
+    -125.263801,
+    0.5
+   ],
+   "height": 1.237982,
+   "turn": 5.91217
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -0.95597,
+    -127.664667,
+    0.5
+   ],
+   "height": 1.187647,
+   "turn": 6.248607
+  },
+  {
+   "species": "pyrrosia",
+   "position": [
+    -0.978828,
+    -130.065438,
+    0.5
+   ],
+   "height": 1.126519,
+   "turn": 6.225639
+  },
+  {
+   "species": "orchid",
+   "position": [
+    17.189967,
+    205.298453,
+    0
+   ],
+   "height": 7.561046,
+   "turn": 0.523335
+  },
+  {
+   "species": "orchid",
+   "position": [
+    -16.805023,
+    204.714808,
+    0
+   ],
+   "height": 6.431247,
+   "turn": 2.704313
+  },
+  {
+   "species": "palm",
+   "position": [
+    17.447458,
+    190.300664,
+    0
+   ],
+   "height": 13.959824,
+   "turn": 5.871602
+  },
+  {
+   "species": "banyan",
+   "position": [
+    -16.547533,
+    189.717018,
+    0
+   ],
+   "height": 14.122643,
+   "turn": 2.2249
+  },
+  {
+   "species": "camphor",
+   "position": [
+    17.704948,
+    175.302874,
+    0
+   ],
+   "height": 11.944598,
+   "turn": 2.013357
+  },
+  {
+   "species": "camphor",
+   "position": [
+    -16.290042,
+    174.719228,
+    0
+   ],
+   "height": 9.757991,
+   "turn": 3.720998
+  },
+  {
+   "species": "orchid",
+   "position": [
+    -16.032551,
+    159.721439,
+    0
+   ],
+   "height": 7.002554,
+   "turn": 5.994211
+  },
+  {
+   "species": "banyan",
+   "position": [
+    18.219929,
+    145.307294,
+    0
+   ],
+   "height": 14.437691,
+   "turn": 0.27764
+  },
+  {
+   "species": "palm",
+   "position": [
+    -15.775061,
+    144.723649,
+    0
+   ],
+   "height": 16.474978,
+   "turn": 5.989652
+  },
+  {
+   "species": "camphor",
+   "position": [
+    18.47742,
+    130.309504,
+    0
+   ],
+   "height": 11.39244,
+   "turn": 0.067893
+  },
+  {
+   "species": "camphor",
+   "position": [
+    -15.51757,
+    129.725859,
+    0
+   ],
+   "height": 10.389349,
+   "turn": 1.395668
+  },
+  {
+   "species": "orchid",
+   "position": [
+    18.734911,
+    115.311715,
+    0
+   ],
+   "height": 7.020737,
+   "turn": 0.362256
+  },
+  {
+   "species": "orchid",
+   "position": [
+    -15.26008,
+    114.728069,
+    0
+   ],
+   "height": 6.31735,
+   "turn": 5.24033
+  },
+  {
+   "species": "camphor",
+   "position": [
+    19.257412,
+    85.322585,
+    0
+   ],
+   "height": 9.407028,
+   "turn": 0.913429
+  },
+  {
+   "species": "camphor",
+   "position": [
+    -14.737359,
+    84.726304,
+    0
+   ],
+   "height": 10.673796,
+   "turn": 5.572078
+  },
+  {
+   "species": "orchid",
+   "position": [
+    19.520477,
+    70.324892,
+    0
+   ],
+   "height": 6.885964,
+   "turn": 5.531232
+  },
+  {
+   "species": "orchid",
+   "position": [
+    -14.474294,
+    69.728611,
+    0
+   ],
+   "height": 7.852322,
+   "turn": 2.172132
+  },
+  {
+   "species": "banyan",
+   "position": [
+    19.783542,
+    55.327199,
+    0
+   ],
+   "height": 12.012956,
+   "turn": 0.225149
+  },
+  {
+   "species": "palm",
+   "position": [
+    -14.211229,
+    54.730918,
+    0
+   ],
+   "height": 14.85151,
+   "turn": 5.996889
+  },
+  {
+   "species": "camphor",
+   "position": [
+    20.046608,
+    40.329506,
+    0
+   ],
+   "height": 11.597725,
+   "turn": 2.98771
+  },
+  {
+   "species": "camphor",
+   "position": [
+    -13.948163,
+    39.733225,
+    0
+   ],
+   "height": 10.537514,
+   "turn": 4.461158
+  },
+  {
+   "species": "orchid",
+   "position": [
+    20.309673,
+    25.331813,
+    0
+   ],
+   "height": 7.534215,
+   "turn": 2.494752
+  },
+  {
+   "species": "orchid",
+   "position": [
+    -13.685098,
+    24.735532,
+    0
+   ],
+   "height": 6.143408,
+   "turn": 4.215422
+  },
+  {
+   "species": "palm",
+   "position": [
+    20.572738,
+    10.33412,
+    0
+   ],
+   "height": 13.650903,
+   "turn": 0.890433
+  },
+  {
+   "species": "banyan",
+   "position": [
+    -13.422033,
+    9.737839,
+    0
+   ],
+   "height": 13.469989,
+   "turn": 3.527359
+  },
+  {
+   "species": "camphor",
+   "position": [
+    20.835804,
+    -4.663573,
+    0
+   ],
+   "height": 9.01819,
+   "turn": 1.572987
+  },
+  {
+   "species": "camphor",
+   "position": [
+    -13.158967,
+    -5.259854,
+    0
+   ],
+   "height": 11.962205,
+   "turn": 3.625284
+  },
+  {
+   "species": "orchid",
+   "position": [
+    21.098869,
+    -19.661266,
+    0
+   ],
+   "height": 7.569371,
+   "turn": 5.537511
+  },
+  {
+   "species": "orchid",
+   "position": [
+    -12.895902,
+    -20.257547,
+    0
+   ],
+   "height": 7.34996,
+   "turn": 2.666818
+  },
+  {
+   "species": "banyan",
+   "position": [
+    21.361934,
+    -34.658959,
+    0
+   ],
+   "height": 14.549268,
+   "turn": 2.889503
+  },
+  {
+   "species": "palm",
+   "position": [
+    -12.632837,
+    -35.25524,
+    0
+   ],
+   "height": 16.07244,
+   "turn": 2.508637
+  },
+  {
+   "species": "camphor",
+   "position": [
+    21.625,
+    -49.656652,
+    0
+   ],
+   "height": 9.259208,
+   "turn": 5.188972
+  },
+  {
+   "species": "camphor",
+   "position": [
+    -12.369771,
+    -50.252933,
+    0
+   ],
+   "height": 9.438168,
+   "turn": 0.804378
+  },
+  {
+   "species": "orchid",
+   "position": [
+    21.888065,
+    -64.654345,
+    0
+   ],
+   "height": 6.419911,
+   "turn": 1.460613
+  },
+  {
+   "species": "orchid",
+   "position": [
+    -12.106706,
+    -65.250626,
+    0
+   ],
+   "height": 7.614959,
+   "turn": 0.116199
+  },
+  {
+   "species": "palm",
+   "position": [
+    22.15113,
+    -79.652038,
+    0
+   ],
+   "height": 15.16453,
+   "turn": 2.166201
+  },
+  {
+   "species": "banyan",
+   "position": [
+    -11.843641,
+    -80.248319,
+    0
+   ],
+   "height": 13.680494,
+   "turn": 0.700284
+  },
+  {
+   "species": "camphor",
+   "position": [
+    22.414196,
+    -94.649731,
+    0
+   ],
+   "height": 9.245405,
+   "turn": 0.264514
+  },
+  {
+   "species": "camphor",
+   "position": [
+    -11.580575,
+    -95.246013,
+    0
+   ],
+   "height": 11.207365,
+   "turn": 1.677532
+  },
+  {
+   "species": "orchid",
+   "position": [
+    22.677261,
+    -109.647424,
+    0
+   ],
+   "height": 6.550069,
+   "turn": 4.177797
+  },
+  {
+   "species": "orchid",
+   "position": [
+    -11.31751,
+    -110.243706,
+    0
+   ],
+   "height": 7.147302,
+   "turn": 1.733668
+  },
+  {
+   "species": "banyan",
+   "position": [
+    22.940326,
+    -124.645117,
+    0
+   ],
+   "height": 13.404032,
+   "turn": 2.454285
+  },
+  {
+   "species": "palm",
+   "position": [
+    -11.054445,
+    -125.241399,
+    0
+   ],
+   "height": 13.69966,
+   "turn": 5.762251
+  },
+  {
+   "species": "camphor",
+   "position": [
+    23.203392,
+    -139.64281,
+    0
+   ],
+   "height": 9.905681,
+   "turn": 4.831839
+  },
+  {
+   "species": "camphor",
+   "position": [
+    -10.791379,
+    -140.239092,
+    0
+   ],
+   "height": 10.410536,
+   "turn": 4.156637
+  }
+ ],
+ "water": {
+  "basins": [
+   [
+    [
+     1.953964,
+     248.04321
+    ],
+    [
+     2.022628,
+     244.043799
+    ],
+    [
+     2.091292,
+     240.044389
+    ],
+    [
+     2.159956,
+     236.044978
+    ],
+    [
+     2.22862,
+     232.045567
+    ],
+    [
+     2.297285,
+     228.046157
+    ],
+    [
+     2.365949,
+     224.046746
+    ],
+    [
+     2.434613,
+     220.047336
+    ],
+    [
+     2.503277,
+     216.047925
+    ],
+    [
+     2.571941,
+     212.048514
+    ],
+    [
+     2.640605,
+     208.049104
+    ],
+    [
+     2.70927,
+     204.049693
+    ],
+    [
+     2.777934,
+     200.050282
+    ],
+    [
+     2.846598,
+     196.050872
+    ],
+    [
+     2.915262,
+     192.051461
+    ],
+    [
+     2.983926,
+     188.052051
+    ],
+    [
+     3.05259,
+     184.05264
+    ],
+    [
+     3.121254,
+     180.053229
+    ],
+    [
+     3.189919,
+     176.053819
+    ],
+    [
+     3.258583,
+     172.054408
+    ],
+    [
+     3.327247,
+     168.054998
+    ],
+    [
+     3.395911,
+     164.055587
+    ],
+    [
+     3.464575,
+     160.056176
+    ],
+    [
+     3.533239,
+     156.056766
+    ],
+    [
+     3.601904,
+     152.057355
+    ],
+    [
+     3.670568,
+     148.057945
+    ],
+    [
+     3.739232,
+     144.058534
+    ],
+    [
+     3.807896,
+     140.059123
+    ],
+    [
+     3.87656,
+     136.059713
+    ],
+    [
+     3.945224,
+     132.060302
+    ],
+    [
+     4.013889,
+     128.060891
+    ],
+    [
+     4.082553,
+     124.061481
+    ],
+    [
+     4.151217,
+     120.06207
+    ],
+    [
+     4.219881,
+     116.06266
+    ],
+    [
+     -0.779382,
+     115.976829
+    ],
+    [
+     -0.848046,
+     119.97624
+    ],
+    [
+     -0.916711,
+     123.975651
+    ],
+    [
+     -0.985375,
+     127.975061
+    ],
+    [
+     -1.054039,
+     131.974472
+    ],
+    [
+     -1.122703,
+     135.973882
+    ],
+    [
+     -1.191367,
+     139.973293
+    ],
+    [
+     -1.260031,
+     143.972704
+    ],
+    [
+     -1.328695,
+     147.972114
+    ],
+    [
+     -1.39736,
+     151.971525
+    ],
+    [
+     -1.466024,
+     155.970936
+    ],
+    [
+     -1.534688,
+     159.970346
+    ],
+    [
+     -1.603352,
+     163.969757
+    ],
+    [
+     -1.672016,
+     167.969167
+    ],
+    [
+     -1.74068,
+     171.968578
+    ],
+    [
+     -1.809345,
+     175.967989
+    ],
+    [
+     -1.878009,
+     179.967399
+    ],
+    [
+     -1.946673,
+     183.96681
+    ],
+    [
+     -2.015337,
+     187.96622
+    ],
+    [
+     -2.084001,
+     191.965631
+    ],
+    [
+     -2.152665,
+     195.965042
+    ],
+    [
+     -2.22133,
+     199.964452
+    ],
+    [
+     -2.289994,
+     203.963863
+    ],
+    [
+     -2.358658,
+     207.963273
+    ],
+    [
+     -2.427322,
+     211.962684
+    ],
+    [
+     -2.495986,
+     215.962095
+    ],
+    [
+     -2.56465,
+     219.961505
+    ],
+    [
+     -2.633315,
+     223.960916
+    ],
+    [
+     -2.701979,
+     227.960327
+    ],
+    [
+     -2.770643,
+     231.959737
+    ],
+    [
+     -2.839307,
+     235.959148
+    ],
+    [
+     -2.907971,
+     239.958558
+    ],
+    [
+     -2.976635,
+     243.957969
+    ],
+    [
+     -3.0453,
+     247.95738
+    ]
+   ],
+   [
+    [
+     4.566727,
+     96.066597
+    ],
+    [
+     4.636878,
+     92.067212
+    ],
+    [
+     4.707029,
+     88.067828
+    ],
+    [
+     4.777179,
+     84.068443
+    ],
+    [
+     4.84733,
+     80.069058
+    ],
+    [
+     4.917481,
+     76.069673
+    ],
+    [
+     4.987632,
+     72.070288
+    ],
+    [
+     5.057782,
+     68.070903
+    ],
+    [
+     5.127933,
+     64.071519
+    ],
+    [
+     5.198084,
+     60.072134
+    ],
+    [
+     5.268235,
+     56.072749
+    ],
+    [
+     5.338392,
+     52.073364
+    ],
+    [
+     5.408584,
+     48.07398
+    ],
+    [
+     5.479001,
+     44.0746
+    ],
+    [
+     5.550581,
+     40.07524
+    ],
+    [
+     5.627202,
+     36.075969
+    ],
+    [
+     5.722003,
+     32.077017
+    ],
+    [
+     5.870977,
+     28.079014
+    ],
+    [
+     6.151833,
+     24.083325
+    ],
+    [
+     6.690019,
+     20.09215
+    ],
+    [
+     7.615759,
+     16.107773
+    ],
+    [
+     8.951291,
+     12.130583
+    ],
+    [
+     10.48389,
+     8.15685
+    ],
+    [
+     11.7613,
+     4.178641
+    ],
+    [
+     12.299181,
+     0.187461
+    ],
+    [
+     11.888738,
+     -3.820354
+    ],
+    [
+     10.744354,
+     -7.841042
+    ],
+    [
+     9.35211,
+     -11.866078
+    ],
+    [
+     8.161842,
+     -15.887571
+    ],
+    [
+     7.382459,
+     -19.901857
+    ],
+    [
+     6.989209,
+     -23.90937
+    ],
+    [
+     6.851298,
+     -27.912404
+    ],
+    [
+     6.843814,
+     -31.913151
+    ],
+    [
+     6.889747,
+     -35.912961
+    ],
+    [
+     6.953557,
+     -39.912457
+    ],
+    [
+     7.02231,
+     -43.911866
+    ],
+    [
+     7.092201,
+     -47.911255
+    ],
+    [
+     7.162311,
+     -51.910641
+    ],
+    [
+     7.232456,
+     -55.910026
+    ],
+    [
+     7.302607,
+     -59.90941
+    ],
+    [
+     7.372757,
+     -63.908795
+    ],
+    [
+     7.442908,
+     -67.90818
+    ],
+    [
+     7.513059,
+     -71.907565
+    ],
+    [
+     7.58321,
+     -75.90695
+    ],
+    [
+     7.65336,
+     -79.906335
+    ],
+    [
+     7.723511,
+     -83.905719
+    ],
+    [
+     7.793662,
+     -87.905104
+    ],
+    [
+     7.863813,
+     -91.904489
+    ],
+    [
+     7.933963,
+     -95.903874
+    ],
+    [
+     8.004114,
+     -99.903259
+    ],
+    [
+     8.074265,
+     -103.902643
+    ],
+    [
+     8.144416,
+     -107.902028
+    ],
+    [
+     8.214566,
+     -111.901413
+    ],
+    [
+     8.284717,
+     -115.900798
+    ],
+    [
+     8.354868,
+     -119.900183
+    ],
+    [
+     8.425019,
+     -123.899567
+    ],
+    [
+     8.495169,
+     -127.898952
+    ],
+    [
+     8.56532,
+     -131.898337
+    ],
+    [
+     8.635471,
+     -135.897722
+    ],
+    [
+     8.705622,
+     -139.897107
+    ],
+    [
+     8.775772,
+     -143.896492
+    ],
+    [
+     8.79422,
+     -146.170102
+    ],
+    [
+     3.794383,
+     -146.210423
+    ],
+    [
+     3.776541,
+     -143.98418
+    ],
+    [
+     3.706391,
+     -139.984795
+    ],
+    [
+     3.63624,
+     -135.98541
+    ],
+    [
+     3.566089,
+     -131.986026
+    ],
+    [
+     3.495938,
+     -127.986641
+    ],
+    [
+     3.425788,
+     -123.987256
+    ],
+    [
+     3.355637,
+     -119.987871
+    ],
+    [
+     3.285486,
+     -115.988486
+    ],
+    [
+     3.215335,
+     -111.989101
+    ],
+    [
+     3.145185,
+     -107.989717
+    ],
+    [
+     3.075034,
+     -103.990332
+    ],
+    [
+     3.004883,
+     -99.990947
+    ],
+    [
+     2.934732,
+     -95.991562
+    ],
+    [
+     2.864582,
+     -91.992177
+    ],
+    [
+     2.794431,
+     -87.992793
+    ],
+    [
+     2.72428,
+     -83.993408
+    ],
+    [
+     2.654129,
+     -79.994023
+    ],
+    [
+     2.583979,
+     -75.994638
+    ],
+    [
+     2.513828,
+     -71.995253
+    ],
+    [
+     2.443677,
+     -67.995869
+    ],
+    [
+     2.373526,
+     -63.996484
+    ],
+    [
+     2.303375,
+     -59.997099
+    ],
+    [
+     2.233224,
+     -55.997714
+    ],
+    [
+     2.163068,
+     -51.998329
+    ],
+    [
+     2.092876,
+     -47.998945
+    ],
+    [
+     2.022466,
+     -43.999565
+    ],
+    [
+     1.950918,
+     -40.000205
+    ],
+    [
+     1.874426,
+     -36.000931
+    ],
+    [
+     1.780058,
+     -32.001971
+    ],
+    [
+     1.632272,
+     -28.003948
+    ],
+    [
+     1.35406,
+     -24.008213
+    ],
+    [
+     0.820508,
+     -20.016956
+    ],
+    [
+     -0.099177,
+     -16.032473
+    ],
+    [
+     -1.429746,
+     -12.055196
+    ],
+    [
+     -2.962291,
+     -8.081462
+    ],
+    [
+     -4.246977,
+     -4.103381
+    ],
+    [
+     -4.797722,
+     -0.112426
+    ],
+    [
+     -4.400142,
+     3.895163
+    ],
+    [
+     -3.263033,
+     7.915724
+    ],
+    [
+     -1.870736,
+     11.940761
+    ],
+    [
+     -0.675506,
+     15.962341
+    ],
+    [
+     0.109933,
+     19.976733
+    ],
+    [
+     0.507818,
+     23.984327
+    ],
+    [
+     0.648372,
+     27.987408
+    ],
+    [
+     0.657045,
+     31.988175
+    ],
+    [
+     0.611544,
+     35.987992
+    ],
+    [
+     0.547863,
+     39.987491
+    ],
+    [
+     0.479142,
+     43.986901
+    ],
+    [
+     0.409257,
+     47.98629
+    ],
+    [
+     0.339148,
+     51.985676
+    ],
+    [
+     0.269003,
+     55.985061
+    ],
+    [
+     0.198853,
+     59.984445
+    ],
+    [
+     0.128702,
+     63.98383
+    ],
+    [
+     0.058551,
+     67.983215
+    ],
+    [
+     -0.011599,
+     71.9826
+    ],
+    [
+     -0.08175,
+     75.981985
+    ],
+    [
+     -0.151901,
+     79.981369
+    ],
+    [
+     -0.222052,
+     83.980754
+    ],
+    [
+     -0.292202,
+     87.980139
+    ],
+    [
+     -0.362353,
+     91.979524
+    ],
+    [
+     -0.432504,
+     95.978909
+    ]
+   ]
+  ],
+  "banks": [
+   [
+    [
+     1.953964,
+     248.04321
+    ],
+    [
+     2.022628,
+     244.043799
+    ],
+    [
+     2.091292,
+     240.044389
+    ],
+    [
+     2.159956,
+     236.044978
+    ],
+    [
+     2.22862,
+     232.045567
+    ],
+    [
+     2.297285,
+     228.046157
+    ],
+    [
+     2.365949,
+     224.046746
+    ],
+    [
+     2.434613,
+     220.047336
+    ],
+    [
+     2.503277,
+     216.047925
+    ],
+    [
+     2.571941,
+     212.048514
+    ],
+    [
+     2.640605,
+     208.049104
+    ],
+    [
+     2.70927,
+     204.049693
+    ],
+    [
+     2.777934,
+     200.050282
+    ],
+    [
+     2.846598,
+     196.050872
+    ],
+    [
+     2.915262,
+     192.051461
+    ],
+    [
+     2.983926,
+     188.052051
+    ],
+    [
+     3.05259,
+     184.05264
+    ],
+    [
+     3.121254,
+     180.053229
+    ],
+    [
+     3.189919,
+     176.053819
+    ],
+    [
+     3.258583,
+     172.054408
+    ],
+    [
+     3.327247,
+     168.054998
+    ],
+    [
+     3.395911,
+     164.055587
+    ],
+    [
+     3.464575,
+     160.056176
+    ],
+    [
+     3.533239,
+     156.056766
+    ],
+    [
+     3.601904,
+     152.057355
+    ],
+    [
+     3.670568,
+     148.057945
+    ],
+    [
+     3.739232,
+     144.058534
+    ],
+    [
+     3.807896,
+     140.059123
+    ],
+    [
+     3.87656,
+     136.059713
+    ],
+    [
+     3.945224,
+     132.060302
+    ],
+    [
+     4.013889,
+     128.060891
+    ],
+    [
+     4.082553,
+     124.061481
+    ],
+    [
+     4.151217,
+     120.06207
+    ],
+    [
+     4.219881,
+     116.06266
+    ]
+   ],
+   [
+    [
+     -3.0453,
+     247.95738
+    ],
+    [
+     -2.976635,
+     243.957969
+    ],
+    [
+     -2.907971,
+     239.958558
+    ],
+    [
+     -2.839307,
+     235.959148
+    ],
+    [
+     -2.770643,
+     231.959737
+    ],
+    [
+     -2.701979,
+     227.960327
+    ],
+    [
+     -2.633315,
+     223.960916
+    ],
+    [
+     -2.56465,
+     219.961505
+    ],
+    [
+     -2.495986,
+     215.962095
+    ],
+    [
+     -2.427322,
+     211.962684
+    ],
+    [
+     -2.358658,
+     207.963273
+    ],
+    [
+     -2.289994,
+     203.963863
+    ],
+    [
+     -2.22133,
+     199.964452
+    ],
+    [
+     -2.152665,
+     195.965042
+    ],
+    [
+     -2.084001,
+     191.965631
+    ],
+    [
+     -2.015337,
+     187.96622
+    ],
+    [
+     -1.946673,
+     183.96681
+    ],
+    [
+     -1.878009,
+     179.967399
+    ],
+    [
+     -1.809345,
+     175.967989
+    ],
+    [
+     -1.74068,
+     171.968578
+    ],
+    [
+     -1.672016,
+     167.969167
+    ],
+    [
+     -1.603352,
+     163.969757
+    ],
+    [
+     -1.534688,
+     159.970346
+    ],
+    [
+     -1.466024,
+     155.970936
+    ],
+    [
+     -1.39736,
+     151.971525
+    ],
+    [
+     -1.328695,
+     147.972114
+    ],
+    [
+     -1.260031,
+     143.972704
+    ],
+    [
+     -1.191367,
+     139.973293
+    ],
+    [
+     -1.122703,
+     135.973882
+    ],
+    [
+     -1.054039,
+     131.974472
+    ],
+    [
+     -0.985375,
+     127.975061
+    ],
+    [
+     -0.916711,
+     123.975651
+    ],
+    [
+     -0.848046,
+     119.97624
+    ],
+    [
+     -0.779382,
+     115.976829
+    ]
+   ],
+   [
+    [
+     4.566727,
+     96.066597
+    ],
+    [
+     4.636878,
+     92.067212
+    ],
+    [
+     4.707029,
+     88.067828
+    ],
+    [
+     4.777179,
+     84.068443
+    ],
+    [
+     4.84733,
+     80.069058
+    ],
+    [
+     4.917481,
+     76.069673
+    ],
+    [
+     4.987632,
+     72.070288
+    ],
+    [
+     5.057782,
+     68.070903
+    ],
+    [
+     5.127933,
+     64.071519
+    ],
+    [
+     5.198084,
+     60.072134
+    ],
+    [
+     5.268235,
+     56.072749
+    ],
+    [
+     5.338392,
+     52.073364
+    ],
+    [
+     5.408584,
+     48.07398
+    ],
+    [
+     5.479001,
+     44.0746
+    ],
+    [
+     5.550581,
+     40.07524
+    ],
+    [
+     5.627202,
+     36.075969
+    ],
+    [
+     5.722003,
+     32.077017
+    ],
+    [
+     5.870977,
+     28.079014
+    ],
+    [
+     6.151833,
+     24.083325
+    ],
+    [
+     6.690019,
+     20.09215
+    ],
+    [
+     7.615759,
+     16.107773
+    ],
+    [
+     8.951291,
+     12.130583
+    ],
+    [
+     10.48389,
+     8.15685
+    ],
+    [
+     11.7613,
+     4.178641
+    ],
+    [
+     12.299181,
+     0.187461
+    ],
+    [
+     11.888738,
+     -3.820354
+    ],
+    [
+     10.744354,
+     -7.841042
+    ],
+    [
+     9.35211,
+     -11.866078
+    ],
+    [
+     8.161842,
+     -15.887571
+    ],
+    [
+     7.382459,
+     -19.901857
+    ],
+    [
+     6.989209,
+     -23.90937
+    ],
+    [
+     6.851298,
+     -27.912404
+    ],
+    [
+     6.843814,
+     -31.913151
+    ],
+    [
+     6.889747,
+     -35.912961
+    ],
+    [
+     6.953557,
+     -39.912457
+    ],
+    [
+     7.02231,
+     -43.911866
+    ],
+    [
+     7.092201,
+     -47.911255
+    ],
+    [
+     7.162311,
+     -51.910641
+    ],
+    [
+     7.232456,
+     -55.910026
+    ],
+    [
+     7.302607,
+     -59.90941
+    ],
+    [
+     7.372757,
+     -63.908795
+    ],
+    [
+     7.442908,
+     -67.90818
+    ],
+    [
+     7.513059,
+     -71.907565
+    ],
+    [
+     7.58321,
+     -75.90695
+    ],
+    [
+     7.65336,
+     -79.906335
+    ],
+    [
+     7.723511,
+     -83.905719
+    ],
+    [
+     7.793662,
+     -87.905104
+    ],
+    [
+     7.863813,
+     -91.904489
+    ],
+    [
+     7.933963,
+     -95.903874
+    ],
+    [
+     8.004114,
+     -99.903259
+    ],
+    [
+     8.074265,
+     -103.902643
+    ],
+    [
+     8.144416,
+     -107.902028
+    ],
+    [
+     8.214566,
+     -111.901413
+    ],
+    [
+     8.284717,
+     -115.900798
+    ],
+    [
+     8.354868,
+     -119.900183
+    ],
+    [
+     8.425019,
+     -123.899567
+    ],
+    [
+     8.495169,
+     -127.898952
+    ],
+    [
+     8.56532,
+     -131.898337
+    ],
+    [
+     8.635471,
+     -135.897722
+    ],
+    [
+     8.705622,
+     -139.897107
+    ],
+    [
+     8.775772,
+     -143.896492
+    ],
+    [
+     8.79422,
+     -146.170102
+    ]
+   ],
+   [
+    [
+     -0.432504,
+     95.978909
+    ],
+    [
+     -0.362353,
+     91.979524
+    ],
+    [
+     -0.292202,
+     87.980139
+    ],
+    [
+     -0.222052,
+     83.980754
+    ],
+    [
+     -0.151901,
+     79.981369
+    ],
+    [
+     -0.08175,
+     75.981985
+    ],
+    [
+     -0.011599,
+     71.9826
+    ],
+    [
+     0.058551,
+     67.983215
+    ],
+    [
+     0.128702,
+     63.98383
+    ],
+    [
+     0.198853,
+     59.984445
+    ],
+    [
+     0.269003,
+     55.985061
+    ],
+    [
+     0.339148,
+     51.985676
+    ],
+    [
+     0.409257,
+     47.98629
+    ],
+    [
+     0.479142,
+     43.986901
+    ],
+    [
+     0.547863,
+     39.987491
+    ],
+    [
+     0.611544,
+     35.987992
+    ],
+    [
+     0.657045,
+     31.988175
+    ],
+    [
+     0.648372,
+     27.987408
+    ],
+    [
+     0.507818,
+     23.984327
+    ],
+    [
+     0.109933,
+     19.976733
+    ],
+    [
+     -0.675506,
+     15.962341
+    ],
+    [
+     -1.870736,
+     11.940761
+    ],
+    [
+     -3.263033,
+     7.915724
+    ],
+    [
+     -4.400142,
+     3.895163
+    ],
+    [
+     -4.797722,
+     -0.112426
+    ],
+    [
+     -4.246977,
+     -4.103381
+    ],
+    [
+     -2.962291,
+     -8.081462
+    ],
+    [
+     -1.429746,
+     -12.055196
+    ],
+    [
+     -0.099177,
+     -16.032473
+    ],
+    [
+     0.820508,
+     -20.016956
+    ],
+    [
+     1.35406,
+     -24.008213
+    ],
+    [
+     1.632272,
+     -28.003948
+    ],
+    [
+     1.780058,
+     -32.001971
+    ],
+    [
+     1.874426,
+     -36.000931
+    ],
+    [
+     1.950918,
+     -40.000205
+    ],
+    [
+     2.022466,
+     -43.999565
+    ],
+    [
+     2.092876,
+     -47.998945
+    ],
+    [
+     2.163068,
+     -51.998329
+    ],
+    [
+     2.233224,
+     -55.997714
+    ],
+    [
+     2.303375,
+     -59.997099
+    ],
+    [
+     2.373526,
+     -63.996484
+    ],
+    [
+     2.443677,
+     -67.995869
+    ],
+    [
+     2.513828,
+     -71.995253
+    ],
+    [
+     2.583979,
+     -75.994638
+    ],
+    [
+     2.654129,
+     -79.994023
+    ],
+    [
+     2.72428,
+     -83.993408
+    ],
+    [
+     2.794431,
+     -87.992793
+    ],
+    [
+     2.864582,
+     -91.992177
+    ],
+    [
+     2.934732,
+     -95.991562
+    ],
+    [
+     3.004883,
+     -99.990947
+    ],
+    [
+     3.075034,
+     -103.990332
+    ],
+    [
+     3.145185,
+     -107.989717
+    ],
+    [
+     3.215335,
+     -111.989101
+    ],
+    [
+     3.285486,
+     -115.988486
+    ],
+    [
+     3.355637,
+     -119.987871
+    ],
+    [
+     3.425788,
+     -123.987256
+    ],
+    [
+     3.495938,
+     -127.986641
+    ],
+    [
+     3.566089,
+     -131.986026
+    ],
+    [
+     3.63624,
+     -135.98541
+    ],
+    [
+     3.706391,
+     -139.984795
+    ],
+    [
+     3.776541,
+     -143.98418
+    ],
+    [
+     3.794383,
+     -146.210423
+    ]
+   ]
+  ],
+  "bridges": [
+   {
+    "center": [
+     0.827615,
+     168.012082
+    ],
+    "angle": -1.553629,
+    "span": 7
+   },
+   {
+    "center": [
+     4.873142,
+     -63.95264
+    ],
+    "angle": -1.553258,
+    "span": 7
+   }
+  ],
+  "seats": [
+   {
+    "position": [
+     12.399166,
+     0.189214
+    ],
+    "angle": -3.124054
+   },
+   {
+    "position": [
+     12.367785,
+     -1.111536
+    ],
+    "angle": -3.124054
+   },
+   {
+    "position": [
+     12.235316,
+     -2.41406
+    ],
+    "angle": -3.124054
+   }
+  ]
+ },
+ "boats": [
+  {
+   "center": [
+    3.75073,
+    0.037517
+   ],
+   "angle": -0.953258,
+   "drift": 3,
+   "passengers": [
+    "jensen"
+   ]
+  },
+  {
+   "center": [
+    0.209638,
+    204.006778
+   ],
+   "angle": -1.553629,
+   "drift": 7
+  },
+  {
+   "center": [
+    2.83877,
+    52.02952
+   ],
+   "angle": -1.553258,
+   "drift": 7
+  }
+ ],
+ "bays": [
+  {
+   "center": [
+    40.945,
+    -30.93
+   ],
+   "along": [
+    -0.693002,
+    -0.720935
+   ],
+   "normal": [
+    -0.720935,
+    0.693002
+   ],
+   "width": 7.518012,
+   "building": 64896107,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    38.386429,
+    -37.689286
+   ],
+   "along": [
+    0.011465,
+    -0.999934
+   ],
+   "normal": [
+    -0.999934,
+    -0.011465
+   ],
+   "width": 8.099104,
+   "building": 64896107,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    38.479286,
+    -45.787857
+   ],
+   "along": [
+    0.011465,
+    -0.999934
+   ],
+   "normal": [
+    -0.999934,
+    -0.011465
+   ],
+   "width": 8.099104,
+   "building": 64896107,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    38.572143,
+    -53.886429
+   ],
+   "along": [
+    0.011465,
+    -0.999934
+   ],
+   "normal": [
+    -0.999934,
+    -0.011465
+   ],
+   "width": 8.099104,
+   "building": 64896107,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    38.665,
+    -61.985
+   ],
+   "along": [
+    0.011465,
+    -0.999934
+   ],
+   "normal": [
+    -0.999934,
+    -0.011465
+   ],
+   "width": 8.099104,
+   "building": 64896107,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    38.757857,
+    -70.083571
+   ],
+   "along": [
+    0.011465,
+    -0.999934
+   ],
+   "normal": [
+    -0.999934,
+    -0.011465
+   ],
+   "width": 8.099104,
+   "building": 64896107,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    38.850714,
+    -78.182143
+   ],
+   "along": [
+    0.011465,
+    -0.999934
+   ],
+   "normal": [
+    -0.999934,
+    -0.011465
+   ],
+   "width": 8.099104,
+   "building": 64896107,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    38.943571,
+    -86.280714
+   ],
+   "along": [
+    0.011465,
+    -0.999934
+   ],
+   "normal": [
+    -0.999934,
+    -0.011465
+   ],
+   "width": 8.099104,
+   "building": 64896107,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    42.435,
+    -93.6275
+   ],
+   "along": [
+    0.722403,
+    -0.691473
+   ],
+   "normal": [
+    -0.691473,
+    -0.722403
+   ],
+   "width": 9.537616,
+   "building": 64896107,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    49.325,
+    -100.2225
+   ],
+   "along": [
+    0.722403,
+    -0.691473
+   ],
+   "normal": [
+    -0.691473,
+    -0.722403
+   ],
+   "width": 9.537616,
+   "building": 64896107,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    56.849286,
+    -103.472857
+   ],
+   "along": [
+    0.999933,
+    0.011556
+   ],
+   "normal": [
+    0.011556,
+    -0.999933
+   ],
+   "width": 8.159116,
+   "building": 64896107,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    65.007857,
+    -103.378571
+   ],
+   "along": [
+    0.999933,
+    0.011556
+   ],
+   "normal": [
+    0.011556,
+    -0.999933
+   ],
+   "width": 8.159116,
+   "building": 64896107,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    73.166429,
+    -103.284286
+   ],
+   "along": [
+    0.999933,
+    0.011556
+   ],
+   "normal": [
+    0.011556,
+    -0.999933
+   ],
+   "width": 8.159116,
+   "building": 64896107,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    81.325,
+    -103.19
+   ],
+   "along": [
+    0.999933,
+    0.011556
+   ],
+   "normal": [
+    0.011556,
+    -0.999933
+   ],
+   "width": 8.159116,
+   "building": 64896107,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    89.483571,
+    -103.095714
+   ],
+   "along": [
+    0.999933,
+    0.011556
+   ],
+   "normal": [
+    0.011556,
+    -0.999933
+   ],
+   "width": 8.159116,
+   "building": 64896107,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    97.642143,
+    -103.001429
+   ],
+   "along": [
+    0.999933,
+    0.011556
+   ],
+   "normal": [
+    0.011556,
+    -0.999933
+   ],
+   "width": 8.159116,
+   "building": 64896107,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    105.800714,
+    -102.907143
+   ],
+   "along": [
+    0.999933,
+    0.011556
+   ],
+   "normal": [
+    0.011556,
+    -0.999933
+   ],
+   "width": 8.159116,
+   "building": 64896107,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    112.205,
+    -100.425
+   ],
+   "along": [
+    0.690582,
+    0.723254
+   ],
+   "normal": [
+    0.723254,
+    -0.690582
+   ],
+   "width": 6.733454,
+   "building": 64896107,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -21.690455,
+    -3.577727
+   ],
+   "along": [
+    -0.019361,
+    0.999813
+   ],
+   "normal": [
+    0.999813,
+    0.019361
+   ],
+   "width": 8.216995,
+   "building": 99498037,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -21.531364,
+    -11.793182
+   ],
+   "along": [
+    -0.019361,
+    0.999813
+   ],
+   "normal": [
+    0.999813,
+    0.019361
+   ],
+   "width": 8.216995,
+   "building": 99498037,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -21.372273,
+    -20.008636
+   ],
+   "along": [
+    -0.019361,
+    0.999813
+   ],
+   "normal": [
+    0.999813,
+    0.019361
+   ],
+   "width": 8.216995,
+   "building": 99498037,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -21.213182,
+    -28.224091
+   ],
+   "along": [
+    -0.019361,
+    0.999813
+   ],
+   "normal": [
+    0.999813,
+    0.019361
+   ],
+   "width": 8.216995,
+   "building": 99498037,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -21.054091,
+    -36.439545
+   ],
+   "along": [
+    -0.019361,
+    0.999813
+   ],
+   "normal": [
+    0.999813,
+    0.019361
+   ],
+   "width": 8.216995,
+   "building": 99498037,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -20.895,
+    -44.655
+   ],
+   "along": [
+    -0.019361,
+    0.999813
+   ],
+   "normal": [
+    0.999813,
+    0.019361
+   ],
+   "width": 8.216995,
+   "building": 99498037,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -20.735909,
+    -52.870455
+   ],
+   "along": [
+    -0.019361,
+    0.999813
+   ],
+   "normal": [
+    0.999813,
+    0.019361
+   ],
+   "width": 8.216995,
+   "building": 99498037,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -20.576818,
+    -61.085909
+   ],
+   "along": [
+    -0.019361,
+    0.999813
+   ],
+   "normal": [
+    0.999813,
+    0.019361
+   ],
+   "width": 8.216995,
+   "building": 99498037,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -20.417727,
+    -69.301364
+   ],
+   "along": [
+    -0.019361,
+    0.999813
+   ],
+   "normal": [
+    0.999813,
+    0.019361
+   ],
+   "width": 8.216995,
+   "building": 99498037,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -20.258636,
+    -77.516818
+   ],
+   "along": [
+    -0.019361,
+    0.999813
+   ],
+   "normal": [
+    0.999813,
+    0.019361
+   ],
+   "width": 8.216995,
+   "building": 99498037,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -20.099545,
+    -85.732273
+   ],
+   "along": [
+    -0.019361,
+    0.999813
+   ],
+   "normal": [
+    0.999813,
+    0.019361
+   ],
+   "width": 8.216995,
+   "building": 99498037,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    39.055,
+    242.405
+   ],
+   "along": [
+    -0.609284,
+    -0.792952
+   ],
+   "normal": [
+    -0.792952,
+    0.609284
+   ],
+   "width": 5.662385,
+   "building": 351753000,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    36.03,
+    237.29
+   ],
+   "along": [
+    -0.412607,
+    -0.910909
+   ],
+   "normal": [
+    -0.910909,
+    0.412607
+   ],
+   "width": 6.301397,
+   "building": 351753000,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    34.055,
+    230.715
+   ],
+   "along": [
+    -0.179236,
+    -0.983806
+   ],
+   "normal": [
+    -0.983806,
+    0.179236
+   ],
+   "width": 7.531972,
+   "building": 351753000,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    33.440556,
+    223.177778
+   ],
+   "along": [
+    0.0158,
+    -0.999875
+   ],
+   "normal": [
+    -0.999875,
+    -0.0158
+   ],
+   "width": 7.665401,
+   "building": 351753000,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    33.561667,
+    215.513333
+   ],
+   "along": [
+    0.0158,
+    -0.999875
+   ],
+   "normal": [
+    -0.999875,
+    -0.0158
+   ],
+   "width": 7.665401,
+   "building": 351753000,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    33.682778,
+    207.848889
+   ],
+   "along": [
+    0.0158,
+    -0.999875
+   ],
+   "normal": [
+    -0.999875,
+    -0.0158
+   ],
+   "width": 7.665401,
+   "building": 351753000,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    33.803889,
+    200.184444
+   ],
+   "along": [
+    0.0158,
+    -0.999875
+   ],
+   "normal": [
+    -0.999875,
+    -0.0158
+   ],
+   "width": 7.665401,
+   "building": 351753000,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    33.925,
+    192.52
+   ],
+   "along": [
+    0.0158,
+    -0.999875
+   ],
+   "normal": [
+    -0.999875,
+    -0.0158
+   ],
+   "width": 7.665401,
+   "building": 351753000,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    34.046111,
+    184.855556
+   ],
+   "along": [
+    0.0158,
+    -0.999875
+   ],
+   "normal": [
+    -0.999875,
+    -0.0158
+   ],
+   "width": 7.665401,
+   "building": 351753000,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    34.167222,
+    177.191111
+   ],
+   "along": [
+    0.0158,
+    -0.999875
+   ],
+   "normal": [
+    -0.999875,
+    -0.0158
+   ],
+   "width": 7.665401,
+   "building": 351753000,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    34.288333,
+    169.526667
+   ],
+   "along": [
+    0.0158,
+    -0.999875
+   ],
+   "normal": [
+    -0.999875,
+    -0.0158
+   ],
+   "width": 7.665401,
+   "building": 351753000,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    34.409444,
+    161.862222
+   ],
+   "along": [
+    0.0158,
+    -0.999875
+   ],
+   "normal": [
+    -0.999875,
+    -0.0158
+   ],
+   "width": 7.665401,
+   "building": 351753000,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    31.06625,
+    19.1175
+   ],
+   "along": [
+    0.015788,
+    -0.999875
+   ],
+   "normal": [
+    -0.999875,
+    -0.015788
+   ],
+   "width": 7.125888,
+   "building": 351753006,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    31.17875,
+    11.9925
+   ],
+   "along": [
+    0.015788,
+    -0.999875
+   ],
+   "normal": [
+    -0.999875,
+    -0.015788
+   ],
+   "width": 7.125888,
+   "building": 351753006,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    31.29125,
+    4.8675
+   ],
+   "along": [
+    0.015788,
+    -0.999875
+   ],
+   "normal": [
+    -0.999875,
+    -0.015788
+   ],
+   "width": 7.125888,
+   "building": 351753006,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    31.40375,
+    -2.2575
+   ],
+   "along": [
+    0.015788,
+    -0.999875
+   ],
+   "normal": [
+    -0.999875,
+    -0.015788
+   ],
+   "width": 7.125888,
+   "building": 351753006,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    34.84,
+    -5.765
+   ],
+   "along": [
+    0.999868,
+    0.01627
+   ],
+   "normal": [
+    0.01627,
+    -0.999868
+   ],
+   "width": 6.760895,
+   "building": 351753006,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -187.44,
+    -117.2975
+   ],
+   "along": [
+    0.9999,
+    0.014111
+   ],
+   "normal": [
+    0.014111,
+    -0.9999
+   ],
+   "width": 7.440741,
+   "building": 351753028,
+   "surface": 494903921
+  },
+  {
+   "center": [
+    -180,
+    -117.1925
+   ],
+   "along": [
+    0.9999,
+    0.014111
+   ],
+   "normal": [
+    0.014111,
+    -0.9999
+   ],
+   "width": 7.440741,
+   "building": 351753028,
+   "surface": 494903921
+  },
+  {
+   "center": [
+    -172.56,
+    -117.0875
+   ],
+   "along": [
+    0.9999,
+    0.014111
+   ],
+   "normal": [
+    0.014111,
+    -0.9999
+   ],
+   "width": 7.440741,
+   "building": 351753028,
+   "surface": 494903921
+  },
+  {
+   "center": [
+    -165.12,
+    -116.9825
+   ],
+   "along": [
+    0.9999,
+    0.014111
+   ],
+   "normal": [
+    0.014111,
+    -0.9999
+   ],
+   "width": 7.440741,
+   "building": 351753028,
+   "surface": 494903921
+  },
+  {
+   "center": [
+    -21.05,
+    -122.546667
+   ],
+   "along": [
+    -0.023683,
+    0.99972
+   ],
+   "normal": [
+    0.99972,
+    0.023683
+   ],
+   "width": 9.289272,
+   "building": 476254578,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -21.27,
+    -113.26
+   ],
+   "along": [
+    -0.023683,
+    0.99972
+   ],
+   "normal": [
+    0.99972,
+    0.023683
+   ],
+   "width": 9.289272,
+   "building": 476254578,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -21.49,
+    -103.973333
+   ],
+   "along": [
+    -0.023683,
+    0.99972
+   ],
+   "normal": [
+    0.99972,
+    0.023683
+   ],
+   "width": 9.289272,
+   "building": 476254578,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -42.625,
+    183.9025
+   ],
+   "along": [
+    -0.792645,
+    0.609684
+   ],
+   "normal": [
+    0.609684,
+    0.792645
+   ],
+   "width": 9.045669,
+   "building": 488896095,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -35.455,
+    178.3875
+   ],
+   "along": [
+    -0.792645,
+    0.609684
+   ],
+   "normal": [
+    0.609684,
+    0.792645
+   ],
+   "width": 9.045669,
+   "building": 488896095,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -31.823889,
+    171.713889
+   ],
+   "along": [
+    -0.011774,
+    0.999931
+   ],
+   "normal": [
+    0.999931,
+    0.011774
+   ],
+   "width": 7.832765,
+   "building": 488896095,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -31.731667,
+    163.881667
+   ],
+   "along": [
+    -0.011774,
+    0.999931
+   ],
+   "normal": [
+    0.999931,
+    0.011774
+   ],
+   "width": 7.832765,
+   "building": 488896095,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -31.639444,
+    156.049444
+   ],
+   "along": [
+    -0.011774,
+    0.999931
+   ],
+   "normal": [
+    0.999931,
+    0.011774
+   ],
+   "width": 7.832765,
+   "building": 488896095,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -31.547222,
+    148.217222
+   ],
+   "along": [
+    -0.011774,
+    0.999931
+   ],
+   "normal": [
+    0.999931,
+    0.011774
+   ],
+   "width": 7.832765,
+   "building": 488896095,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -31.455,
+    140.385
+   ],
+   "along": [
+    -0.011774,
+    0.999931
+   ],
+   "normal": [
+    0.999931,
+    0.011774
+   ],
+   "width": 7.832765,
+   "building": 488896095,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -31.362778,
+    132.552778
+   ],
+   "along": [
+    -0.011774,
+    0.999931
+   ],
+   "normal": [
+    0.999931,
+    0.011774
+   ],
+   "width": 7.832765,
+   "building": 488896095,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -31.270556,
+    124.720556
+   ],
+   "along": [
+    -0.011774,
+    0.999931
+   ],
+   "normal": [
+    0.999931,
+    0.011774
+   ],
+   "width": 7.832765,
+   "building": 488896095,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -31.178333,
+    116.888333
+   ],
+   "along": [
+    -0.011774,
+    0.999931
+   ],
+   "normal": [
+    0.999931,
+    0.011774
+   ],
+   "width": 7.832765,
+   "building": 488896095,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -31.086111,
+    109.056111
+   ],
+   "along": [
+    -0.011774,
+    0.999931
+   ],
+   "normal": [
+    0.999931,
+    0.011774
+   ],
+   "width": 7.832765,
+   "building": 488896095,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -30.994167,
+    101.294167
+   ],
+   "along": [
+    -0.011917,
+    0.999929
+   ],
+   "normal": [
+    0.999929,
+    0.011917
+   ],
+   "width": 7.692213,
+   "building": 488896095,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -30.9025,
+    93.6025
+   ],
+   "along": [
+    -0.011917,
+    0.999929
+   ],
+   "normal": [
+    0.999929,
+    0.011917
+   ],
+   "width": 7.692213,
+   "building": 488896095,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -30.810833,
+    85.910833
+   ],
+   "along": [
+    -0.011917,
+    0.999929
+   ],
+   "normal": [
+    0.999929,
+    0.011917
+   ],
+   "width": 7.692213,
+   "building": 488896095,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -30.719167,
+    78.219167
+   ],
+   "along": [
+    -0.011917,
+    0.999929
+   ],
+   "normal": [
+    0.999929,
+    0.011917
+   ],
+   "width": 7.692213,
+   "building": 488896095,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -30.6275,
+    70.5275
+   ],
+   "along": [
+    -0.011917,
+    0.999929
+   ],
+   "normal": [
+    0.999929,
+    0.011917
+   ],
+   "width": 7.692213,
+   "building": 488896095,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -30.535833,
+    62.835833
+   ],
+   "along": [
+    -0.011917,
+    0.999929
+   ],
+   "normal": [
+    0.999929,
+    0.011917
+   ],
+   "width": 7.692213,
+   "building": 488896095,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -61.39,
+    203.61
+   ],
+   "along": [
+    0.689721,
+    0.724075
+   ],
+   "normal": [
+    0.724075,
+    -0.689721
+   ],
+   "width": 7.568276,
+   "building": 488896097,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -56.225,
+    210.355
+   ],
+   "along": [
+    0.537829,
+    0.843054
+   ],
+   "normal": [
+    0.843054,
+    -0.537829
+   ],
+   "width": 9.501168,
+   "building": 488896097,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -52.37,
+    218.41
+   ],
+   "along": [
+    0.305629,
+    0.952151
+   ],
+   "normal": [
+    0.952151,
+    -0.305629
+   ],
+   "width": 8.507056,
+   "building": 488896097,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -50.605,
+    227.17
+   ],
+   "along": [
+    0.098248,
+    0.995162
+   ],
+   "normal": [
+    0.995162,
+    -0.098248
+   ],
+   "width": 9.465796,
+   "building": 488896097,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    -50.66,
+    234.78
+   ],
+   "along": [
+    -0.176495,
+    0.984301
+   ],
+   "normal": [
+    0.984301,
+    0.176495
+   ],
+   "width": 5.892504,
+   "building": 488896097,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    31.9675,
+    114.975
+   ],
+   "along": [
+    0.023071,
+    -0.999734
+   ],
+   "normal": [
+    -0.999734,
+    -0.023071
+   ],
+   "width": 7.151904,
+   "building": 492615869,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    31.8025,
+    122.125
+   ],
+   "along": [
+    0.023071,
+    -0.999734
+   ],
+   "normal": [
+    -0.999734,
+    -0.023071
+   ],
+   "width": 7.151904,
+   "building": 492615869,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    31.6375,
+    129.275
+   ],
+   "along": [
+    0.023071,
+    -0.999734
+   ],
+   "normal": [
+    -0.999734,
+    -0.023071
+   ],
+   "width": 7.151904,
+   "building": 492615869,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    31.4725,
+    136.425
+   ],
+   "along": [
+    0.023071,
+    -0.999734
+   ],
+   "normal": [
+    -0.999734,
+    -0.023071
+   ],
+   "width": 7.151904,
+   "building": 492615869,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    32.7075,
+    74.35625
+   ],
+   "along": [
+    0.006291,
+    -0.99998
+   ],
+   "normal": [
+    -0.99998,
+    -0.006291
+   ],
+   "width": 7.152642,
+   "building": 492615870,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    32.6625,
+    81.50875
+   ],
+   "along": [
+    0.006291,
+    -0.99998
+   ],
+   "normal": [
+    -0.99998,
+    -0.006291
+   ],
+   "width": 7.152642,
+   "building": 492615870,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    32.6175,
+    88.66125
+   ],
+   "along": [
+    0.006291,
+    -0.99998
+   ],
+   "normal": [
+    -0.99998,
+    -0.006291
+   ],
+   "width": 7.152642,
+   "building": 492615870,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    32.5725,
+    95.81375
+   ],
+   "along": [
+    0.006291,
+    -0.99998
+   ],
+   "normal": [
+    -0.99998,
+    -0.006291
+   ],
+   "width": 7.152642,
+   "building": 492615870,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    34.05625,
+    36.24625
+   ],
+   "along": [
+    0.006641,
+    -0.999978
+   ],
+   "normal": [
+    -0.999978,
+    -0.006641
+   ],
+   "width": 7.152658,
+   "building": 492615872,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    34.00875,
+    43.39875
+   ],
+   "along": [
+    0.006641,
+    -0.999978
+   ],
+   "normal": [
+    -0.999978,
+    -0.006641
+   ],
+   "width": 7.152658,
+   "building": 492615872,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    33.96125,
+    50.55125
+   ],
+   "along": [
+    0.006641,
+    -0.999978
+   ],
+   "normal": [
+    -0.999978,
+    -0.006641
+   ],
+   "width": 7.152658,
+   "building": 492615872,
+   "surface": 588249188
+  },
+  {
+   "center": [
+    33.91375,
+    57.70375
+   ],
+   "along": [
+    0.006641,
+    -0.999978
+   ],
+   "normal": [
+    -0.999978,
+    -0.006641
+   ],
+   "width": 7.152658,
+   "building": 492615872,
+   "surface": 588249188
+  }
+ ],
+ "spans": [
+  {
+   "high": [
+    39.252982,
+    190.359747,
+    107.9
+   ],
+   "low": [
+    -33.682047,
+    44.777497,
+    23.9
+   ],
+   "sag": 3.256606,
+   "decks": [
+    104.9,
+    20.9
+   ]
+  },
+  {
+   "high": [
+    50.288086,
+    60.758219,
+    35.9
+   ],
+   "low": [
+    -32.251267,
+    105.155298,
+    23.9
+   ],
+   "sag": 1.5,
+   "decks": [
+    32.9,
+    20.9
+   ]
+  },
+  {
+   "high": [
+    -147.5117,
+    -13.019483,
+    139.9
+   ],
+   "low": [
+    35.326457,
+    36.424088,
+    35.9
+   ],
+   "sag": 3.788111,
+   "decks": [
+    136.9,
+    32.9
+   ]
+  },
+  {
+   "high": [
+    68.681151,
+    -34.336495,
+    295.5
+   ],
+   "low": [
+    -69.701643,
+    204.387249,
+    160.9
+   ],
+   "sag": 5.518653,
+   "decks": [
+    292.5,
+    157.9
+   ]
+  },
+  {
+   "high": [
+    -175.187881,
+    120.994128,
+    123.9
+   ],
+   "low": [
+    -94.330302,
+    -2.062035,
+    35.9
+   ],
+   "sag": 2.944878,
+   "decks": [
+    120.9,
+    32.9
+   ]
+  },
+  {
+   "high": [
+    38.909174,
+    122.232919,
+    115.9
+   ],
+   "low": [
+    -139.754244,
+    74.464294,
+    23.9
+   ],
+   "sag": 3.698781,
+   "decks": [
+    112.9,
+    20.9
+   ]
+  },
+  {
+   "high": [
+    73.052751,
+    16.719417,
+    115.9
+   ],
+   "low": [
+    203.295529,
+    205.079129,
+    35.9
+   ],
+   "sag": 4.580068,
+   "decks": [
+    112.9,
+    32.9
+   ]
+  },
+  {
+   "high": [
+    33.797539,
+    95.463828,
+    35.9
+   ],
+   "low": [
+    -32.226048,
+    112.080604,
+    23.9
+   ],
+   "sag": 1.361651,
+   "decks": [
+    32.9,
+    20.9
+   ]
+  },
+  {
+   "high": [
+    -69.018775,
+    204.815755,
+    160.9
+   ],
+   "low": [
+    57.526274,
+    18.031085,
+    115.9
+   ],
+   "sag": 4.512302,
+   "decks": [
+    157.9,
+    112.9
+   ]
+  },
+  {
+   "high": [
+    -109.959527,
+    -2.026005,
+    35.9
+   ],
+   "low": [
+    -138.591209,
+    26.158209,
+    23.9
+   ],
+   "sag": 0.803523,
+   "decks": [
+    32.9,
+    20.9
+   ]
+  }
+ ],
+ "solar": [
+  {
+   "span": 0,
+   "end": "low",
+   "centre": [
+    -33.682047,
+    42.777497
+   ],
+   "angle": 0,
+   "deck": 20.9,
+   "mast": [
+    -33.682047,
+    44.777497
+   ],
+   "cell": [
+    -33.682047,
+    43.877497
+   ],
+   "panels": 3
+  },
+  {
+   "span": 0,
+   "end": "high",
+   "centre": [
+    41.252982,
+    190.359747
+   ],
+   "angle": 1.570796,
+   "deck": 104.9,
+   "mast": [
+    39.252982,
+    190.359747
+   ],
+   "cell": [
+    40.152982,
+    190.359747
+   ],
+   "panels": 3
+  },
+  {
+   "span": 1,
+   "end": "low",
+   "centre": [
+    -33.251267,
+    106.887349
+   ],
+   "angle": 0,
+   "deck": 20.9,
+   "mast": [
+    -32.251267,
+    105.155298
+   ],
+   "cell": [
+    -32.701267,
+    105.934721
+   ],
+   "panels": 3
+  },
+  {
+   "span": 1,
+   "end": "high",
+   "centre": [
+    52.020137,
+    59.758219
+   ],
+   "angle": 0,
+   "deck": 32.9,
+   "mast": [
+    50.288086,
+    60.758219
+   ],
+   "cell": [
+    51.067509,
+    60.308219
+   ],
+   "panels": 2
+  },
+  {
+   "span": 2,
+   "end": "low",
+   "centre": [
+    36.326457,
+    34.692037
+   ],
+   "angle": 0,
+   "deck": 32.9,
+   "mast": [
+    35.326457,
+    36.424088
+   ],
+   "cell": [
+    35.776457,
+    35.644665
+   ],
+   "panels": 3
+  },
+  {
+   "span": 2,
+   "end": "high",
+   "centre": [
+    -148.5117,
+    -11.287432
+   ],
+   "angle": 0,
+   "deck": 136.9,
+   "mast": [
+    -147.5117,
+    -13.019483
+   ],
+   "cell": [
+    -147.9617,
+    -12.24006
+   ],
+   "panels": 3
+  },
+  {
+   "span": 3,
+   "end": "low",
+   "centre": [
+    -68.701643,
+    206.1193
+   ],
+   "angle": 0,
+   "deck": 157.9,
+   "mast": [
+    -69.701643,
+    204.387249
+   ],
+   "cell": [
+    -69.251643,
+    205.166672
+   ],
+   "panels": 2
+  },
+  {
+   "span": 3,
+   "end": "high",
+   "centre": [
+    69.681151,
+    -36.068545
+   ],
+   "angle": 0,
+   "deck": 292.5,
+   "mast": [
+    68.681151,
+    -34.336495
+   ],
+   "cell": [
+    69.131151,
+    -35.115917
+   ],
+   "panels": 3
+  },
+  {
+   "span": 4,
+   "end": "low",
+   "centre": [
+    -94.330302,
+    -4.062035
+   ],
+   "angle": 0,
+   "deck": 32.9,
+   "mast": [
+    -94.330302,
+    -2.062035
+   ],
+   "cell": [
+    -94.330302,
+    -2.962035
+   ],
+   "panels": 3
+  },
+  {
+   "span": 5,
+   "end": "low",
+   "centre": [
+    -140.754244,
+    76.196345
+   ],
+   "angle": 0,
+   "deck": 20.9,
+   "mast": [
+    -139.754244,
+    74.464294
+   ],
+   "cell": [
+    -140.204244,
+    75.243717
+   ],
+   "panels": 3
+  },
+  {
+   "span": 5,
+   "end": "high",
+   "centre": [
+    39.909174,
+    120.500868
+   ],
+   "angle": 0,
+   "deck": 112.9,
+   "mast": [
+    38.909174,
+    122.232919
+   ],
+   "cell": [
+    39.359174,
+    121.453496
+   ],
+   "panels": 3
+  },
+  {
+   "span": 6,
+   "end": "low",
+   "centre": [
+    204.295529,
+    206.811179
+   ],
+   "angle": 0,
+   "deck": 32.9,
+   "mast": [
+    203.295529,
+    205.079129
+   ],
+   "cell": [
+    203.745529,
+    205.858551
+   ],
+   "panels": 3
+  },
+  {
+   "span": 6,
+   "end": "high",
+   "centre": [
+    71.320701,
+    15.719417
+   ],
+   "angle": 1.570796,
+   "deck": 112.9,
+   "mast": [
+    73.052751,
+    16.719417
+   ],
+   "cell": [
+    72.273328,
+    16.269417
+   ],
+   "panels": 1
+  },
+  {
+   "span": 7,
+   "end": "low",
+   "centre": [
+    -33.226048,
+    113.812655
+   ],
+   "angle": 0,
+   "deck": 20.9,
+   "mast": [
+    -32.226048,
+    112.080604
+   ],
+   "cell": [
+    -32.676048,
+    112.860027
+   ],
+   "panels": 3
+  },
+  {
+   "span": 7,
+   "end": "high",
+   "centre": [
+    34.797539,
+    93.731777
+   ],
+   "angle": 0,
+   "deck": 32.9,
+   "mast": [
+    33.797539,
+    95.463828
+   ],
+   "cell": [
+    34.247539,
+    94.684405
+   ],
+   "panels": 3
+  },
+  {
+   "span": 8,
+   "end": "low",
+   "centre": [
+    55.794223,
+    17.031085
+   ],
+   "angle": 0,
+   "deck": 112.9,
+   "mast": [
+    57.526274,
+    18.031085
+   ],
+   "cell": [
+    56.746851,
+    17.581085
+   ],
+   "panels": 2
+  },
+  {
+   "span": 9,
+   "end": "low",
+   "centre": [
+    -140.591209,
+    26.158209
+   ],
+   "angle": 0,
+   "deck": 20.9,
+   "mast": [
+    -138.591209,
+    26.158209
+   ],
+   "cell": [
+    -139.491209,
+    26.158209
+   ],
+   "panels": 3
+  },
+  {
+   "span": 9,
+   "end": "high",
+   "centre": [
+    -108.959527,
+    -3.758056
+   ],
+   "angle": 0,
+   "deck": 32.9,
+   "mast": [
+    -109.959527,
+    -2.026005
+   ],
+   "cell": [
+    -109.509527,
+    -2.805428
+   ],
+   "panels": 3
+  }
+ ],
+ "shacks": [
+  {
+   "building": 17,
+   "centre": [
+    99.51,
+    165.29
+   ],
+   "angle": 3.164302,
+   "deck": 20.9
+  },
+  {
+   "building": 3,
+   "centre": [
+    57.644615,
+    176.371447
+   ],
+   "angle": 3.157393,
+   "deck": 104.9
+  },
+  {
+   "building": 7,
+   "centre": [
+    -135.48,
+    -78.35
+   ],
+   "angle": -1.556868,
+   "deck": 16.9
+  },
+  {
+   "building": 29,
+   "centre": [
+    -48.65,
+    28.6
+   ],
+   "angle": 1.880499,
+   "deck": 20.9
+  },
+  {
+   "building": 11,
+   "centre": [
+    155.12,
+    100.14
+   ],
+   "angle": 0.032986,
+   "deck": 20.9
+  }
+ ],
+ "guards": [
+  {
+   "look": {
+    "origin": "chinese",
+    "skin": "#f0c8a0",
+    "hair": "parted",
+    "hairColor": "#1c1a1a",
+    "top": "#2b3550",
+    "bottom": "#2b3550",
+    "stature": 0.98532,
+    "glances": false,
+    "headwear": {
+     "kind": "cap",
+     "color": "#2b3550"
+    },
+    "tracks": false,
+    "mood": "nonchalant"
+   },
+   "at": [
+    106.544839,
+    206.96567
+   ],
+   "deck": 20.9,
+   "heading": -2.845509,
+   "seated": true
+  },
+  {
+   "look": {
+    "origin": "chinese",
+    "skin": "#e8b98f",
+    "hair": "ponytail",
+    "hairColor": "#1c1a1a",
+    "glasses": "square",
+    "top": "#1f2a44",
+    "bottom": "#1f2a44",
+    "stature": 1.068712,
+    "glances": false,
+    "headwear": {
+     "kind": "cap",
+     "color": "#1f2a44"
+    },
+    "tracks": false,
+    "mood": "nonchalant"
+   },
+   "at": [
+    54.633923,
+    173.667839
+   ],
+   "deck": 104.9,
+   "heading": 1.638895,
+   "seated": true
+  },
+  {
+   "look": {
+    "origin": "chinese",
+    "skin": "#e8b98f",
+    "hair": "parted",
+    "hairColor": "#1c1a1a",
+    "glasses": "round",
+    "top": "#22252b",
+    "bottom": "#22252b",
+    "stature": 0.975196,
+    "glances": false,
+    "headwear": {
+     "kind": "cap",
+     "color": "#22252b"
+    },
+    "tracks": false,
+    "mood": "nonchalant"
+   },
+   "at": [
+    -213.38051,
+    -106.915874
+   ],
+   "deck": 16.9,
+   "heading": 0.438678,
+   "seated": true
+  },
+  {
+   "look": {
+    "origin": "chinese",
+    "skin": "#f0c8a0",
+    "hair": "bob",
+    "hairColor": "#3a2c26",
+    "glasses": "round",
+    "top": "#22252b",
+    "bottom": "#22252b",
+    "stature": 1.050671,
+    "glances": false,
+    "headwear": {
+     "kind": "cap",
+     "color": "#22252b"
+    },
+    "tracks": false,
+    "mood": "nonchalant"
+   },
+   "at": [
+    -39.711568,
+    23.257728
+   ],
+   "deck": 20.9,
+   "heading": 1.292383,
+   "seated": true
+  },
+  {
+   "look": {
+    "origin": "chinese",
+    "skin": "#e8b98f",
+    "hair": "bob",
+    "hairColor": "#262120",
+    "glasses": "square",
+    "top": "#22252b",
+    "bottom": "#22252b",
+    "stature": 0.890516,
+    "glances": false,
+    "headwear": {
+     "kind": "cap",
+     "color": "#22252b"
+    },
+    "tracks": false,
+    "mood": "nonchalant"
+   },
+   "at": [
+    151.974454,
+    101.410603
+   ],
+   "deck": 20.9,
+   "heading": -1.452877,
+   "seated": true
+  },
+  {
+   "look": {
+    "origin": "chinese",
+    "skin": "#f0c8a0",
+    "hair": "bob",
+    "hairColor": "#3a2c26",
+    "glasses": "round",
+    "top": "#1f2a44",
+    "bottom": "#1f2a44",
+    "stature": 1.065731,
+    "glances": false,
+    "headwear": {
+     "kind": "cap",
+     "color": "#1f2a44"
+    },
+    "tracks": false,
+    "mood": "nonchalant"
+   },
+   "at": [
+    40.853614,
+    -1.861848
+   ],
+   "deck": 112.9,
+   "heading": 0.430419,
+   "seated": true
+  },
+  {
+   "look": {
+    "origin": "chinese",
+    "skin": "#f3d2ad",
+    "hair": "ponytail",
+    "hairColor": "#3a2c26",
+    "glasses": "square",
+    "top": "#1f2a44",
+    "bottom": "#1f2a44",
+    "stature": 1.109738,
+    "glances": false,
+    "headwear": {
+     "kind": "cap",
+     "color": "#1f2a44"
+    },
+    "tracks": false,
+    "mood": "nonchalant"
+   },
+   "at": [
+    -67.690027,
+    -87.960931
+   ],
+   "deck": 32.9,
+   "heading": 0.537632,
+   "seated": true
+  },
+  {
+   "look": {
+    "origin": "chinese",
+    "skin": "#f0c8a0",
+    "hair": "parted",
+    "hairColor": "#262120",
+    "glasses": "square",
+    "top": "#22252b",
+    "bottom": "#22252b",
+    "stature": 0.904894,
+    "glances": false,
+    "headwear": {
+     "kind": "cap",
+     "color": "#22252b"
+    },
+    "tracks": false,
+    "mood": "nonchalant"
+   },
+   "at": [
+    103.37131,
+    168.022906
+   ],
+   "deck": 20.9,
+   "heading": 1.150894,
+   "seated": false
+  },
+  {
+   "look": {
+    "origin": "chinese",
+    "skin": "#f0c8a0",
+    "hair": "ponytail",
+    "hairColor": "#1c1a1a",
+    "top": "#2b3550",
+    "bottom": "#2b3550",
+    "stature": 1.01057,
+    "glances": false,
+    "headwear": {
+     "kind": "cap",
+     "color": "#2b3550"
+    },
+    "tracks": false,
+    "mood": "nonchalant"
+   },
+   "at": [
+    40.064596,
+    196.589267
+   ],
+   "deck": 104.9,
+   "heading": 1.497673,
+   "seated": true
+  },
+  {
+   "look": {
+    "origin": "chinese",
+    "skin": "#e8b98f",
+    "hair": "ponytail",
+    "hairColor": "#3a2c26",
+    "glasses": "square",
+    "top": "#22252b",
+    "bottom": "#22252b",
+    "stature": 1.031749,
+    "glances": false,
+    "headwear": {
+     "kind": "cap",
+     "color": "#22252b"
+    },
+    "tracks": false,
+    "mood": "nonchalant"
+   },
+   "at": [
+    -163.866017,
+    -109.683363
+   ],
+   "deck": 16.9,
+   "heading": 3.18339,
+   "seated": true
+  }
+ ],
+ "chairs": [
+  {
+   "at": [
+    106.544839,
+    206.96567
+   ],
+   "deck": 20.9,
+   "angle": -2.845509,
+   "color": "#f1efe8",
+   "tipped": false
+  },
+  {
+   "at": [
+    54.633923,
+    173.667839
+   ],
+   "deck": 104.9,
+   "angle": 1.638895,
+   "color": "#f1efe8",
+   "tipped": false
+  },
+  {
+   "at": [
+    -213.38051,
+    -106.915874
+   ],
+   "deck": 16.9,
+   "angle": 0.438678,
+   "color": "#3f8f5a",
+   "tipped": false
+  },
+  {
+   "at": [
+    -39.711568,
+    23.257728
+   ],
+   "deck": 20.9,
+   "angle": 1.292383,
+   "color": "#f1efe8",
+   "tipped": false
+  },
+  {
+   "at": [
+    151.974454,
+    101.410603
+   ],
+   "deck": 20.9,
+   "angle": -1.452877,
+   "color": "#f1efe8",
+   "tipped": false
+  },
+  {
+   "at": [
+    40.853614,
+    -1.861848
+   ],
+   "deck": 112.9,
+   "angle": 0.430419,
+   "color": "#2f6fb0",
+   "tipped": false
+  },
+  {
+   "at": [
+    -67.690027,
+    -87.960931
+   ],
+   "deck": 32.9,
+   "angle": 0.537632,
+   "color": "#2f6fb0",
+   "tipped": false
+  },
+  {
+   "at": [
+    40.064596,
+    196.589267
+   ],
+   "deck": 104.9,
+   "angle": 1.497673,
+   "color": "#c0392b",
+   "tipped": false
+  },
+  {
+   "at": [
+    -163.866017,
+    -109.683363
+   ],
+   "deck": 16.9,
+   "angle": 3.18339,
+   "color": "#c0392b",
+   "tipped": false
+  },
+  {
+   "at": [
+    80.417063,
+    171.474374
+   ],
+   "deck": 20.9,
+   "angle": 1.136837,
+   "color": "#f1efe8",
+   "tipped": true
+  },
+  {
+   "at": [
+    79.165503,
+    208.260183
+   ],
+   "deck": 20.9,
+   "angle": 2.644798,
+   "color": "#c0392b",
+   "tipped": false
+  },
+  {
+   "at": [
+    39.958233,
+    191.855294
+   ],
+   "deck": 104.9,
+   "angle": 4.848625,
+   "color": "#c0392b",
+   "tipped": true
+  },
+  {
+   "at": [
+    40.607497,
+    178.984758
+   ],
+   "deck": 104.9,
+   "angle": 5.821287,
+   "color": "#f1efe8",
+   "tipped": true
+  },
+  {
+   "at": [
+    -216.367525,
+    -80.815706
+   ],
+   "deck": 16.9,
+   "angle": 0.665122,
+   "color": "#f1efe8",
+   "tipped": false
+  },
+  {
+   "at": [
+    -134.279035,
+    -96.849574
+   ],
+   "deck": 16.9,
+   "angle": 4.99752,
+   "color": "#f1efe8",
+   "tipped": false
+  },
+  {
+   "at": [
+    -48.89905,
+    35.558236
+   ],
+   "deck": 20.9,
+   "angle": 3.545859,
+   "color": "#3f8f5a",
+   "tipped": true
+  },
+  {
+   "at": [
+    -48.976909,
+    37.796808
+   ],
+   "deck": 20.9,
+   "angle": 1.863333,
+   "color": "#c0392b",
+   "tipped": true
+  },
+  {
+   "at": [
+    160.722482,
+    99.516846
+   ],
+   "deck": 20.9,
+   "angle": 0.890845,
+   "color": "#f1efe8",
+   "tipped": true
+  },
+  {
+   "at": [
+    170.161622,
+    77.47611
+   ],
+   "deck": 20.9,
+   "angle": 5.947168,
+   "color": "#f1efe8",
+   "tipped": false
+  },
+  {
+   "at": [
+    43.01567,
+    8.568335
+   ],
+   "deck": 112.9,
+   "angle": 4.292632,
+   "color": "#c0392b",
+   "tipped": true
+  },
+  {
+   "at": [
+    86.98007,
+    14.867045
+   ],
+   "deck": 112.9,
+   "angle": 0.251638,
+   "color": "#2f6fb0",
+   "tipped": false
+  },
+  {
+   "at": [
+    -30.536869,
+    -88.463458
+   ],
+   "deck": 32.9,
+   "angle": 5.036701,
+   "color": "#c0392b",
+   "tipped": true
+  },
+  {
+   "at": [
+    -108.132832,
+    -7.030787
+   ],
+   "deck": 32.9,
+   "angle": 4.150729,
+   "color": "#f1efe8",
+   "tipped": false
+  }
+ ],
+ "psa": {
+  "at": [
+   8,
+   27
+  ],
+  "facing": -1.553258
+ },
+ "flautist": {
+  "at": [
+   -14,
+   28.5
+  ],
+  "facing": 1.570796
+ }
+}

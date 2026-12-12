@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-11 — help bullets, deploy pager
+
+- Help panel lists show bullet markers (accent-coloured discs); `help.css` had `list-style: none`.
+- `scripts/deploy.ts`: `git --no-pager diff --stat`, so the deploy no longer stops in `less` waiting for `q` before it commits and pushes.
+
 ## 2026-12-07 — ink-v2: open water, floating gardens, giant lotus, bamboo footsteps
 
 - Flooded street: half the shops' stall sampans cast off and trade on the main waterway, each with its own sign and keeper, in two lanes 2.9 m either side of the axis (inside the floating gardens), each keeping to its right at one speed per lane so none runs into the next; they heave gently. The other half stay moored at their walls. The stall parts moved to `scene/stallRigging.ts` (boat-frame parts tagged by boat), drawn by `scene/FleetBatch.tsx` (an instanced batch whose copies follow their boats every frame); `street/channels.ts` gained `lane()` and `STALL_LANES`; `Stall.underway`.

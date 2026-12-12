@@ -75,7 +75,8 @@ if (!read('git', ['status', '--porcelain', SLOT], GARDEN)) {
   console.log(`deploy: ${SLOT}/ is unchanged; nothing to publish`)
   process.exit(0)
 }
-run('git', ['diff', '--cached', '--stat', '--', SLOT], GARDEN)
+// --no-pager: otherwise git opens the stat in less and the deploy waits on a keypress.
+run('git', ['--no-pager', 'diff', '--cached', '--stat', '--', SLOT], GARDEN)
 
 if (dry) {
   console.log(`deploy: dry run; ${SLOT}/ is staged in the garden but not committed or pushed`)

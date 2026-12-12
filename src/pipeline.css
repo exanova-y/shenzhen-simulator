@@ -1,0 +1,27 @@
+/* The pipeline page: the optics panel down the left, the shader graph filling the rest. */
+.pl {
+  display: flex;
+  height: 100vh;
+  font-family: system-ui, sans-serif;
+}
+
+.pl > aside {
+  flex: 0 0 300px;
+  overflow-y: auto;
+  background: #1f1f21;
+  border-right: 1px solid #3a3a3e;
+}
+
+/* In the page the panel is part of the layout, not floating over a scene. */
+.pl > aside .lil-gui.root {
+  position: static;
+  width: 100% !important;
+}
+
+/* The street's bottom panel, made to fill its pane instead. */
+.pl .sg-panel.pl-graph {
+  position: static;
+  flex: 1;
+  height: auto;
+  border-top: 0;
+}
