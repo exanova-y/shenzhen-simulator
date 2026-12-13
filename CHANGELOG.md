@@ -1,8 +1,9 @@
 # Changelog
 
-## 2026-12-12 — Spectrum visualizers switched off
+## 2026-12-12 — Sound panel switched off, tab renamed
 
-- The Spectrogram and Oscilloscope in the bottom-left sound panel are commented out in `Soundboard.tsx`; the Echogram map stays.
+- The bottom-left sound panel (Echogram, Spectrogram, Oscilloscope) is commented out in `App.tsx`, and the two visualizers inside it in `Soundboard.tsx`. The sound itself is untouched.
+- The tab title is “The Garden in the Machine”.
 
 ## 2026-12-12 — Live caption colour from the palette
 

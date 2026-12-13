@@ -10,7 +10,7 @@ import { Reticle } from './Reticle.tsx'
 import { LiveCaption } from './LiveCaption.tsx'
 import { RainbowPreview } from './RainbowPreview.tsx'
 import { Credit } from './MusicSource.tsx'
-import { Soundboard } from './Soundboard.tsx'
+// import { Soundboard } from './Soundboard.tsx'
 import { Help } from './Help.tsx'
 import { Loader } from './Loader.tsx'
 import { Pockets } from './Inventory.tsx'
@@ -86,7 +86,10 @@ export default function App() {
       {walk && <LiveCaption />}
       {walk && FLOODED && <LotusPrompt />}
       <div className="lower-left">
+        {/* The sound panel (echo map and spectrum visualizers) is switched off for now; uncomment
+            this and its import to bring it back.
         {walk && <Soundboard />}
+        */}
         {walk && <Credit />}
         <RainbowPreview />
       </div>
