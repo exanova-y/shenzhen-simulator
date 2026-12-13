@@ -14,6 +14,8 @@ import { burn } from './street/burnRate.ts'
 import { ledger } from './street/irresponsibilityScore.ts'
 import { custody, type Situation } from './street/jensenAwareness.ts'
 import { retort } from './street/retort.ts'
+import { audience, saying } from './street/guzeyAudience.ts'
+import { airtime, RAILGUN } from './physics/railgunImpulse.ts'
 
 export const game = new GameState()
 
@@ -78,4 +80,22 @@ ledger.subscribe(() => {
   if (!notice || notice.id === charged) return
   charged = notice.id
   game.announce({ kind: 'charged', text: notice.text, points: notice.points })
+})
+
+// Survey changes also notify. Only a new shot can replace the current blast.
+let spoken = audience.speech?.id
+audience.subscribe(() => {
+  const line = audience.speech
+  if (!line || line.id === spoken) return
+  spoken = line.id
+  const beam = audience.beamTime(line.at)
+  if (beam === null) return
+  const offset = beam === 0 ? RAILGUN.charge : 0
+  game.announce({
+    kind: 'railgun',
+    lead: offset ? 0 : saying(line.text),
+    offset,
+    duration: RAILGUN.charge - offset + airtime(),
+    streetLevel: 0,
+  })
 })

@@ -144,9 +144,9 @@ export const ENVIRONS = {
     haze: '#b9c1c4',
   },
   water: {
-    // Canal water (rendering/water.ts): body is the dark green-grey of a silty canal seen from
-    // above; its brightness comes from reflection.
-    body: METROPOLITAN.asphaltBlack,
+    // Canal water in v2 (rendering/photoreal/water.ts): a blue under its reflections, as see-through
+    // as rendering.json water.opacity. Was METROPOLITAN.asphaltBlack.
+    body: METROPOLITAN.hazeBlue,
   },
   glazing: {
     // Shop windows (rendering/glazing.ts). pane: the glass's own colour, dark so it does not read
@@ -167,7 +167,7 @@ export const ENVIRONS = {
   waterScene: {
     // The canal and lake as scene meshes (the group water belongs to rendering/water.ts). Read by
     // src/scene/Water.tsx.
-    surface: PALETTE.darkTurquoise,
+    surface: PALETTE.darkTurquoise, // the ink canal's body (rendering/ink/canal.ts)
     coping: '#cfc6b0',
     footbridge: '#d8cdb4',
     // The footbridges in the ink look are glass, deck and parapets, wearing the inked glass tile:

@@ -1,4 +1,5 @@
 /** Web Audio for the walker's feet: recorded steps and splashes, synthesised where no recording fits. */
+import type { RailgunBlast } from '../gameState.ts'
 import type { Material } from '../physics/relief.ts'
 import type { Reception } from './airtime.ts'
 import { Broadcast } from './broadcast.ts'
@@ -49,6 +50,7 @@ export class Mixer {
   private insects = new Insects(this.context, this.master)
   // Store music bypasses its own ducking but shares the street's beam fade.
   private store = new Loudspeaker(this.context, this.street)
+  private quietUntil = 0
   // Last values set, because the scene reports every frame and each change schedules automation.
   private level = 0
   private inside = false
@@ -95,11 +97,11 @@ export class Mixer {
   }
 
   /** A string of firecrackers popping (firecrackers.ts) or a recorded blast when the line ends. */
-  impact(kind: 'firecrackers' | 'railgun', lead: number, offset = 0): void {
-    if (kind === 'railgun') {
-      this.bank.play('explosion', this.output, { ...BLAST, lead, offset })
-      duckForBeam(this.street, lead, offset)
-    } else if (this.context.state === 'running') crackle(this.context, this.master, lead)
+  impact(cue: RailgunBlast | { kind: 'firecrackers'; lead: number }): void {
+    if (cue.kind === 'railgun') {
+      this.bank.play('explosion', this.output, { ...BLAST, lead: cue.lead, offset: cue.offset })
+      this.quietUntil = duckForBeam(this.street, cue)
+    } else if (this.context.state === 'running') crackle(this.context, this.master, cue.lead)
   }
 
   /** The nearest scooter's motor, voiced from its distance and speed. */
@@ -132,7 +134,7 @@ export class Mixer {
 
   /** Browser speech bypasses Web Audio and takes its volume when queued. */
   get streetLevel(): number {
-    return this.street.gain.value
+    return this.context.currentTime < this.quietUntil ? 0 : this.street.gain.value
   }
 
   /** Browsers start audio suspended until the page gets a click or key press. */

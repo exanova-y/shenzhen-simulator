@@ -4,6 +4,7 @@
  * nothing either, and the camera is the walker's eye. Run as a system
  * (gameState.ts), so the walker stands still once the game is over.
  */
+import { BlastRetreat } from './blastRetreat.ts'
 import type { Camera } from 'three'
 // From the one door, a line per concern so the list stays readable: walking, the air, the rest.
 import { DoubleTap, Gait, climb, confine, grounded, jump, stepVertical } from '../physics/index.ts'
@@ -17,7 +18,6 @@ import type { Terrain } from './terrain.ts'
 export type { Terrain }
 import type { RootState } from '@react-three/fiber'
 import type { System } from '../gameState.ts'
-
 const WALK_SPEED = 6 // m/s; brisk, so 300 m takes under a minute
 const RUN_FACTOR = 4
 const TURN_SPEED = 1.6 // rad/s
@@ -69,6 +69,7 @@ export class Walker {
   private fromGround = true
   private trolley: Ride | null = null
   private homing: Homing | null = null
+  private retreat = new BlastRetreat()
   private wind = new Wind()
   private tumble = new Tumble()
   private ferry = new Ferry()
@@ -120,12 +121,12 @@ export class Walker {
     // Cap the step so a stalled tab does not teleport the walker.
     const dt = Math.min(delta, 0.1)
     this.ferry.carry(camera.position, this.vertical, elapsed)
-
+    const from: Point = [camera.position.x, -camera.position.z]
+    const pull = this.retreat.step(elapsed, from, this.vertical.height, terrain, this, EYE_HEIGHT)
     this.yaw.current += axis(keys, 'ArrowLeft', 'ArrowRight') * TURN_SPEED * dt
     this.pitch.current += axis(keys, 'ArrowUp', 'ArrowDown') * TURN_SPEED * dt
     this.pitch.current = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, this.pitch.current))
     camera.rotation.set(this.pitch.current, this.yaw.current, 0)
-
     const forward = axis(keys, 'KeyW', 'KeyS')
     const right = axis(keys, 'KeyD', 'KeyA')
     const shift = keys.has('ShiftLeft') || keys.has('ShiftRight')
@@ -141,7 +142,6 @@ export class Walker {
     const east = (-sin * ahead + cos * right) * step
     const north = (cos * ahead + sin * right) * step
     const v = this.vertical
-    const from: [number, number] = [camera.position.x, -camera.position.z]
     const agents = throng.agents.map((a) => a.position)
     const wing = this.glide
     // The wind blows on whether or not anyone is flying, so it is never stale.
@@ -155,7 +155,7 @@ export class Walker {
         ? home(flight, v, dt, this.yaw, this.pitch)
         : wing
           ? soar(wing, v, from, relief, agents, view, air, dt)
-          : this.ferry.walk(from, relief, [east, north], agents, v.height)
+          : this.ferry.walk(from, relief, pull ?? [east, north], agents, v.height)
     const at = confine([x, y], extent, cell)
     camera.position.x = at[0]
     camera.position.z = -at[1]

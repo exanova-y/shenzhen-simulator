@@ -1,9 +1,10 @@
 /**
  * The narrator's arm gestures while they speak to Alexey: the arms come up as
- * they start and stay up, each phrase plays one move of a set choreography
+ * they start and stay up, each move plays
  * from a resting pose and back to it, and between moves the hands hold still.
  * Pure: a function of the line and the time into it. No three.js.
  */
+import { ALEXEY } from '../speeches.ts'
 import { phrasing } from '../street/timeline.ts'
 
 export const RISE = 0.4 // s to bring the arms up at the first word
@@ -60,8 +61,15 @@ const EXCURSIONS: Record<Move, (u: number) => Omit<Pose, 'up'>> = {
   down: (u) => ({ right: 0, high: -0.07 * held(u) }),
 }
 
-/** Each phrase's move and when it starts, for a line said over `seconds`. */
+/** The moves and their start times, for a line said over `seconds`. */
 export function gestures(text: string, seconds: number): { start: number; move: Move }[] {
+  // One beat centred in each third of the recording, independent of subtitle breaks.
+  if (text === ALEXEY.complain.speech) {
+    return Array.from({ length: 3 }, (_, i) => ({
+      start: ((i + 0.5) * seconds) / 3 - LENGTH['up-down'] / 2,
+      move: 'up-down' as const,
+    }))
+  }
   return phrasing(text, seconds).map(({ start }, k) => ({
     start,
     move: CHOREOGRAPHY[k % CHOREOGRAPHY.length],

@@ -1,7 +1,7 @@
 // The named figures and what they carry.
 // Shared colours by name from palette.ts, the rest as #rrggbb; gathered into CHROMA by gamut.ts.
 // What the figures wear is the garden's Ancient Greek palette (G); skin, hair and props stay as they are.
-import { ANCIENT_GREEK as G } from './palette.ts'
+import { ANCIENT_GREEK as G, SPRING } from './palette.ts'
 export const PROTAGONISTS = {
   jensen: {
     // Jensen Huang's figure (scene/Jensen.tsx); the loader sprite (JensenLoader.tsx) borrows these.
@@ -156,6 +156,8 @@ export const PROTAGONISTS = {
     // Speech bubbles drawn on canvas (scene/bubble.ts).
     paper: '#fffdf6',
     outline: '#15161a', // expression.ink
+    // The walker's words across the screen (LiveCaption.tsx); was terminal green #39ff14.
+    caption: SPRING.freshGreen,
   },
   phone: {
     // Phones in people's hands (scene/Phone.tsx).

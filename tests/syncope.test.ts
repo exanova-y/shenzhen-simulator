@@ -1,4 +1,4 @@
-// Alexey fainting after the complaint, Yudhister tugging him back: run with `npx tsx --test`.
+// Alexey fainting after the complaint, Yudhister speaking: run with `npx tsx --test`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { SYNCOPE, syncope } from '../src/street/syncope.ts'
@@ -6,13 +6,13 @@ import { Audience } from '../src/street/guzeyAudience.ts'
 import type { Sight, Vector } from '../src/physics/boresight.ts'
 import { YUDHISTER } from '../src/speeches.ts'
 
-test('he goes over, is tugged, and is sitting up again within 10 s', () => {
+test('Alexey goes over and sits up on his own within 10 s', () => {
   assert.equal(syncope(-1).over, 0)
   assert.equal(syncope(SYNCOPE.fall).over, 1, 'flat on his back')
-  assert.equal(syncope(SYNCOPE.tug - 0.1).tug, 0, 'Yudhister not yet')
-  assert.equal(syncope(5).tug, 1, 'Yudhister pulling')
+
+  assert.deepEqual(syncope(5), { over: 1 })
   assert.equal(syncope(10).over, 0, 'up again')
-  assert.equal(syncope(10).tug, 0, 'let go')
+
   assert.ok(SYNCOPE.answer < 10)
 })
 
@@ -41,6 +41,7 @@ test('he goes over in half a second, and Yudhister says "Oh dear." as he does', 
   alexey.act('complain', () => 0)
   const end = 53.76
   assert.equal(alexey.aside(end + 0.3), null, 'not yet')
+  assert.equal(YUDHISTER.faint, 'Oh dear.')
   assert.deepEqual(alexey.aside(end + SYNCOPE.oh + 0.1)?.text, YUDHISTER.faint)
   assert.equal(alexey.aside(end + SYNCOPE.oh + 0.1)?.speaker, 'yudhister')
 })

@@ -27,14 +27,14 @@ import { TUNING } from '../tuning.ts'
 import { displacementFade, waveMaps } from '../waveMaps.ts'
 
 /**
- * Canal water for the v2 optics. Almost all of its look is reflection:
- * the body colour is the dark green-grey of a silty canal seen from above, and
- * brightness comes from the painted dome (firmament.ts) and from SSR
+ * Canal water for the v2 optics. The body is one flat colour over the bed,
+ * as see-through as rendering.json water.opacity says, and the rest of its
+ * look is reflection, from the painted dome (firmament.ts) and from SSR
  * of the banks and towers. Fresnel at water's ior (F0 ≈ 0.02) does the rest:
  * looking down you see into the water, looking across it you see the sky.
  */
 
-// Deep canal water seen from above (chroma/environs.ts water.body); ior and gloss in rendering.json water.
+// The body's colour is chroma/environs.ts water.body; opacity, ior and gloss in rendering.json water.
 
 export const RIPPLE = {
   /** scales every wave's steepness; 0 is a mirror */
@@ -82,6 +82,8 @@ function slope(): Node<'vec2'> {
 export function water(): MeshPhysicalNodeMaterial {
   const material = new MeshPhysicalNodeMaterial({
     name: 'Canal water',
+    transparent: true,
+    opacity: TUNING.water.opacity,
     color: new Color(CHROMA.water.body),
     roughness: TUNING.water.roughness,
     metalness: 0,

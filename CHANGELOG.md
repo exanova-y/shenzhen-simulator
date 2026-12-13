@@ -1,5 +1,38 @@
 # Changelog
 
+## 2026-12-12 — Live caption colour from the palette
+
+- The walker's on-screen words take `CHROMA.bubble.caption` (`METROPOLITAN.limestone`, set in `chroma/protagonists.ts`) instead of a hard-coded terminal green in `liveCaption.css`.
+
+## 2026-12-12 — Default street trees
+
+- Extended the camphor lighting to all five street tree species at LOD 2. LOD 1 uses a simpler treatment on existing geometry. The comparison twin, distant cylinder groves, grass and shrubs retain their previous rendering.
+- Added a 64-leaf banyan offset map, solid palm frond lighting and species-specific bark. High-resolution trunks switch back to the original triangle count at 12 m.
+
+## 2026-12-12 — Blue water over a sandstone bed
+
+- Canal and lake water keeps its blue (`PALETTE.darkTurquoise` in the ink look, `METROPOLITAN.hazeBlue` in v2) and its `water.opacity` (0.58, rendering.json, read on reload). The bed under it is plain `SPRING.sandstone` instead of the procedural tiles. Tried and dropped on the way: a colourless body, opaque water, and beds of Tiles052, the pale `tiles` set, Onyx013 and Rocks022. `scene/basinTiles.ts` and the `tiles` set are unused.
+
+## 2026-12-12 — Slate tiles under the water (trial)
+
+- The canal and lake beds wear ambientCG Tiles052 (set `basin`, 6.4 m tile so each square matches the 0.8 m paving) instead of the procedural grey tiles. v2 shows the scan; the ink look keeps its tone over `PIGMENT.granite`. `scene/basinTiles.ts` is now unused, kept until the trial is settled; the new tiles are not rotated to the paving frame as the old ones were.
+
+## 2026-12-12 — Lakeside camphor
+
+- Excluded the detailed camphor from foliage aura and highlight glow, keeping its lighting, self-shadows and comparison twin unchanged.
+
+- Added displaced bark, two-sided leaf lighting, specular highlights and cached self-shadowing to one tree in the default street.
+- Added matched comparison views and Blender Cycles reference renders.
+- Placed an original camphor 6 m north of the detailed tree for side-by-side viewing and climbing.
+- Limited camphor self-shadowing to direct light and added diffuse paving bounce beneath the crown.
+- Increased leaf highlight contrast in the comparison view and removed sun glints from fully shaded leaves.
+- Added a 128 × 128 offset map for the ten leaves on each camphor card. Each leaf samples its own virtual depth while sharing the cached shadow map.
+
+## 2026-12-12 — Alexey's menu: no caption for the railgun, no firecrackers
+
+- Blasting Alexey no longer puts the green “FIRE!” and its scream bubble on screen (`LiveCaption.tsx`); the shout is still heard.
+- “Happy New Year!” is withheld from the menu (`affordances.ts`), so the railgun moves from key 4 to 3. The firecracker model, scene and sound remain but cannot be reached.
+
 ## 2026-12-12 — Separate game versions
 
 - Added branch defaults and explicit Vite modes for Default, Photoreal and Ink-v2. Each page loads the selected rendering pipeline. The flooded scene loads only in Ink-v2.

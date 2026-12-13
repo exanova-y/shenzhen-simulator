@@ -86,6 +86,8 @@
     "resolution": 0.5
   },
   "water": {
+    "//opacity": "how much of the water's own colour covers the bed: 0 clear, 1 opaque (ink/canal.ts, photoreal/water.ts). Reload.",
+    "opacity": 0.2,
     "//ripple": "wind ripples, as a multiple of water.ts's waves; 0 is a mirror",
     "ripple": 1,
     "//skyReflectance": "sky brightness in water and glass, in environment-map units (specular.ts)",

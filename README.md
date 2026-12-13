@@ -13,17 +13,58 @@ Street structure is imported from OpenStreetMap.
 | `version/photoreal` | `pnpm dev:photoreal` | `src/rendering/photoreal/` for WebGPU lighting, materials and postprocessing |
 | `version/ink-v2` | `pnpm dev:ink-v2` | `src/rendering/ink-v2/` for flooded streets, decks and boats |
 
-Switch with `git switch version/photoreal` and restart `pnpm dev` to follow the branch.
+Run `git worktree list` to locate each checkout. Run `pnpm dev` in `walking-street`,
+`walking-street-photoreal` or `walking-street-ink-v2` to follow its branch.
 Vite reads the branch at startup. An explicit mode wins, including on a detached checkout
 where `pnpm build --mode ink-v2` builds the flooded version. Other branches default to Ink.
 Existing `?optics=` links and the developer switch still override the startup choice in the browser.
+
+### Street trees and the camphor near Alexey
+
+In the default version, LOD 2 applies the camphor lighting to banyan, camphor, orchid,
+orange and palm trees. LOD 1 uses broad highlights, transmitted sunlight and reflected
+paving light on simple geometry. Distant cylinder groves keep their sky renderer.
+Shrubs and grass keep their glow.
+
+Run `pnpm dev:default` and open the [side-by-side view](http://localhost:5173/?optics=ink&camphor=study).
+The detailed camphor is on the left and its original twin is on the right, 6 m away.
+The left tree skips the ink pass’s foliage aura and highlight glow at every detail level. The right tree keeps both effects.
+The [original camphor view](http://localhost:5173/?optics=ink&camphor=original) shows the same spot without the twin. Both links start at the same
+spot and preserve your saved walk. In Auto or LOD 2, walk within 3 m to see full bark relief.
+Bark relief fades to zero by 12 m, where the trunk returns to its original triangle count.
+Surface normals fade to the model normals by 24 m. Leaf lighting continues across LOD 2.
+Look under the canopy to compare the soft light reflected from the paving onto the lower leaves and trunk. The detailed tree estimates this light from the weather and paving colour.
+Move sideways to see per-leaf shadow offsets on the left tree. If the camphor atlas changes,
+update the ten seed points and run `node scripts/camphorOffsets.ts` to rebuild `public/textures/camphorOffsets.png`.
+Orchid and orange share that atlas. Rebuild the banyan offsets with
+`node scripts/leafScatter.ts banyan LeafSet022 --offsets-only`. Palms have modeled fronds.
+
+Blender Cycles references of the game mesh under studio lighting
+
+<img src="examples/camphor-cycles.png" alt="Camphor canopy and trunk" width="300"> <img src="examples/camphor-bark.png" alt="Close view of displaced bark" width="300">
+
+```text
+src/rendering/default/
+├── TreeModels.tsx      LOD 2 species resources
+├── TreeLighting.tsx    LOD 1 crown and trunk lighting
+├── treeBatches.ts      Species grouping and instance selection
+├── camphorStudy.ts     Specimen selection and comparison camera
+├── barkMesh.ts         Lower trunk subdivision
+├── camphorBark.ts      Height displacement and surface normals
+├── camphorLeaves.ts    Transmission, specular light and leaf edges
+├── camphorShadow.ts    Cached shadow atlas per species
+├── treeReceiver.ts     Shadow filtering and paving bounce
+├── leafOffset.ts       Per-leaf view offsets for shadow sampling
+└── habitatGroves.ts    Distant trees in the sky pass
+```
 
 Both Ink versions use `src/rendering/ink/`. Shared gameplay stays in `src/scene/`,
 `src/street/` and `src/physics/`. Keep common changes in a separate commit so they can
 be cherry-picked onto the other branches without bringing along version-specific edits.
 
 Run `pnpm dev` and open [the street](http://localhost:5173/). Look across the canal
-from a footbridge for wind ripples and reflections. Walk up to a flower bed to see
+from a footbridge for wind ripples and reflections. Look down to see gray tiles
+through the water. Walk up to a flower bed to see
 black Marble016, beveled edges and shaded foliage. Nearby stone picks up light from
 visible surfaces. [WebGPU mode](http://localhost:5173/?optics=v2) uses the same
 marble and wave settings with its full-scene lighting passes.
@@ -504,18 +545,41 @@ pnpm dev          # open the printed localhost URL
                   # …/load: the loading screen alone, looping under a pretend load
 ```
 
+Run `pnpm dev` and choose **Express dissatisfaction** near Alexey. The walker
+gestures up and down three times during the recording. When Alexey faints,
+Yudhister says “Oh dear.” Alexey sits up on his own.
+
 To hear the explosion, approach Alexey at the lakeside bench and choose
-“Blast Alexey with a railgun”. The clip starts as “FIRE!” ends. The beam flares
+“Blast with a railgun”. The clip starts as “FIRE!” ends. The beam flares
 and Alexey lifts off 3 seconds later, at 0:08 in the original recording.
-Press **4** again after impact for an immediate repeat, even in midair.
+His flight takes the remaining 7 seconds. After 3.5 seconds he is 60.1 m
+above the bench and 100 m away horizontally. The loop follows the player's
+view with up to 15° of variation either way. He lands back on his seat.
+Press **3** again during the flight for an immediate repeat.
 Each repeat jumps to the hit in the audio and replaces the previous sound.
-Street audio fades to silence over 0.3 seconds for the beam and returns over 0.3 seconds.
+After “FIRE!”, other sounds drop to 0% for the full charge and flight. Each repeat
+keeps them silent until Alexey lands, then they fade back over 0.3 seconds.
 
 ![Pixel art preview of the beam at impact](examples/pixel-beam.png)
 
-When the beam clears, faceted stars rise from the path, from 5 m tall at the player
-to 50 m at Alexey. Step
-sideways to see the trail in depth. A repeat replaces the previous trail.
+At 0:08 in the recording, lift-off and the first glint coincide. The glare sweeps along
+the path, growing from 5 m at the player to 50 m at Alexey’s point of impact.
+The tall glare starts 150 ms later. A repeat replaces the previous trail.
+A five-second wave spreads from the bench. Nearby cranes bank outward and rise
+with their loads before settling back onto their routes.
+
+Run `pnpm dev` and press **3** near the bench to see the white and violet
+cross, rainbow rings and spray of soil. Two upright rings touch the street as they grow.
+Two horizontal rings rise with the center of the glare. The glare, trail, rings, gravel and dust fade together over five seconds from impact. Once the beam clears, the walker backs
+into LOD 1 over 0.85 seconds and looks up to frame the 50 m cross. The route
+aims for 30 m from the bench and can stop closer to avoid obstacles or water.
+WASD, the arrow keys or Space interrupt the move.
+
+In [cosmos.ts](src/chroma/cosmos.ts), set `BLAST_RADII.inner` and `BLAST_RADII.outer`
+in metres. Each pair uses 15 m and 41 m. To recolor all four rings, list one or more
+palette colors or `#rrggbb` strings in `BLAST_RAINBOW` from the inner edge outward. With `pnpm dev` running, save `cosmos.ts` to update the lower-left stripes and ring colors together. Press **3** near the bench to see them on the rings.
+
+![Concept illustration of the violet blast](examples/violet-blast.png)
 
 ![Star rail animation on a plain background](examples/star-rail.gif)
 
@@ -655,8 +719,8 @@ walking-street/
 ├── tests/
 │   ├── recital.test.ts      when the flautist plays and rests, how far he is heard, where he sits
 │   ├── physics.test.ts      walks the real relief: walls, planters, canal, bridges
-│   ├── syncope.test.ts      over, tugged, up within 10 s; only the complaint; answers once up
-│   ├── gesticulation.test.ts one move a phrase in order, still between, up through the line, down after
+│   ├── syncope.test.ts      faint, “Oh dear”, recovery within 10 s; only the complaint; answers once up
+│   ├── gesticulation.test.ts three vertical gestures during the complaint, still between, up through the line, down after
 │   ├── affordances.test.ts  the movement graph has no dead ends; Alexey's gestures on 1–3
 │   ├── guzeyAudience.test.ts nearby gestures, cooldowns and book visibility
 │   ├── dialogue.test.ts     the lakeside talk: sometimes on, turns alternate
@@ -722,6 +786,7 @@ walking-street/
     ├── Readout.tsx          debug readout: position (map, cell, nearest seam), sound model, frame time and draw cost (Walk mode)
     ├── Rehearsal.tsx        the /load page: the Loader alone, a pretend load, reloading to loop
     ├── Reticle.tsx          the + crosshair: draws what affordances.ts offers, takes E or 1–4
+    ├── RainbowPreview.tsx   lower-left stripes from the live rainbow palette
     ├── LiveCaption.tsx      the walker's words to Alexey, a sentence at a time filling the screen, in step with the take
     ├── liveCaption.css      Courier New, green, no background
     ├── affordances.ts       every player action in one place: the movement graph (walk, run, fly, glide, climb, zipline, lotus, game over) and the crosshair choices
@@ -757,6 +822,7 @@ walking-street/
     │   ├── palette.ts           the shared palettes as raw hex (PALETTE, SPRING, SUNSET, PIGMENT …), LUT and PAINTED; imports nothing
     │   ├── environs.ts          sky, buildings, plants, groundcover, water, glazing, pavement, grass
     │   ├── cosmos.ts            the sky dome's paints: space and planets, hinterland, the cylinder's glass end
+    │   ├── useBlastPalette.ts   live colors and radii for the preview and rings
     │   ├── populace.ts          the crowd: complexions, hair, clothes, faces, headwear, guards
     │   ├── protagonists.ts      the named figures (Jensen, the flautist, Guzey, Yudhister …) and what they carry
     │   ├── conveyances.ts       e-scooters, boats, mopeds, the sampan
@@ -825,6 +891,8 @@ walking-street/
     │   ├── cruise.ts            boats on a channel network: along, into side channels, about at dead ends, bow eased round
     │   ├── sightline.ts         what the crosshair rests on across the O'Neill cylinder, and which way that surface faces
     │   ├── firecrackerImpulse.ts the firecrackers' pop times and Alexey's ejection: arc, backflips, landing, sitting up
+    │   ├── craneShockwave.ts     travelling gust that deflects nearby cranes
+    │   ├── railgunImpulse.ts     Alexey’s seven-second flight and return to the bench
     │   ├── horizon.ts           how far the torus street is drawn, and where it starts to fade
     │   ├── vista.ts             how far the painted meadow and sea reach, and where the cylinder's end window stands
     │   ├── index.ts             the one door: what the scene and the page use of physics, re-exported
@@ -859,6 +927,7 @@ walking-street/
     │   │   ├── canalReflection.glsl.ts  ink water reflections and sky fallback
     │   │   ├── celestial.glsl.ts    space: dusk gradient, twinkling stars, nebula band, cel-shaded planets
     │   │   ├── endcap.glsl.ts       O'Neill interior past the city: the wall's meadow and sea, glass ends with the hub star's cross flare
+    │   │   ├── hubFlare.ts          light falloff shared by the window and the star rail
     │   │   ├── hinterland.glsl.ts   painted land beyond the city: a recursive patchwork of fields and sea tiles (the level of detail), beach, islands
     │   │   ├── ink.glsl.ts          outline shader (depth curvature, normal bends), glow from bright paint and foliage
     │   │   ├── ocean.glsl.ts        the painted sea: slate water shaded by a chop that resolves on approach, a great wave, mist
@@ -966,12 +1035,17 @@ walking-street/
     │   ├── Umbra.tsx            v2: soft contact-shadow disc at every tree's foot
     │   ├── Ground.tsx           slab, paving, road and footway ribbons
     │   ├── Guards.tsx           the guards: one cutout each, cigarette and smoke, phone, speech and ♪ bubbles
-    │   ├── gesticulation.ts     the arms' moves: up while speaking, one choreography move a phrase (up-down, left-right, up, up, right, up-right ×2, down), still between
-    │   ├── NarratorArms.tsx     the walker's own forearms and hands, up while they speak to Alexey, a move a phrase
+    │   ├── gesticulation.ts     arm timing for the complaint and shorter lines
+    │   ├── NarratorArms.tsx     the walker's own forearms and hands, up while they speak to Alexey
     │   ├── pulseSprite.ts       pixel art for the charge, beam and sparks
     │   ├── usePulseOverlay.ts   tracks Alexey’s torso on the walker’s screen
-    │   ├── StarRail.tsx         draws the trail after each beam in one instanced mesh
-    │   ├── starCrystal.ts       faceted star geometry and rotation
+    │   ├── blastRetreat.ts      collision-aware pullback and camera framing
+    │   ├── VioletBlast.tsx      ground flare and 50 m cross
+    │   ├── blastLight.ts        white and violet light falloff
+    │   ├── PrismaticRings.tsx   upright and horizontal rainbow rings
+    │   ├── SoilBurst.tsx        airborne soil and dust
+    │   ├── StarRail.tsx         draws the trail at impact in one instanced mesh
+    │   ├── starGlare.ts         the window's halo and thin crossing rays on a shared mesh
     │   ├── starPath.ts          perspective spacing and timing along the trail
     │   ├── Guzey.tsx            the cutout figure with sweater, scarf, coffee and book
     │   ├── Firecrackers.tsx     the string of firecrackers thrown at Alexey: pops, flashes, red shreds
@@ -1003,6 +1077,7 @@ walking-street/
     │   ├── Stock.tsx            shelves and stock in every shack, batched; tier labels
     │   ├── WalkControls.tsx the input half of walking: keys held, key presses and mouse look into the walker; draws nothing
     │   ├── Water.tsx            sunken basins, animated water, coping, bridges
+    │   ├── basinTiles.ts        gray floor tiles aligned with the street paving
     │   ├── waterGrid.ts         indexed water surface with tapered bank edges
     │   ├── Yudhister.tsx        seated cutout with long hair and a lettered textbook
     │   ├── Yudkowsky.tsx        seated cutout in a black hat over cropped hair, coat, beard, sidelocks
@@ -1073,7 +1148,7 @@ walking-street/
         ├── octobotBanter.ts     two octobots chatting: taking turns about every 3 s
         ├── octobotVoice.ts      how each octobot chirp sounds aloud, and its clip
         ├── machinicFlora.ts     where each machine plant stands in each planter
-        ├── syncope.ts           Alexey fainting after the complaint and Yudhister tugging him back up within 10 s
+        ├── syncope.ts           Alexey fainting after the complaint and recovering within 10 s
         ├── guzeyAudience.ts     Alexey on his seat under the crosshair: greet him, tell him off, or take his book; his answer
         ├── hand.ts              the 8-slot hotbar: which kinds fit, which slot is in hand
         ├── intervals.ts         span sets and polygon scanlines

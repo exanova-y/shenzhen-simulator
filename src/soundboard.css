@@ -1,10 +1,7 @@
-/* The sound panels, bottom left above the song credit (.credit, bottom 30px): the echo map
+/* The sound panels, bottom left above the song credit (.credit): the echo map
  * (Echogram.tsx), and beside it the spectrogram over the waveform. White on a pale wash of
  * the help's indigo (--help-accent, help.css); no frames, no text. */
 .soundboard {
-  position: fixed;
-  bottom: 64px;
-  left: 16px;
   display: flex;
   align-items: flex-end;
   gap: 8px;

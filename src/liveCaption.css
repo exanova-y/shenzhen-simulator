@@ -19,7 +19,7 @@
   font-weight: 700;
   line-height: 1.05;
   overflow-wrap: anywhere;
-  color: #39ff14; /* terminal green, to go with the Courier */
+  /* Colour: CHROMA.bubble.caption (chroma/protagonists.ts), set inline by LiveCaption.tsx. */
   /* No box behind the words: an outline of shadow keeps them legible on a bright sky. */
   text-shadow:
     0 0 4px rgb(0 0 0 / 0.95),

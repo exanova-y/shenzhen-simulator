@@ -1,7 +1,6 @@
-import { RAILGUN } from '../physics/railgunImpulse.ts'
+import type { RailgunBlast } from '../gameState.ts'
 
-const FADE = 0.3 // seconds on each side
-const LEVEL = 0 // linear gain for the rest of the street
+const FADE = 0.3
 
 interface StreetBus {
   context: { currentTime: number }
@@ -13,19 +12,19 @@ interface StreetBus {
   }
 }
 
-/** The first blast has a charge to fade under. Instant repeats start from the current level. */
-export function duckForBeam(street: StreetBus, lead: number, offset: number) {
+/** Keep the opening line clear. Repeats skip straight to the hit. */
+export function duckForBeam(street: StreetBus, blast: RailgunBlast) {
   const gain = street.gain
   const now = street.context.currentTime
-  const hit = now + lead + (RAILGUN.charge - offset)
-  const start = Math.max(now, hit - FADE)
-  const end = Math.max(start + FADE, hit + RAILGUN.beam)
-  // A repeat can interrupt either ramp. Capture its level before removing the old endpoints.
+  const start = now + blast.lead
+  const end = start + blast.duration
   const current = gain.value
   gain.cancelScheduledValues(now)
-  gain.setValueAtTime(current, now)
-  if (start > now) gain.setValueAtTime(current, start)
-  gain.linearRampToValueAtTime(LEVEL, start + FADE)
-  if (end > start + FADE) gain.setValueAtTime(LEVEL, end)
+  if (blast.lead > 0) {
+    gain.setValueAtTime(current, Math.max(now, start - 0.01))
+    gain.linearRampToValueAtTime(blast.streetLevel, start)
+  } else gain.setValueAtTime(blast.streetLevel, now)
+  gain.setValueAtTime(blast.streetLevel, end)
   gain.linearRampToValueAtTime(1, end + FADE)
+  return end
 }

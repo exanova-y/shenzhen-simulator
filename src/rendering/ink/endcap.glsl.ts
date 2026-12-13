@@ -4,8 +4,8 @@
 // (chroma/cosmos.ts). Needs celestial(), hinterland(), mallAxis, tubeRadius.
 import { VISTA } from '../../physics/vista.ts'
 
-// The hub star's flare, as fall-off rates per radian from its centre: a hard core, a wide halo, and
-// a cross of two thin beams, the level one reaching further than the upright one.
+import { FLARE } from './hubFlare.ts'
+
 // The photograph seen through each end window (public/textures/sky/pismis24.jpg): its width over
 // its height. The window's disc is fitted to the photograph's width, so it fills the glass edge to
 // edge and loses only the top and bottom of the picture.
@@ -20,7 +20,6 @@ const LAP = 6
 // Metres the star hangs below the window's centre: low enough that its glare sits under the
 // nebula's bright cluster rather than on it, and nearer the eye line looking down the mall.
 const STAR_DROP = 30
-const FLARE = { core: 70, halo: 8, thin: 260, level: 4.5, upright: 7 }
 
 export const endcap = /* glsl */ `
   uniform sampler2D nebulaImage;
@@ -43,9 +42,9 @@ export const endcap = /* glsl */ `
     // angle from the star, so the beams cross the whole view and not just the window.
     vec3 hubward = normalize(vec3(mallAxis.x * sign(along), (-o.y - ${STAR_DROP}.0) / ${VISTA.endcap}.0, mallAxis.y * sign(along)));
     vec2 off = vec2(dot(d.xz, vec2(-mallAxis.y, mallAxis.x)), d.y - hubward.y) * step(0.0, dot(d, hubward));
-    float flare = exp(-${FLARE.core}.0 * length(off)) + 0.3 * exp(-${FLARE.halo}.0 * length(off))
-                + 0.8 * exp(-${FLARE.thin}.0 * abs(off.y) - ${FLARE.level} * abs(off.x))
-                + 0.8 * exp(-${FLARE.thin}.0 * abs(off.x) - ${FLARE.upright}.0 * abs(off.y));
+    float flare = exp(-${FLARE.core}.0 * length(off)) + ${FLARE.haloGain} * exp(-${FLARE.halo}.0 * length(off))
+                + ${FLARE.rayGain} * exp(-${FLARE.thin}.0 * abs(off.y) - ${FLARE.level} * abs(off.x))
+                + ${FLARE.rayGain} * exp(-${FLARE.thin}.0 * abs(off.x) - ${FLARE.upright}.0 * abs(off.y));
     vec3 spill = hub * flare * step(0.0, dot(d, hubward));
 
     if (abs(s) < ${VISTA.endcap}.0) {

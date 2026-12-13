@@ -123,6 +123,7 @@ export function flight(
   roosts: Vec3[],
   pass: Vec3 | null = null,
   approaches: Approach[] = [],
+  displace?: (at: Vec3, ahead: number) => Vec3,
 ): Flight {
   const { period, cranes } = FERRY
   const local = t - crane * step()
@@ -143,8 +144,13 @@ export function flight(
   const out = [home, ...(pass ? [pass] : []), ...final, top]
   const calm = out.slice(1).map((_, k) => k >= out.length - 1 - final.length)
   const [points, legs] = laden ? [out, calm] : [[...out].reverse(), [...calm].reverse()]
-  const at = route(points, u, n, legs)
-  const ahead = route(points, Math.min(u + 0.002, 1), n, legs)
+  // Sample the disturbed path twice so the bird banks with the wave.
+  const sample = (v: number) => {
+    const p = route(points, v, n, legs)
+    return displace ? displace(p, ((v - u) * period) / 2) : p
+  }
+  const at = sample(u)
+  const ahead = sample(Math.min(u + 0.002, 1))
   const heading: Vec3 = [ahead[0] - at[0], ahead[1] - at[1], ahead[2] - at[2]]
   return { at, heading, laden, hall }
 }

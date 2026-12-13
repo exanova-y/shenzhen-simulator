@@ -62,7 +62,7 @@ const base = NodeMaterial.prototype.setupEnvironment
 // Dev: __reflection in the console holds every live uniform of agent 2's
 // surfaces (sky reflectance, ripples, shop light, leaf transmission).
 export const tuning: Record<string, unknown> = { reflectance: REFLECTANCE }
-if (import.meta.env.DEV) Object.assign(globalThis, { __reflection: tuning })
+if (import.meta.env?.DEV) Object.assign(globalThis, { __reflection: tuning })
 
 /** Makes a material's sky reflection full-strength (see Specular). Returns it for chaining. */
 export function mirror<T extends MeshStandardNodeMaterial>(material: T): T {

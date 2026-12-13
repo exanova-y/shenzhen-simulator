@@ -17,14 +17,18 @@ import { CHROMA } from '../chroma/gamut.ts'
  * The same flag for a solid part of a plant (trunk, bark, a far-off ball crown): drawn into the
  * normal buffer as foliage, so the whole plant goes without ink lines, not only its leaves.
  */
-export const unlined: Material = new MeshBasicMaterial({ blending: NoBlending, toneMapped: false })
-unlined.onBeforeCompile = (shader) => {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    '#include <dithering_fragment>',
-    'gl_FragColor = vec4(0.5, 0.5, 1.0, 0.0);',
-  )
+export function unlinedMaterial(): Material {
+  const unlined = new MeshBasicMaterial({ blending: NoBlending, toneMapped: false })
+  unlined.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <dithering_fragment>',
+      'gl_FragColor = vec4(0.5, 0.5, 1.0, 0.0);',
+    )
+  }
+  unlined.customProgramCacheKey = () => 'unlined'
+  return unlined
 }
-unlined.customProgramCacheKey = () => 'unlined'
+export const unlined = unlinedMaterial()
 
 export function leafNormals(map: Texture): Material {
   const material = new MeshBasicMaterial({
@@ -47,10 +51,13 @@ export function leafNormals(map: Texture): Material {
 
 /** One mesh of a model, ready to be instanced. */
 export interface Part {
+  sourceName?: string
   geometry: BufferGeometry
   material: Material
   /** stands in for `material` in the ink pass's normal buffer */
   ink?: Material
+  /** Keep displaced silhouettes and leaf cutouts in the shadow pass. */
+  depth?: Material
   /** takes the geometry into the unit frame: on the origin, 1 tall, z up */
   matrix: Matrix4
 }
@@ -94,6 +101,7 @@ export function prepare(source: Object3D, { bloom, redLeaves, leaf, bark }: Flor
       )
     }
     parts.push({
+      sourceName: original.name,
       geometry: mesh.geometry,
       material: repainted.get(original)!,
       ink: cutout && original.map && !V2 ? leafNormals(original.map) : undefined,

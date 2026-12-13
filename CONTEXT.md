@@ -1,5 +1,26 @@
 # Context
 
+## Instanced street trees
+
+- Initial state — One camphor near Alexey had its own detailed materials and local shadow map.
+- Goal state — Keep the same lighting across the default street at LOD 2 and adapt it to the simple LOD 1 geometry.
+- Obstacle — Instances have different rotations and change order as the walker moves. A stable index keeps each tree aligned with its shadow tile. Vertical sunlight in the cylinder lets all instances of one species share the same tile.
+- Scale — 66 trees across five species. Five cached 1024² maps in cylinder mode. Flat and torus views use 384² tiles per tree. Dense bark is limited to 12 m.
+
+## Camphor leaf offsets
+
+- Initial state — One planar card shared a shadow bias across ten leaves.
+- Goal state — Break up streaks crossing separate leaves as the viewer moves.
+- Obstacle — The shadow map stays cached. Project the view offset into its coordinates at shading time, keeping the visible mesh and shadow caster aligned.
+- Scale — One extra texture lookup per shaded camphor leaf fragment, with 1.9–14 cm of virtual depth.
+
+## Lakeside camphor
+
+- Initial state — Every camphor shared the same instanced model and toon shading.
+- Goal state — Compare close bark relief and leaf lighting at one tree beside Alexey.
+- Obstacle — WebGL2 lacks the geometry shader used in [GPU Gems 3 chapter 4](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-4-next-generation-speedtree-rendering). Subdivide the lower trunk once and displace its vertices in the shader. Ordered leaf coverage keeps the single-sample ink pass aligned with the colour pass.
+- Scale — One 9 m tree, 18,810 bark vertices and a cached 1024 × 1024 shadow map. Measure browser frame time before expanding the experiment.
+
 ## Version branches
 
 - Initial state — One scene chose materials, lighting and both postprocessing pipelines inline.

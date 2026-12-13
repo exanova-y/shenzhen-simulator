@@ -118,8 +118,8 @@ function circle([cx, cy]: Point, radius: number): Point[] {
  * Flooded (ink-v2), the whole slab is water as deep as the canal, so the walker wades
  * wherever there is no deck, planter or building to stand on.
  */
-export function relief(street: Street, flooded = false): Solid[] {
-  const { water, beds, plants } = WORLD
+export function relief(street: Street, flooded = false, plants = WORLD.plants): Solid[] {
+  const { water, beds } = WORLD
   // Flooded, the planters and shrubs are gone and the trees stand in the water.
   const planting = flooded ? { beds: [], plants: mangroves(plants) } : { beds, plants }
   const solids: Solid[] = []

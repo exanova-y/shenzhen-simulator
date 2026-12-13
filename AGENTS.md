@@ -1,5 +1,23 @@
 ## Huaqiangbei simulator
 
+## Renderer branches and worktrees
+
+Keep each renderer in its own local Git worktree. Run `git worktree list` and
+`git branch --show-current` before editing. Open the matching directory for the requested version.
+
+| Renderer | Branch | Local directory | Renderer code |
+| --- | --- | --- | --- |
+| Default (paved Ink) | `version/default` | `walking-street` | `src/rendering/default/` |
+| Photoreal (WebGPU) | `version/photoreal` | `walking-street-photoreal` | `src/rendering/photoreal/` |
+| Ink-v2 (flooded) | `version/ink-v2` | `walking-street-ink-v2` | `src/rendering/ink-v2/` |
+
+- Run `pnpm dev` from the selected worktree. Vite reads the branch at startup.
+  Explicit Vite modes, `?optics=` and the tab's saved choice can override the renderer without changing branches.
+- Keep renderer-specific edits in the matching worktree. Default and Ink-v2 share
+  `src/rendering/ink/`. Review shared changes separately and test each affected version.
+- Preserve other worktrees' pending edits. Avoid switching a dirty checkout or merging
+  a whole renderer branch to transfer a shared fix. Use a focused patch or an authorized cherry-pick.
+
 ## systems thinking
 Systems thinking
 First, reduce complexity by minimizing these three variables:

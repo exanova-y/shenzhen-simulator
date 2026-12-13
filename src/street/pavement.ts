@@ -56,17 +56,24 @@ function darkAt(along: number): Span[] {
   return merge(inBlock ? [...bands, [-CROSSING.reach, CROSSING.reach]] : bands)
 }
 
+export function pavingFrame(street: Street) {
+  const axis = street.paths.find((path) => path.kind === 'axis')
+  if (!axis) return null
+  const origin = axis.line[0]
+  const end = axis.line.at(-1)!
+  const angle = Math.atan2(end[1] - origin[1], end[0] - origin[0])
+  return { origin, angle }
+}
+
 /**
  * Every stone of the paving, cut to the paving outlines and around the water.
  * Courses are laid in a straight frame along the mall's axis (it bends by
  * under a degree), so the bond is unbroken from end to end.
  */
 export function tessellate(street: Street): Tessellation {
-  const axis = street.paths.find((path) => path.kind === 'axis')
-  if (!axis) return { tiles: [], angle: 0, origin: [0, 0] }
-  const origin = axis.line[0]
-  const end = axis.line.at(-1)!
-  const angle = Math.atan2(end[1] - origin[1], end[0] - origin[0])
+  const frame = pavingFrame(street)
+  if (!frame) return { tiles: [], angle: 0, origin: [0, 0] }
+  const { origin, angle } = frame
   const u: Point = [Math.cos(angle), Math.sin(angle)]
   const local = ([x, y]: Point): Point => {
     const dx = x - origin[0]

@@ -1,7 +1,8 @@
 import type { RefObject } from 'react'
-import type { InstancedMesh } from 'three'
+import type { InstancedMesh, Material } from 'three'
 import type { Species } from '../../street/species.ts'
 import { habitatTree } from './habitatTree.ts'
+import { TreeLighting } from './TreeLighting.tsx'
 import { unlined } from '../../scene/models.ts'
 
 // Stand owns the instance count so the simple crown and its LOD 2 replacement
@@ -12,20 +13,22 @@ const variants = speciesOrder.map((_, i) => habitatTree(i))
 interface Props {
   species: Species
   count: number
+  ink?: Material
+  lit?: boolean
   batch: RefObject<InstancedMesh | null>
 }
 
-export function HabitatTrees({ species, count, batch }: Props) {
+export function HabitatTrees({ species, count, batch, lit = false, ink = unlined }: Props) {
   const geometry = variants[speciesOrder.indexOf(species)] ?? variants[0]
   return (
     <instancedMesh
       ref={batch}
       args={[geometry, undefined, count]}
-      userData={{ inkMaterial: unlined }}
+      userData={{ inkMaterial: ink }}
       castShadow
       receiveShadow
     >
-      <meshStandardMaterial vertexColors flatShading roughness={0.85} />
+      {lit ? <TreeLighting /> : <meshStandardMaterial vertexColors flatShading roughness={0.85} />}
     </instancedMesh>
   )
 }

@@ -103,12 +103,16 @@ function choices(): Choice[] {
       ...(retort.remarkable ? [{ label: `“${REMARK}”`, act: () => void retort.speak() }] : []),
       take('Steal their phone', { phone: 1 }, () => void retort.snatch()),
     ]
+  // The firecrackers ("Happy New Year!") are withheld from the menu; the audience still models them.
   const alexey = () =>
-    (audience.menu.split(',') as Gesture[]).map((gesture) => ({
-      key: gesture === 'railgun' ? 'Digit4' : undefined,
-      label: GESTURES[gesture].label,
-      act: () => void audience.act(gesture),
-    }))
+    (audience.menu.split(',') as Gesture[])
+      .filter((gesture) => gesture !== 'firecrackers')
+      .map((gesture) => ({
+        // Its own key even when it is the lone choice, so repeat shots stay under one finger.
+        key: gesture === 'railgun' ? 'Digit3' : undefined,
+        label: GESTURES[gesture].label,
+        act: () => void audience.act(gesture),
+      }))
   // Alexey aimed at comes before Jensen and the counter; merely in view, after them.
   if (audience.aimed && audience.menu !== '') return alexey()
   if (canSteal) return [take('Steal Jensen’s GPU', { gpu: 1 }, () => void custody.steal())]

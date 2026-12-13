@@ -23,7 +23,7 @@ function voiceFor(lang: string): SpeechSynthesisVoice | null {
 }
 
 export function shout(text: string, distance: number, pitch = PITCH, level = 1): void {
-  if (typeof speechSynthesis === 'undefined') return
+  if (level === 0 || typeof speechSynthesis === 'undefined') return
   // Han characters say Mandarin; anything else ("my bad") is English.
   const lang = /[㐀-鿿]/.test(text) ? 'zh' : 'en'
   const line = new SpeechSynthesisUtterance(text)

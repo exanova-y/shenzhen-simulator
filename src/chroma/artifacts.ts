@@ -1,3 +1,4 @@
+import { EASTERN, SPRING } from './palette.ts'
 // Props, salvage, shop stock and fittings.
 // Shared colours by name from palette.ts, the rest as #rrggbb; gathered into CHROMA by gamut.ts.
 export const ARTIFACTS = {
@@ -11,14 +12,14 @@ export const ARTIFACTS = {
     umber: '#975e4a',
     skin: '#e9bca1',
     light: '#ffe2c6',
-    edge: '#2159fa',
-    blue: '#328fff',
-    ice: '#74ceff',
-    mist: '#c5f3ff',
-    core: '#ffffff',
-    halo: '#22ebff',
-    violet: '#8050ff',
-    pearl: '#fff6ce',
+    edge: SPRING.Violet,
+    blue: EASTERN.violet,
+    ice: EASTERN.lavender,
+    mist: SPRING.coconut,
+    core: EASTERN.rice,
+    halo: EASTERN.periwinkle,
+    violet: EASTERN.violet,
+    pearl: EASTERN.rice,
   },
   salvage: {
     // Canvas faces of the rooftop salvage shacks: tin, scrap circuit boards, a dead CRT, floor

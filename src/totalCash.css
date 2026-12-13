@@ -3,11 +3,7 @@
   display: inline-block;
 }
 
-.wallet small {
-  opacity: 0.7;
-}
-
-/* A sale: the figure swells and settles back, white throughout. */
+/* A sale makes the figure swell and settle back. */
 .wallet strong.gained {
   animation: gained 900ms ease-out;
 }

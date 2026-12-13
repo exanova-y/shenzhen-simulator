@@ -80,5 +80,7 @@ test('the conversation menu clears beyond the people LOD 2 radius', () => {
   alexey.survey(seat, east, 0, true)
   assert.ok(alexey.offered.length)
   alexey.survey([0, 6, 0], east, 1, true)
+  assert.ok(alexey.offered.length)
+  alexey.survey([0, 8.01, 0], east, 2, true)
   assert.deepEqual(alexey.offered, [])
 })

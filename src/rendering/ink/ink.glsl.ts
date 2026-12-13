@@ -1,5 +1,6 @@
 // Full-screen shader that traces ink lines over the painted scene.
 
+import { NO_GLOW } from './foliageGlow.ts'
 import { canalReflection } from './canalReflection.glsl.ts'
 import { planterLight } from './planterLight.glsl.ts'
 
@@ -23,6 +24,10 @@ export const fragment = /* glsl */ `
   uniform vec2 hazeRange; // metres where the fade begins and is complete; (0, 0) for none
   uniform vec3 aura;      // the light foliage gives off
   varying vec2 vUv;
+
+  bool skipsGlow(float tag) {
+    return abs(tag - ${NO_GLOW}) < 0.005;
+  }
 
   float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -91,16 +96,25 @@ export const fragment = /* glsl */ `
     // plants stand in a faint aura of their own, the garden being the habitat's other lamp.
     // Twelve taps on a sunflower spiral about 16 strokes wide: a blur soft enough to read as
     // glow, cheap enough to run at 2× resolution. Laid over the ink, so lines soften inside it.
-    vec3 bleed = vec3(0.0);
-    float verdure = 0.0;
-    for (int i = 0; i < 12; i++) {
-      float turn = float(i) * 2.399963;
-      vec2 at = vUv + vec2(cos(turn), sin(turn)) * sqrt((float(i) + 0.5) / 12.0) * texel * stroke * 16.0;
-      vec3 tap = texture2D(tColor, at).rgb;
-      bleed += tap * smoothstep(0.7, 1.0, max(tap.r, max(tap.g, tap.b)));
-      verdure += 1.0 - step(0.1, texture2D(tNormal, at).a);
+    if (!skipsGlow(surface.a)) {
+      vec3 bleed = vec3(0.0);
+      float verdure = 0.0;
+      for (int i = 0; i < 12; i++) {
+        float turn = float(i) * 2.399963;
+        vec2 at = vUv + vec2(cos(turn), sin(turn)) * sqrt((float(i) + 0.5) / 12.0) * texel * stroke * 16.0;
+        float tag = textureLod(tNormal, at, 0.0).a;
+        // Preserve filtered aura edges elsewhere. Only fractional tags could
+        // contain the opt-out. Confirm the exact texel to avoid false matches.
+        if (tag > 0.0 && tag < 1.0) {
+          ivec2 coord = ivec2(clamp(at * resolution, vec2(0.0), resolution - 1.0));
+          if (skipsGlow(texelFetch(tNormal, coord, 0).a)) continue;
+        }
+        vec3 tap = textureLod(tColor, at, 0.0).rgb;
+        bleed += tap * smoothstep(0.7, 1.0, max(tap.r, max(tap.g, tap.b)));
+        verdure += 1.0 - step(0.1, tag);
+      }
+      color += 0.45 * bleed / 12.0 + 0.16 * aura * verdure / 12.0;
     }
-    color += 0.45 * bleed / 12.0 + 0.16 * aura * verdure / 12.0;
 
     // Distance haze, over paint and ink alike: a fade into the sky behind, so
     // that where things stop being drawn there is no edge to see. Measured to

@@ -1,4 +1,11 @@
-import { DataTexture, DoubleSide, MeshToonMaterial, NearestFilter, RedFormat } from 'three'
+import {
+  DataTexture,
+  DoubleSide,
+  FrontSide,
+  MeshToonMaterial,
+  NearestFilter,
+  RedFormat,
+} from 'three'
 import type { Texture } from 'three'
 import { TUNING } from './tuning.ts'
 
@@ -29,7 +36,7 @@ export function toon(
     // Leaf cards are cut out rather than blended so they write depth, which
     // both sorts them correctly and lets the ink pass see their edges.
     alphaTest: cutout ? TUNING.southPark.alphaTest : 0,
-    side: cutout ? DoubleSide : undefined,
+    side: cutout ? DoubleSide : FrontSide,
   })
   if (swapRedGreen) {
     // A tint can only darken channels, so it cannot turn autumn-red leaves

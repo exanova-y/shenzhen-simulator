@@ -79,13 +79,13 @@ export const YUDHISTER = { faint: 'Oh dear.' }
 /** What the walker can do to Alexey at the crosshair, and what he says back to each. */
 export const ALEXEY = {
   greet: {
-    label: 'Greet Alexey',
+    label: 'Greet',
     speech: 'hey!',
     answers: ['Hey! Sit down, we are arguing about science.', 'Hey.', 'Oh hello. Nice day for it.'],
   },
   complain: {
     label: 'Express dissatisfaction',
-    speech: `Alexey, I\'m a big fan of your work and have extensively commented on your documents. It was not a light decision to honour you in a civ 7 poster! However, I find the lack of words in our in-person conversation extremely unsettling. I have spent considerable time contemplating the possible origins of this discrepancy. Is it a limitation of the communication medium? Are the human vocal folds insufficiently expressive for the transmission of ideas? Have I unknowingly violated some ordinary convention of interpersonal diplomacy? I would not ordinarily raise such a concern, were it not for the increasingly absurd asymmetry between my extensive familiarity with your written intellectual output and the seventeen syllables we have exchanged in the technomaterial universe. I wish to inquire, with the utmost respect for your intellectual autonomy and any existing constraints on your synthesis of phonemes whether there exists a conceivable future in which we might have a conversation.`,
+    speech: `Alexey, I'm a big fan of your work and have extensively commented on your documents. It was not a light decision to honour you in a civ 7 poster! However, I find the lack of words in our in-person conversation extremely unsettling. I have spent considerable time contemplating the possible origins of this discrepancy. Is it a limitation of the communication medium? Are the human vocal folds insufficiently expressive for the transmission of ideas? Have I unknowingly violated some ordinary convention of interpersonal diplomacy? I would not ordinarily raise such a concern, were it not for the increasingly absurd asymmetry between my extensive familiarity with your written intellectual output and the seventeen syllables we have exchanged in the technomaterial universe. I wish to inquire, with the utmost respect for your intellectual autonomy and any existing constraints on your synthesis of phonemes whether there exists a conceivable future in which we might have a conversation.`,
     answers: ['...', 'all my thoughts are on my website.'],
   },
   firecrackers: {
@@ -94,7 +94,7 @@ export const ALEXEY = {
     answers: ['...', 'Happy New Year. I have written about fireworks.', 'That was not in the FAQ.'],
   },
   railgun: {
-    label: 'Blast Alexey with a railgun',
+    label: 'Blast with a railgun',
     speech: 'FIRE!',
     answers: ['...', 'Ow. That is in the FAQ on my website.', 'I have written about railguns. Please read it first.'],
   },

@@ -4,13 +4,13 @@ import { V2 } from '../rendering/regime.ts'
 import { useEffect, useMemo } from 'react'
 import { BufferAttribute, BufferGeometry, ExtrudeGeometry } from 'three'
 import type { Bridge } from '../street/water.ts'
-import { WATER_DEPTH } from '../street/water.ts'
+import { WATER_DEPTH, WATER_LEVEL } from '../street/water.ts'
 import type { Water as WaterBodies } from '../street/water.ts'
 import type { Point } from '../street/types.ts'
 import { metredBox, toRibbon, toShape } from './geometry.ts'
 import { Paint } from '../rendering/Paint.tsx'
 import { Guzey } from './Guzey.tsx'
-import { PIGMENT } from '../chroma/palette.ts'
+import { PIGMENT, SPRING } from '../chroma/palette.ts'
 import { CHROMA } from '../chroma/gamut.ts'
 import { Sampan } from './Sampan.tsx'
 import { harbour } from './ferry.ts'
@@ -20,7 +20,6 @@ import { Yudkowsky } from './Yudkowsky.tsx'
 import { waterGrid } from './waterGrid.ts'
 
 const NO_HOLES: Point[][] = []
-const SURFACE = -0.25 // water level below the paving, metres
 const COPING_TOP = 0.1 // metres above the paving
 // Who takes the seats on the lake's edge, in order.
 const SITTERS = [
@@ -41,7 +40,8 @@ function uncapped(geometry: BufferGeometry): BufferGeometry {
   const kept: number[] = []
   for (let i = 0; i < position.count; i += 3) {
     const lid = [i, i + 1, i + 2].every((v) => Math.abs(position.getZ(v)) < 1e-6)
-    if (!lid) kept.push(i, i + 1, i + 2)
+    const floor = [i, i + 1, i + 2].every((v) => Math.abs(position.getZ(v) + WATER_DEPTH) < 1e-6)
+    if (!lid && !floor) kept.push(i, i + 1, i + 2)
   }
   const result = new BufferGeometry()
   for (const [name, attribute] of Object.entries(geometry.attributes)) {
@@ -73,8 +73,18 @@ export function Basin({ outline, holes = NO_HOLES }: { outline: Point[]; holes?:
       <mesh geometry={walls} receiveShadow>
         <Paint color={PIGMENT.granite} surface="concrete" />
       </mesh>
+      {/* Reuse the gridded footprint so the bed follows the torus without long cap triangles. */}
       <mesh
-        position-z={SURFACE}
+        geometry={surface}
+        position-z={-WATER_DEPTH}
+        receiveShadow
+        userData={{ waterGrid: true }}
+      >
+        {/* No paving down here: plain sandstone under the water's own colour. */}
+        <Paint color={SPRING.barkBrown} />
+      </mesh>
+      <mesh
+        position-z={WATER_LEVEL}
         receiveShadow
         geometry={surface}
         userData={{ waterGrid: true, inkMaterial: V2 ? undefined : canalNormals }}

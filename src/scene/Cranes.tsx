@@ -11,6 +11,8 @@ import {
 } from 'three'
 import type { Group, Mesh } from 'three'
 import { FERRY, flight, roosts, type Approach, type Vec3 } from '../physics/sinusoidalFerry.ts'
+import { craneShockwave } from '../physics/craneShockwave.ts'
+import { audience } from '../street/guzeyAudience.ts'
 import type { Cell } from '../physics/index.ts'
 import { HALL, type Hall } from '../street/dataCentres.ts'
 import { billboard } from './bentBillboard.ts'
@@ -86,18 +88,21 @@ export function Cranes({ halls, cell }: { halls: Hall[]; cell: Cell }) {
   const [beak, tail, toward] = useMemo(() => [new Vector3(), new Vector3(), new Vector3()], [])
   // m from each load's hanging line to its furthest side, measured once it is built.
   const girths = useRef<number[]>([])
-  const headings = useMemo(() => Array.from({ length: FERRY.cranes }, (): Vec3 => [1, 0, 0]), [])
+  const headings = useRef(Array.from({ length: FERRY.cranes }, (): Vec3 => [1, 0, 0]))
   useFrame(({ clock, camera }) => {
+    const age = audience.beamTime(clock.elapsedTime)
+    const wave =
+      age === null || !audience.feet ? undefined : craneShockwave(audience.feet, age, cell)
     for (let i = 0; i < FERRY.cranes; i++) {
-      const f = flight(i, clock.elapsedTime, tops, perches, PASS, approaches)
+      const f = flight(i, clock.elapsedTime, tops, perches, PASS, approaches, wave)
       // At a leg's very end the path stops, and lowering onto a roof it points straight down: keep
       // the last heading across the ground rather than none, so the bird stays level, facing on.
-      if (Math.hypot(f.heading[0], f.heading[1]) > 1e-6) headings[i] = f.heading
+      if (Math.hypot(f.heading[0], f.heading[1]) > 1e-6) headings.current[i] = f.heading
       const look = looks[i % looks.length]
       const bird = birds.current[i]
       if (bird) {
         const size = { ...look, height: look.width * look.aspect, bank: BANK }
-        const way = billboard(bird.matrix, camera, f.at, headings[i], size)
+        const way = billboard(bird.matrix, camera, f.at, headings.current[i], size)
         bird.matrixWorldNeedsUpdate = true
         // The picture's normal, turned to the viewer (billboard flips it with the picture).
         const flip = way > 0 === look.facesLeft ? -1 : 1
@@ -106,7 +111,7 @@ export function Cranes({ halls, cell }: { halls: Hall[]; cell: Cell }) {
         beak.set(look.beak[0], look.beak[1], 0).applyMatrix4(bird.matrix)
         tail.set(look.tail[0], look.tail[1], 0).applyMatrix4(bird.matrix)
       }
-      rigs.current[i]?.fly(tail.toArray() as Vec3, headings[i], clock.elapsedTime + i)
+      rigs.current[i]?.fly(tail.toArray() as Vec3, headings.current[i], clock.elapsedTime + i)
       const load = loads.current[i]
       if (!load) continue
       load.visible = f.laden

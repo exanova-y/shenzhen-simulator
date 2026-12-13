@@ -1,18 +1,26 @@
 // The narrator's gestures while speaking to Alexey: run with `npx tsx --test`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { CHOREOGRAPHY, gestures, LENGTH, pose, RISE } from '../src/scene/gesticulation.ts'
+import { gestures, LENGTH, pose, RISE } from '../src/scene/gesticulation.ts'
 import { ALEXEY } from '../src/speeches.ts'
 import { saying } from '../src/street/guzeyAudience.ts'
-import { phrasing } from '../src/street/timeline.ts'
 
 const line = ALEXEY.complain.speech
 const seconds = saying(line)
 const runs = gestures(line, seconds)
 
-test('one move a phrase, in the choreography’s order, round again after the last', () => {
-  assert.equal(runs.length, phrasing(line, seconds).length)
-  runs.forEach(({ move }, k) => assert.equal(move, CHOREOGRAPHY[k % CHOREOGRAPHY.length]))
+test('the complaint has one vertical gesture in each third of the recording', () => {
+  assert.equal(runs.length, 3)
+  runs.forEach(({ start, move }, i) => {
+    assert.equal(move, 'up-down')
+    assert.ok(start >= (i * seconds) / 3)
+    assert.ok(start + LENGTH[move] <= ((i + 1) * seconds) / 3)
+    const raised = pose(runs, seconds, start + LENGTH[move] * 0.25)
+    const lowered = pose(runs, seconds, start + LENGTH[move] * 0.75)
+    assert.ok(raised.high > 0 && lowered.high < 0)
+    assert.equal(raised.right, 0)
+    assert.equal(lowered.right, 0)
+  })
 })
 
 test('the arms stay up through the line and the hands rest still between moves', () => {
@@ -23,12 +31,6 @@ test('the arms stay up through the line and the hands rest still between moves',
   assert.equal(pose(runs, seconds, -1).up, 0)
   assert.equal(pose(runs, seconds, RISE).up, 1)
   assert.equal(pose(runs, seconds, seconds + 5).up, 0, 'down once done')
-})
-
-test('left-right goes left first; up-right goes up and right', () => {
-  const at = (k: number, u: number) => pose(runs, seconds, runs[k].start + u * LENGTH[runs[k].move])
-  assert.ok(at(1, 0.25).right < 0 && at(1, 0.75).right > 0)
-  assert.ok(at(5, 0.5).right > 0 && at(5, 0.5).high > 0)
 })
 
 test('a short line keeps the arms up until its one move is done', () => {

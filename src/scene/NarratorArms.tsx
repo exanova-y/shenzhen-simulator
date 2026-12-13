@@ -29,7 +29,7 @@ function wrist(side: -1 | 1, pose: Pose, out: Vector3): Vector3 {
 
 /**
  * The walker's own forearms and hands, up in front of the eye while they say
- * their piece to Alexey: one move a phrase, still between (gesticulation.ts),
+ * their piece to Alexey: still between gestures (gesticulation.ts),
  * out of sight otherwise. Follows the camera every frame; the walker has no other body.
  */
 export function NarratorArms() {

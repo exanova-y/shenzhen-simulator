@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { studyView } from './rendering/default/camphorStudy.ts'
 import { FLOODED, V2, switchOptics } from './rendering/regime.ts'
 import { Rheostat } from './rendering/Rheostat.tsx'
 import { ShaderGraph } from './rendering/ShaderGraph.tsx'
@@ -7,6 +8,7 @@ import { IrresponsibilityScore, Notice } from './IrresponsibilityScore.tsx'
 import { LotusPrompt } from './LotusPrompt.tsx'
 import { Reticle } from './Reticle.tsx'
 import { LiveCaption } from './LiveCaption.tsx'
+import { RainbowPreview } from './RainbowPreview.tsx'
 import { Credit } from './MusicSource.tsx'
 import { Soundboard } from './Soundboard.tsx'
 import { Help } from './Help.tsx'
@@ -27,7 +29,9 @@ export default function App() {
   const linked = useLinked()
   // Walking unless the overview was the last view chosen (developer mode) or #overview is asked for.
   const [walk, setWalk] = useState(
-    () => window.location.hash !== '#overview' && localStorage.getItem('view') !== 'overview',
+    () =>
+      !!studyView ||
+      (window.location.hash !== '#overview' && localStorage.getItem('view') !== 'overview'),
   )
   const [detail, setDetail] = useState<Detail>('auto')
   const [weather, setWeather] = useState<Weather>('clear')
@@ -52,7 +56,7 @@ export default function App() {
     localStorage.setItem('help', hudShown ? 'open' : 'closed')
   }, [hudShown])
   useEffect(() => {
-    localStorage.setItem('view', walk ? 'walk' : 'overview')
+    if (!studyView) localStorage.setItem('view', walk ? 'walk' : 'overview')
   }, [walk])
   useEffect(() => {
     const toggle = (event: KeyboardEvent) => {
@@ -77,15 +81,18 @@ export default function App() {
         oneill={oneill}
       />
       {/* Cash and score share one block, top left. */}
-      <div className="tally">
+      <div className="tally hud-caption">
         {walk && <Wallet />}
         <IrresponsibilityScore />
       </div>
       {walk && <Reticle />}
       {walk && <LiveCaption />}
       {walk && FLOODED && <LotusPrompt />}
-      {walk && <Credit />}
-      {walk && audioscape && <Soundboard />}
+      <div className="lower-left">
+        {walk && audioscape && <Soundboard />}
+        {walk && <Credit />}
+        <RainbowPreview />
+      </div>
       <Notice />
       {walk && <Pockets />}
       {/* The world outside the help, dimmed while it is open; a click on it closes the help. */}
@@ -184,7 +191,7 @@ export default function App() {
           </button>
         </nav>
       </header>
-      <footer className="attribution">Data from OpenStreetMap</footer>
+      <footer className="attribution hud-caption">Data from OpenStreetMap</footer>
       <Loader />
     </>
   )

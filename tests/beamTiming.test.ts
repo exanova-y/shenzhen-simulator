@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { RAILGUN, recovery } from '../src/physics/railgunImpulse.ts'
 import { Audience, GESTURES, saying } from '../src/street/guzeyAudience.ts'
+import { starGrowth } from '../src/scene/starPath.ts'
 
 const start = 12
 function atBench() {
@@ -15,12 +16,14 @@ test('the beam and Alexey’s reaction share the audio impact cue', () => {
   assert.ok(alexey.act('railgun', () => 0))
   // Soundscape schedules the excerpt when the walker's line ends.
   const audio = start + saying(GESTURES.railgun.speech)
-  const hit = audio + RAILGUN.charge
+  const hit = audio + (8 - 5) // original recording hit minus excerpt start
   const lead = alexey.beamTime(audio)
   assert.ok(lead !== null && Math.abs(lead + RAILGUN.charge) < 1e-9)
   assert.equal(alexey.firing(hit - 0.001), false)
   assert.equal(alexey.flung(hit - 0.001).lift, 0)
   assert.equal(alexey.beamTime(hit), 0)
+  assert.equal(starGrowth(alexey.beamTime(hit - 0.001)!), 0)
+  assert.ok(starGrowth(alexey.beamTime(hit)!) > 0)
   assert.equal(alexey.firing(hit), true)
   assert.ok(alexey.flung(hit + 0.001).lift > 0)
   assert.equal(alexey.firing(hit + RAILGUN.beam - 0.001), true)

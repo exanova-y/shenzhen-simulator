@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Matrix4, Quaternion, Vector3 } from 'three'
 import { BED } from '../street/greenery.ts'
 import { WORLD } from '../street/world.ts'
+import { streetPlants } from '../rendering/default/camphorStudy.ts'
 import type { Bed } from '../street/greenery.ts'
 import type { Point } from '../street/types.ts'
 import { Batch } from './Batch.tsx'
@@ -74,7 +75,7 @@ export function Greenery({ detail }: { detail: Detail }) {
       {carpets.map((line, i) => (
         <DirtStrip key={i} line={line} />
       ))}
-      <GreenerySpecies plants={plants} detail={detail} />
+      <GreenerySpecies plants={streetPlants} detail={detail} />
       {/* v2: a contact shadow at every trunk foot; the ink look has its own lines. */}
       {V2 && <Umbra plants={plants} />}
       {/* Grass and weeds over the lawns; the ink look gets a thinner sowing (Meadow.tsx). */}

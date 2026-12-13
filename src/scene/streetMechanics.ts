@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Fleet, Relief, Throng, paved, relief, solid } from '../physics/index.ts'
 import { boardwalkLayout } from '../rendering/ink-v2/boardwalkLayout.ts'
 import { FLOODED } from '../rendering/regime.ts'
+import { streetPlants } from '../rendering/default/camphorStudy.ts'
 import type { Variant } from '../street/alternation.ts'
 import { crowd, routes } from '../street/crowd.ts'
 import { riders } from '../street/escooters.ts'
@@ -26,7 +27,7 @@ export function useStreetMechanics(model: Street, civic: Post) {
       solid('mass', footprint(civic), POLE.height, 'metal'),
       solid('mass', spread(WORLD.flautist), 1.3, 'wood'),
     ]
-    const ground = new Relief([...relief(model), ...standing])
+    const ground = new Relief([...relief(model, false, streetPlants), ...standing])
     const paths = routes(model, ground)
     const { flooded, footing, lanes, planks, water } = FLOODED
       ? boardwalkLayout(model, ground, standing, paths)

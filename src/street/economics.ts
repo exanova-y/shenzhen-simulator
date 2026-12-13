@@ -18,7 +18,7 @@ export const NAMES: Record<Item, string> = {
   gpu: 'Graphics card (Jensen’s)',
   phone: 'iPhone 13',
   screws: 'Screw set',
-  book: 'Гибель империи (Alexey’s)',
+  book: 'Гибель империи',
   oled: 'OLED panel',
   board: 'Logic board',
   camera: 'Camera module',

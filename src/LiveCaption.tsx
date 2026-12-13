@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import './liveCaption.css'
-import { audience, saying } from './street/guzeyAudience.ts'
+import { audience, GESTURES, saying } from './street/guzeyAudience.ts'
 import { phrasing } from './street/timeline.ts'
 import { CHROMA } from './chroma/gamut.ts'
 
@@ -39,12 +39,16 @@ function fill(text: string): number {
 export function LiveCaption() {
   const speech = useSyncExternalStore(audience.subscribe, () => audience.speech)
   const [shown, setShown] = useState<string | null>(null)
+  // The railgun's order is heard, not shown: the beam is the picture.
+  const unshown = speech?.text === GESTURES.railgun.speech
   const frame = useRef(0)
 
   useEffect(() => {
-    if (!speech) return
+    if (!speech || unshown) return
     const seconds = saying(speech.text)
     const phrases = phrasing(speech.text, seconds)
+    // Keep the original transcript for timing and the recorded take.
+    phrases[0].text = phrases[0].text.replace(/^Alexey, /, '')
     const begun = performance.now()
     const tick = () => {
       const elapsed = (performance.now() - begun) / 1000
@@ -55,9 +59,9 @@ export function LiveCaption() {
     }
     tick()
     return () => cancelAnimationFrame(frame.current)
-  }, [speech])
+  }, [speech, unshown])
 
-  if (!shown) return null
+  if (!shown || unshown) return null
   // Each sentence gets its own angle, the same for as long as it is up.
   const tilt = (((shown.length * 7919) % 200) / 100 - 1) * TILT
   return (
@@ -71,7 +75,10 @@ export function LiveCaption() {
           strokeLinejoin="miter"
         />
       </svg>
-      <span key={shown} style={{ fontSize: fill(shown), rotate: `${tilt}deg` }}>
+      <span
+        key={shown}
+        style={{ fontSize: fill(shown), rotate: `${tilt}deg`, color: CHROMA.bubble.caption }}
+      >
         {shown}
       </span>
     </p>

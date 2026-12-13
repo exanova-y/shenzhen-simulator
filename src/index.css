@@ -69,9 +69,14 @@ body {
   opacity: 0.75;
 }
 
-/* Cash and irresponsibility score: one block, top left, dressed like the Help (H) button
- * (help.css): a faint wash of --help-accent, an accent outline, light grey text.
- * Plain weight throughout, by request. */
+/* The tally and both credits inherit the map attribution's body text colour. */
+.hud-caption {
+  font-size: 11px;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Cash and irresponsibility score share the top-left corner. */
 .tally {
   position: fixed;
   top: 12px;
@@ -79,13 +84,6 @@ body {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 6px 12px;
-  border: 1px solid rgb(var(--help-accent) / 0.6);
-  background: rgb(var(--help-accent) / 0.18);
-  color: var(--help-text);
-  font-family: 'Ubuntu', 'PingFang SC', sans-serif;
-  font-size: 13px;
-  pointer-events: none;
 }
 
 .tally output {
@@ -99,10 +97,30 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.lower-left {
+  position: fixed;
+  bottom: 32px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.rainbow-preview {
+  display: flex;
+  width: min(224px, 45vw);
+  height: 32px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
+}
+
+.rainbow-preview span {
+  flex: 1;
+}
+
 .attribution {
   bottom: 10px;
-  font-size: 11px;
-  opacity: 0.7;
 }
 
 .label {

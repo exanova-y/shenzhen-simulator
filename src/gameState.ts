@@ -18,6 +18,14 @@ const FLOW: Record<Phase, Phase[]> = {
 
 export type Item = 'gpu' | 'phone'
 
+export interface RailgunBlast {
+  kind: 'railgun'
+  lead: number
+  offset: number
+  duration: number
+  streetLevel: number
+}
+
 export type Announcement =
   | { kind: 'phase'; from: Phase; to: Phase }
   /** something taken: Jensen's card, a pedestrian's phone */
@@ -26,6 +34,7 @@ export type Announcement =
   | { kind: 'bought'; yuan: number }
   /** the walker told a phone user off */
   | { kind: 'remarked' }
+  | RailgunBlast
   /** a phone taken apart into its parts */
   | { kind: 'dismantled' }
   /** the irresponsibility score charged for something, with the words to show */

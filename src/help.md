@@ -14,6 +14,16 @@ The help panel (H). Edit freely: it is ordinary Markdown.
 - Bold text at the start of a list item lines up as a score column.
 -->
 
+
+### Features
+- Huaqiangbei in an O'Neill cylinder with celestial background
+- Blasting the water side guests with a railgun with Evangelion like effects; *Raging* at waterside guests
+- machinic garden: cranes carrying payload, bio-inspired octopus robots. 
+- Chinese clouds
+- SpeedTree for tree rendering
+- Realistic street mopeds, people scrolling tiktoks, and guards scrolling tiktoks
+- Jensen Huang and his GPUs
+
 ### *Controls*
 
 Similar to minecraft, you can use WASD to walk and WW to run. Use arrow keys or mouse to look around. Space to jump. To fly, double space. While flying, Space rises and Shift or S sinks. 
@@ -40,14 +50,7 @@ Similar to minecraft, you can use WASD to walk and WW to run. Use arrow keys or 
 - **0** Ride a boat _(jump onto its bow or stern from the bank)_
 - **{climb}** Climb a tree _(W into a trunk)_
 
-Every minute without mischief takes off 5 points.
 
-You arrive with ¥200.
-
-### Features
-- Huaqiangbei with a river
-- Jensen Huang and his GPUs
-- Torus world
 
 # Overview
 

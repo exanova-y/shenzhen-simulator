@@ -12,6 +12,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
+import { writeScatterOffsets } from './scatterOffsets.ts'
 
 const MODEL = process.argv[2] ?? 'banyan'
 const ID = process.argv[3] ?? 'LeafSet022'
@@ -69,6 +70,7 @@ const random = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32
 const rgb = Buffer.alloc(OUT * OUT * 3)
 const nrm = Buffer.alloc(OUT * OUT * 3)
 const cover = Buffer.alloc(OUT * OUT)
+const depth = Buffer.alloc(OUT * OUT)
 // Bare texels take the leaves' mean green and a flat normal, so mipmaps fade to leaf, not black.
 for (let i = 0; i < OUT * OUT; i++) {
   rgb.set([78, 112, 46], 3 * i)
@@ -99,6 +101,9 @@ for (let n = 0; n < LEAVES; n++) {
       const a = alpha[s] / 255
       if (a <= 0) continue
       const o = y * OUT + x
+      // Preserve painter order through overlapping leaves. The last opaque
+      // leaf is nearest the viewer and receives the largest shadow offset.
+      if (a >= 0.5) depth[o] = 32 + Math.round((223 * n) / (LEAVES - 1))
       for (let k = 0; k < 3; k++)
         rgb[3 * o + k] = Math.min(255, color[3 * s + k] * shade) * a + rgb[3 * o + k] * (1 - a)
       // The normal's tangent-plane part turns with the leaf (image y runs down, hence the signs).
@@ -111,6 +116,12 @@ for (let n = 0; n < LEAVES; n++) {
       nrm[3 * o + 2] = normal[3 * s + 2] * a + nrm[3 * o + 2] * (1 - a)
       cover[o] = Math.max(cover[o], alpha[s])
     }
+}
+
+// Reuse the exact scatter on an existing GLB without replacing its materials.
+if (process.argv[4] === '--offsets-only') {
+  await writeScatterOffsets(GLB, depth, OUT)
+  process.exit(0)
 }
 
 const rgba = Buffer.alloc(OUT * OUT * 4)

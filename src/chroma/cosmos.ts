@@ -1,7 +1,29 @@
 import { EASTERN, HILLSIDE, METROPOLITAN, PALETTE, SPRING, SUNSET } from './palette.ts'
+
+// Full-size radii in metres for each pair of upright and horizontal rings.
+export const BLAST_RADII = { inner: 15, outer: 41 }
+
+// All four rings, from inner edge to outer edge. Add, remove or reorder stops here.
+// Use palette names or hex strings, e.g. ['#ff6090', '#ffe680', '#60d0ff'].
+const BLAST_RAINBOW: [string, ...string[]] = [
+  EASTERN.tangerine,
+  EASTERN.apricot,
+  SUNSET.lightAutumnGold,
+  PALETTE.turquoise,
+  PALETTE.islandBreeze,
+  EASTERN.periwinkle,
+  EASTERN.ultramarine,
+]
+
 // What the ink look's sky dome paints: outer space, the land beyond the city, and the O'Neill
 // cylinder's glass end. Every colour by name from palette.ts; gathered into CHROMA by gamut.ts.
 export const COSMOS = {
+  blast: {
+    core: EASTERN.rice,
+    bloom: EASTERN.violet,
+    fringe: EASTERN.lavender,
+    rainbow: BLAST_RAINBOW,
+  },
   // The ink look's sky is outer space (scene/celestial.glsl.ts). space*: the gradient from a pink
   // glow at the horizon up into the dark, so a daylit street can sit under stars without the sky
   // going black. Each planet has a lit colour, a band striped across it and a night-side shade.

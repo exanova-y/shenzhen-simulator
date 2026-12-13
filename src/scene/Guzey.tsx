@@ -5,6 +5,7 @@ import type { Look } from '../street/crowdDemographics.ts'
 import { Cutout } from './Cutout.tsx'
 import { GuzeyBook } from './GuzeyBook.tsx'
 import { Firecrackers } from './Firecrackers.tsx'
+import { VioletBlast } from './VioletBlast.tsx'
 import { StarRail } from './StarRail.tsx'
 import { Paint } from '../rendering/Paint.tsx'
 import { CHROMA } from '../chroma/gamut.ts'
@@ -59,12 +60,17 @@ export function Guzey() {
     // Fainting tips him over; the firecrackers throw him up in backflips (firecrackerImpulse.ts).
     const flung = audience.flung(clock.elapsedTime)
     const over = audience.swoon(clock.elapsedTime).over + flung.over
+    self.current.getWorldPosition(seat)
     if (body.current) {
       body.current.rotation.y = -(over * FAINT + flung.spin)
-      body.current.position.z = flung.lift
+      // The bench is rotated. Convert the street displacement into its local frame.
+      const position = body.current.position
+      if (flung.east || flung.north) {
+        position.set(seat.x + flung.east, seat.y + flung.lift, seat.z - flung.north)
+        self.current.worldToLocal(position)
+      } else position.set(0, 0, flung.lift)
     }
     const walking = camera.position.y < WALKING_EYE
-    self.current.getWorldPosition(seat)
     // In view: his chest inside the picture. Walls between are not checked.
     const sight = walking ? sightOf(camera) : null
     const home = toStreet(seat)
@@ -75,7 +81,10 @@ export function Guzey() {
     )
     const inView =
       view.containsPoint(chest) ||
-      (flung.lift > 0 && view.containsPoint(chest.setY(chest.y + flung.lift)))
+      (flung.lift > 0 &&
+        view.containsPoint(
+          chest.set(chest.x + flung.east, chest.y + flung.lift, chest.z - flung.north),
+        ))
     audience.survey(feet, sight, clock.elapsedTime, inView, home)
   })
   return (
@@ -131,6 +140,7 @@ export function Guzey() {
         </Cutout>
       </group>
       <Firecrackers />
+      <VioletBlast />
       <StarRail body={body} />
     </group>
   )

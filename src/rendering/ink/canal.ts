@@ -99,6 +99,10 @@ function wavesOn(material: MeshNormalMaterial | MeshPhongMaterial) {
 export const canalPaint = wavesOn(
   new MeshPhongMaterial({
     name: 'Canal water',
+    // The bed shows through by rendering.json water.opacity. The ink pass lays the reflected sky
+    // and banks over the result (canalReflection.glsl.ts).
+    transparent: true,
+    opacity: TUNING.water.opacity,
     color: CHROMA.waterScene.surface,
     specular: HINTERLAND.glint,
     shininess: 220,

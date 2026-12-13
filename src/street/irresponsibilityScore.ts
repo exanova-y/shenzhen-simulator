@@ -82,7 +82,7 @@ export class Ledger {
   /** Taking the book out of Alexey's hand (guzeyAudience.ts). */
   pilfered(): void {
     this.notice = {
-      text: 'You stole Alexey’s book.',
+      text: 'You stole a book.',
       points: PILFER,
       id: (this.notice?.id ?? 0) + 1,
     }

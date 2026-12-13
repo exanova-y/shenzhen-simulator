@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef } from 'react'
 import { ambience, heard } from '../acoustics/ambience.ts'
 import { alarms, chirps, listen, outcries, voices } from '../acoustics/cues.ts'
 import { Mixer } from '../acoustics/mixer.ts'
-import { RAILGUN } from '../physics/railgunImpulse.ts'
 import { TALK } from '../acoustics/voices.ts'
 import { nearest } from '../acoustics/approach.ts'
 import { reception } from '../acoustics/airtime.ts'
@@ -74,22 +73,23 @@ export function Soundscape({ muted, fleet, civic, street, seats }: SoundscapePro
       mix.resume()
       mix.remark()
     })
+    const unblast = game.on('railgun', (cue) => {
+      mix.resume()
+      if (!cue.offset) mix.shout(GESTURES.railgun.speech, 0, 'walker')
+      mix.impact(cue)
+      if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel()
+    })
     // The walker's own words to Alexey, at the ear, each time a new one is said.
     let spoke = audience.speech?.id
     const unspeak = audience.subscribe(() => {
       if (!audience.speech || audience.speech.id === spoke) return
       spoke = audience.speech.id
+      if (audience.beamTime(audience.speech.at) !== null) return
       mix.resume()
-      if (audience.beamTime(audience.speech.at) === 0) {
-        mix.impact('railgun', 0, RAILGUN.charge)
-        return
-      }
       mix.shout(audience.speech.text, 0, 'walker')
       // The string of firecrackers lands at his feet as the greeting ends, and pops (firecrackerImpulse.ts).
-      for (const gesture of ['firecrackers', 'railgun'] as const) {
-        if (audience.speech.text === GESTURES[gesture].speech)
-          mix.impact(gesture, saying(audience.speech.text))
-      }
+      if (audience.speech.text === GESTURES.firecrackers.speech)
+        mix.impact({ kind: 'firecrackers', lead: saying(audience.speech.text) })
     })
     const unvoice = voices.listen(({ line, distance }) =>
       mix.utter(`viraj:${slug(line)}`, distance),
@@ -108,6 +108,7 @@ export function Soundscape({ muted, fleet, civic, street, seats }: SoundscapePro
       unlisten()
       unalarm()
       unremark()
+      unblast()
       unspeak()
       unvoice()
       unchirp()

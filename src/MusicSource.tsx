@@ -10,7 +10,7 @@ export function Credit() {
   const now = useSyncExternalStore(onAir.subscribe, () => onAir.track)
   if (!now) return null
   return (
-    <output className="credit" aria-live="polite">
+    <output className="credit hud-caption" aria-live="polite">
       ♪ {now.title} · {now.artist}
     </output>
   )
