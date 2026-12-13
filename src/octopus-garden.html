@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>the machine in the garden</title>
+<meta name="claude:search" content="Interactive 3D concept mockups of the octopus, a white soft robot that follows pets, shown in a machinic garden of solar ferns, glass bulb flowers, brass gears and copper pipes under soft diffused light. Switch between four scenes: morning mist, following a pet, night glow and a see-through view of the servos and electronics. Rendered live with WebGPU, with a WebGL fallback; drag to orbit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* One visual world, single theme. Layout: full-bleed 3D stage, type and controls float on its edges. */
+:root{
+  --mist:#c9d3cb; --ink:#1d2622; --ink-soft:#44524b; --panel:rgba(238,243,238,.72);
+  --moss:#4f6148; --copper:#b0683f; --coral:#f0626c; --skin:#f6f4ef;
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--mist);color:var(--ink);font-family:var(--mono);font-size:13px;line-height:1.5;overflow:hidden}
+body.night{--ink:#eef2ea;--ink-soft:#b9c6bd;--panel:rgba(20,28,30,.62);--mist:#10171b}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;
+  background:radial-gradient(120% 90% at 50% 20%,#e3e9e2 0%,#c9d3cb 55%,#9fb0a3 100%)}
+body.night #stage{background:radial-gradient(120% 90% at 50% 30%,#1c2a30 0%,#10171b 70%)}
+</style>
+<canvas id="stage" aria-label="Live 3D render of the octopus in a machinic garden"></canvas>
+
+<style>
+.head{position:fixed;top:16px;left:16px;right:16px;padding:14px 16px;max-width:400px;pointer-events:none;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:10px}
+.head h1{font-family:var(--display);font-weight:700;font-size:clamp(26px,4.4vw,40px);line-height:1.02;margin:0 0 8px;letter-spacing:-.02em;text-wrap:balance}
+.head p{margin:0;color:var(--ink-soft);max-width:38ch}
+.tag{display:inline-block;margin-bottom:10px;padding:2px 8px;border:1px solid currentColor;border-radius:99px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+</style>
+<header class="head">
+  <span class="tag">Concept render, not a photo</span>
+  <h1 id="title">Morning mist</h1>
+  <p id="caption">The octopus resting on the pavers, printed in white TPU. Light comes from the overcast sky and the diffuser panels behind the ferns.</p>
+</header>
+
+<style>
+.spec{position:fixed;top:16px;right:16px;margin:0;padding:12px 14px;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:10px;display:grid;grid-template-columns:auto auto;gap:2px 14px;font-variant-numeric:tabular-nums}
+.spec dt{color:var(--ink-soft)} .spec dd{margin:0;text-align:right}
+@media (max-width:760px){.spec{display:none}}
+</style>
+<dl class="spec" aria-label="The octopus dimensions from the CAD model">
+  <dt>Span</dt><dd>203 mm</dd>
+  <dt>Height</dt><dd>95 mm</dd>
+  <dt>Skin</dt><dd>2.4 mm TPU</dd>
+  <dt>Arms</dt><dd>8, tendon</dd>
+  <dt>Eyes</dt><dd>2 cameras</dd>
+  <dt>Range ports</dt><dd>4</dd>
+</dl>
+
+<style>
+.dock{position:fixed;left:0;right:0;bottom:0;padding:0 16px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;pointer-events:none}
+.scenes,.tools{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}
+.dock button{font:500 13px/1 var(--mono);color:var(--ink);background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid transparent;border-radius:99px;padding:10px 14px;cursor:pointer}
+.dock button:hover{border-color:var(--ink-soft)}
+.dock button:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.dock button[aria-pressed="true"]{background:var(--coral);color:#1d1213}
+.meta{display:flex;gap:10px;align-items:center;color:var(--ink-soft);font-size:11px;pointer-events:auto}
+#backend{padding:3px 8px;border-radius:99px;background:var(--panel)}
+#fail{position:fixed;inset:0;display:none;place-items:center;padding:24px;text-align:center}
+#fail p{max-width:44ch;background:var(--panel);padding:16px 18px;border-radius:10px}
+</style>
+<div class="dock">
+  <div class="scenes" role="group" aria-label="Mockup scene">
+    <button type="button" id="b-morning-mist" data-scene="morning-mist" aria-pressed="true">Morning mist</button>
+    <button type="button" id="b-following" data-scene="following" aria-pressed="false">Following a pet</button>
+    <button type="button" id="b-night-glow" data-scene="night-glow" aria-pressed="false">Night glow</button>
+    <button type="button" id="b-inside" data-scene="inside" aria-pressed="false">Inside</button>
+  </div>
+  <div class="meta">
+    <span>Drag to orbit, scroll to zoom</span>
+    <div class="tools"><button type="button" id="orbit" aria-pressed="true">Auto-orbit</button></div>
+    <span id="backend">Starting renderer</span>
+  </div>
+</div>
+<div id="fail"><p>This browser could not start a 3D renderer. Try a current version of Chrome, Edge, Safari or Firefox with hardware acceleration turned on.</p></div>
+
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+  "three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+  "three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three/webgpu';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('stage');
+const $ = id => document.getElementById(id);
+
+// deterministic random so the garden is the same on every visit
+let seed = 20261211;
+const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+const rr = (a, b) => a + (b - a) * rnd();
+
+// ------------------------------------------------------------------ renderer
+let renderer;
+try {
+  renderer = new THREE.WebGPURenderer({ canvas, antialias: true });
+  await renderer.init();
+} catch (e) {
+  console.error(e); $('fail').style.display = 'grid'; $('backend').textContent = 'No 3D support';
+  throw e;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+$('backend').textContent = renderer.backend && renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL 2 fallback';
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(34, 1, 0.5, 900);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49;
+controls.minDistance = 22; controls.maxDistance = 130; controls.autoRotateSpeed = 0.55;
+controls.autoRotate = !reduceMotion;
+
+// soft sky dome used for image-based lighting: this is where the diffused look comes from
+function skyTexture(top, horizon, ground, blobs) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, top); grad.addColorStop(0.48, horizon); grad.addColorStop(0.56, ground); grad.addColorStop(1, ground);
+  g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+  for (const [x, y, r, col] of blobs) {            // big soft "softbox" patches
+    const b = g.createRadialGradient(x, y, 0, x, y, r);
+    b.addColorStop(0, col); b.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = b; g.fillRect(0, 0, 512, 256);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const skyDay = skyTexture('#f4f7f4', '#dfe7df', '#5c6a55',
+  [[120, 60, 150, 'rgba(255,250,240,.9)'], [380, 80, 130, 'rgba(240,248,255,.7)'], [256, 20, 200, 'rgba(255,255,255,.6)']]);
+const skyNight = skyTexture('#0c141c', '#1b2a33', '#0b100e',
+  [[140, 90, 110, 'rgba(120,170,190,.5)'], [400, 100, 90, 'rgba(255,190,140,.35)']]);
+
+const hemi = new THREE.HemisphereLight(0xf2f6f2, 0x586650, 1.0);
+scene.add(hemi);
+const key = new THREE.DirectionalLight(0xfff4e6, 1.2);
+key.position.set(-45, 80, 35); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -75, right: 75, top: 75, bottom: -75, near: 10, far: 220 });
+key.shadow.radius = 4; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.08;
+scene.add(key);
+
+// --------------------------------------------------------------------- robot
+// Dimensions follow the CAD model, in centimetres (head radius 62 mm, and so on).
+const skin = new THREE.MeshPhysicalMaterial({ color: 0xf6f4ef, roughness: 0.62, sheen: 1, sheenRoughness: 0.45,
+  sheenColor: 0xffffff, emissive: 0xffc9a8, emissiveIntensity: 0 });
+const glossBlack = new THREE.MeshPhysicalMaterial({ color: 0x0c0d10, roughness: 0.12, clearcoat: 1 });
+const robot = new THREE.Group(); robot.position.y = 0.3; scene.add(robot);
+const body = new THREE.Group(); robot.add(body);
+
+const head = new THREE.Mesh(new THREE.SphereGeometry(6.2, 72, 48), skin);
+head.position.y = 3.2; head.castShadow = true; head.receiveShadow = true; body.add(head);
+
+const HEAD_C = new THREE.Vector3(0, 3.2, 0);
+const onHead = (azDeg, elDeg, r = 6.2) => {
+  const az = azDeg * Math.PI / 180, el = elDeg * Math.PI / 180;
+  const d = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+  return { p: HEAD_C.clone().addScaledVector(d, r), d };
+};
+function faceOut(obj, az, el, r) {
+  const { p, d } = onHead(az, el, r); obj.position.copy(p); obj.lookAt(p.clone().add(d)); return obj;
+}
+const eyes = [];
+for (const s of [1, -1]) {
+  const eye = faceOut(new THREE.Group(), s * 25, 8, 6.02);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(1.12, 32, 24), glossBlack); ball.scale.z = 0.42;
+  const glint = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  glint.position.set(0.34, 0.42, 0.4);
+  eye.add(ball, glint); body.add(eye); eyes.push(eye);
+}
+const smile = faceOut(new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.075, 8, 28, Math.PI * 0.8), glossBlack), 0, -4, 6.16);
+smile.rotateZ(Math.PI + Math.PI * 0.1); body.add(smile);
+for (const az of [45, -45, 135, -135]) {
+  const port = faceOut(new THREE.Mesh(new THREE.CircleGeometry(0.45, 24), glossBlack), az, -9, 6.215);
+  body.add(port);
+}
+
+// eight arms: egg shapes with a flat underside, bent every frame like a tendon would pull them
+const arms = [];
+for (let i = 0; i < 8; i++) {
+  const g = new THREE.SphereGeometry(1, 40, 26); g.scale(3.6, 1.9, 1.9);
+  const pos = g.attributes.position;
+  for (let k = 0; k < pos.count; k++) if (pos.getY(k) < -1.2) pos.setY(k, -1.2);
+  const mesh = new THREE.Mesh(g, skin); mesh.position.set(7.2, 1.2, 0); mesh.castShadow = true; mesh.receiveShadow = true;
+  const pivot = new THREE.Group(); pivot.rotation.y = (i + 0.5) * Math.PI / 4; pivot.add(mesh); body.add(pivot);
+  arms.push({ mesh, pivot, base: Float32Array.from(pos.array), yaw: pivot.rotation.y, curl: 0 });
+}
+function bendArm(arm, curl) {
+  if (Math.abs(curl - arm.curl) < 0.002) return;
+  arm.curl = curl;
+  const pos = arm.mesh.geometry.attributes.position, b = arm.base, x0 = -0.6, span = 4.2;
+  for (let k = 0; k < pos.count; k++) {
+    const x = b[k * 3], y = b[k * 3 + 1];
+    if (x <= x0) continue;
+    const a = curl * (x - x0) / span, rx = x - x0, ry = y + 1.2, c = Math.cos(a), s = Math.sin(a);
+    pos.setXYZ(k, x0 + rx * c - ry * s, -1.2 + rx * s + ry * c, b[k * 3 + 2]);
+  }
+  pos.needsUpdate = true; arm.mesh.geometry.computeVertexNormals();
+}
+
+// what sits under the skin (shown in the Inside scene)
+const inner = new THREE.Group(); inner.visible = false; body.add(inner);
+{
+  const blue = new THREE.MeshStandardMaterial({ color: 0x3f7fc4, roughness: 0.55 });
+  const orange = new THREE.MeshStandardMaterial({ color: 0xea9a3c, roughness: 0.55 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x23272c, roughness: 0.5 });
+  const plug = new THREE.Mesh(new THREE.CylinderGeometry(5.1, 4.9, 0.76, 48), blue); plug.position.y = 0.38;
+  const ring = new THREE.Mesh(new THREE.LatheGeometry(
+    [[1.65, 0.76], [5.1, 0.76], [5.1, 2.36], [1.65, 2.36], [1.65, 0.76]].map(p => new THREE.Vector2(p[0], p[1])), 48), blue);
+  const deck = new THREE.Mesh(new THREE.CylinderGeometry(4.8, 4.8, 0.24, 48), orange); deck.position.y = 5.82;
+  inner.add(plug, ring, deck);
+  for (const a of [Math.PI / 2, Math.PI, Math.PI * 1.5]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 3.4, 12), blue);
+    post.position.set(Math.sin(a) * 4.72, 4.0, Math.cos(a) * 4.72); inner.add(post);
+  }
+  const tendonMat = new THREE.MeshStandardMaterial({ color: 0xf0626c, roughness: 0.4 });
+  for (let i = 0; i < 8; i++) {
+    const p = new THREE.Group(); p.rotation.y = (i + 0.5) * Math.PI / 4; inner.add(p);
+    const servo = new THREE.Mesh(new THREE.BoxGeometry(2.28, 2.2, 1.22), dark); servo.position.set(3.4, 2.1, 0);
+    const horn = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.2, 16), new THREE.MeshStandardMaterial({ color: 0xf2f2f2 }));
+    horn.position.set(4.0, 3.35, 0);
+    const tendon = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 6.6, 6), tendonMat);
+    tendon.rotation.z = Math.PI / 2 - 0.42; tendon.position.set(7.2, 2.0, 0);
+    p.add(servo, horn, tendon);
+  }
+  const mcu = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.3, 5.2), new THREE.MeshStandardMaterial({ color: 0x2f7d55, roughness: 0.6 }));
+  mcu.position.set(-1.6, 6.15, 0);
+  const cell = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.0, 5.4), new THREE.MeshStandardMaterial({ color: 0x8fa3b5, roughness: 0.35, metalness: 0.5 }));
+  cell.position.set(1.4, 6.5, 0); inner.add(mcu, cell);
+  for (const s of [1, -1]) {
+    const cart = faceOut(new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 2.1, 24), dark), s * 25, 8, 5.0);
+    cart.rotateX(Math.PI / 2); inner.add(cart);
+  }
+}
+const glow = new THREE.PointLight(0xffc49a, 0, 60, 1.6); glow.position.y = 5; robot.add(glow);
+
+// soft contact shadows keep the robot and pet grounded under very diffuse light
+const blobTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const r = g.createRadialGradient(64, 64, 8, 64, 64, 64); r.addColorStop(0, 'rgba(20,28,22,.85)'); r.addColorStop(0.55, 'rgba(20,28,22,.35)'); r.addColorStop(1, 'rgba(20,28,22,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const blobMat = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, opacity: 0.6 });
+const blob = (size, parent) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), blobMat); m.rotation.x = -Math.PI / 2; m.position.y = 0.05; parent.add(m); return m; };
+blob(30, robot);
+
+// ----------------------------------------------------------------------- pet
+const pet = new THREE.Group(); pet.visible = false; scene.add(pet);
+const petLegs = [];
+{
+  const fur = new THREE.MeshStandardMaterial({ color: 0x8d8983, roughness: 0.95 });
+  const add = (geo, x, y, z) => { const m = new THREE.Mesh(geo, fur); m.position.set(x, y, z); m.castShadow = true; pet.add(m); return m; };
+  add(new THREE.CapsuleGeometry(3.1, 8.5, 8, 20), 0, 8.2, 0).rotation.x = Math.PI / 2;
+  add(new THREE.SphereGeometry(2.9, 24, 18), 0, 11.6, 7.2);
+  for (const s of [1, -1]) add(new THREE.ConeGeometry(1.0, 2.0, 12), s * 1.6, 14.6, 7.0);
+  const tail = add(new THREE.CapsuleGeometry(0.6, 8, 6, 10), 0, 12.6, -7.6); tail.rotation.x = -0.5;
+  for (const [x, z] of [[1.6, 4.2], [-1.6, 4.2], [1.6, -4.2], [-1.6, -4.2]]) {
+    const leg = add(new THREE.CapsuleGeometry(0.85, 4.6, 6, 10), x, 3.0, z); petLegs.push(leg);
+  }
+  pet.position.y = 0.3; blob(26, pet).scale.y = 1.5;
+}
+const KEEP_OUT = 23;   // cm between robot centre and pet centre: arm reach plus half a cat
+pet.position.set(0, 0.3, 29);
+const petAt = t => new THREE.Vector3(30 * Math.sin(0.21 * t) + 8 * Math.sin(0.5 * t), 0.3, 26 * Math.cos(0.17 * t) + 6 * Math.cos(0.63 * t + 1));
+
+// -------------------------------------------------------------------- garden
+const dummy = new THREE.Object3D(), col = new THREE.Color();
+const ground = new THREE.Mesh(new THREE.CircleGeometry(500, 64), new THREE.MeshStandardMaterial({ color: 0x55664c, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+{ // hexagonal pavers forming the clearing
+  const spots = [];
+  for (let q = -9; q <= 9; q++) for (let r = -9; r <= 9; r++) {
+    const x = 6.1 * (q + r / 2), z = 6.1 * 0.866 * r, d = Math.hypot(x, z);
+    if (d < 47 && (d < 30 || rnd() > (d - 30) / 22)) spots.push([x, z]);
+  }
+  const m = new THREE.InstancedMesh(new THREE.CylinderGeometry(3.4, 3.4, 0.5, 6),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82, metalness: 0.08 }), spots.length);
+  spots.forEach(([x, z], i) => {
+    dummy.position.set(x, rr(-0.12, 0.05), z); dummy.rotation.set(0, Math.PI / 6, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+    m.setMatrixAt(i, dummy.matrix); m.setColorAt(i, col.setHSL(rr(0.2, 0.3), 0.06, rr(0.5, 0.66)));
+  });
+  m.receiveShadow = true; scene.add(m);
+}
+{ // moss tufts
+  const n = 420, m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }), n);
+  for (let i = 0; i < n; i++) {
+    const a = rr(0, 6.283), d = rr(0, 1) < 0.25 ? rr(8, 46) : rr(46, 150), s = rr(0.5, d > 46 ? 3.4 : 1.1);
+    dummy.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); dummy.rotation.set(0, rr(0, 6), 0);
+    dummy.scale.set(s, s * rr(0.25, 0.5), s); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix);
+    m.setColorAt(i, col.setHSL(rr(0.22, 0.33), rr(0.2, 0.4), rr(0.24, 0.4)));
+  }
+  m.receiveShadow = true; scene.add(m);
+}
+const metalDark = new THREE.MeshStandardMaterial({ color: 0x3b4144, roughness: 0.4, metalness: 0.85 });
+const copper = new THREE.MeshStandardMaterial({ color: 0xb86f45, roughness: 0.32, metalness: 0.95 });
+const brass = new THREE.MeshStandardMaterial({ color: 0xc9a258, roughness: 0.3, metalness: 0.95 });
+{ // solar ferns: metal stems with spiralling photovoltaic leaves
+  const plants = []; let leafCount = 0;
+  for (let i = 0; i < 30; i++) {
+    const a = rr(0, 6.283), d = rr(50, 104), h = rr(16, 46), n = Math.round(h / 3.2);
+    plants.push({ x: Math.cos(a) * d, z: Math.sin(a) * d, h, n, tw: rr(0, 6) }); leafCount += n;
+  }
+  const stems = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.45, 0.7, 1, 10), metalDark, plants.length);
+  const leaves = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.12, 1),
+    new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.22, metalness: 0.55, clearcoat: 0.6 }), leafCount);
+  let li = 0;
+  plants.forEach((p, i) => {
+    dummy.position.set(p.x, p.h / 2, p.z); dummy.rotation.set(0, 0, 0); dummy.scale.set(1, p.h, 1); dummy.updateMatrix();
+    stems.setMatrixAt(i, dummy.matrix);
+    for (let k = 0; k < p.n; k++) {
+      const f = (k + 1) / p.n, ang = p.tw + k * 2.4, len = 8.5 * (1.05 - f * 0.65), y = p.h * (0.25 + 0.75 * f);
+      dummy.rotation.set(0, 0, 0); dummy.rotation.order = 'YZX';
+      dummy.rotation.y = ang; dummy.rotation.z = 0.35 + 0.3 * f;
+      dummy.position.set(p.x + Math.cos(ang) * len * 0.52, y + Math.sin(dummy.rotation.z) * len * 0.5, p.z - Math.sin(ang) * len * 0.52);
+      dummy.scale.set(len, 1, 2.6 * (1.1 - f * 0.5)); dummy.updateMatrix();
+      leaves.setMatrixAt(li, dummy.matrix); leaves.setColorAt(li++, col.setHSL(rr(0.42, 0.6), rr(0.3, 0.5), rr(0.12, 0.22)));
+    }
+  });
+  dummy.rotation.order = 'XYZ';
+  stems.castShadow = leaves.castShadow = true; scene.add(stems, leaves);
+}
+const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff6e8, roughness: 0.25, emissive: 0xffd9a8, emissiveIntensity: 0.5 });
+{ // glass bulb flowers on thin stalks
+  const n = 54, stalks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.2, 1, 6), copper, n);
+  const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 20, 14), bulbMat, n);
+  for (let i = 0; i < n; i++) {
+    const a = rr(0, 6.283), d = rr(0, 1) < 0.3 ? rr(45, 52) : rr(52, 110), h = rr(6, 24), tx = rr(-0.12, 0.12), tz = rr(-0.12, 0.12);
+    const x = Math.cos(a) * d, z = Math.sin(a) * d, s = rr(0.9, 1.9);
+    dummy.position.set(x + tz * h / 2, h / 2, z - tx * h / 2); dummy.rotation.set(tx, 0, tz); dummy.scale.set(1, h, 1); dummy.updateMatrix();
+    stalks.setMatrixAt(i, dummy.matrix);
+    dummy.position.set(x + tz * h, h + s * 0.6, z - tx * h); dummy.rotation.set(0, 0, 0); dummy.scale.set(s, s * 1.15, s); dummy.updateMatrix();
+    bulbs.setMatrixAt(i, dummy.matrix);
+  }
+  stalks.castShadow = true; scene.add(stalks, bulbs);
+}
+const gears = [];
+{ // gear blossoms
+  const gearGeo = (teeth, r) => {
+    const sh = new THREE.Shape();
+    for (let i = 0; i < teeth * 4; i++) {
+      const a = i / (teeth * 4) * Math.PI * 2, rad = (i % 4 < 2) ? r : r * 0.8;
+      i ? sh.lineTo(Math.cos(a) * rad, Math.sin(a) * rad) : sh.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    sh.closePath(); const hole = new THREE.Path(); hole.absarc(0, 0, r * 0.32, 0, Math.PI * 2, true); sh.holes.push(hole);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: r * 0.16, bevelEnabled: false }); g.translate(0, 0, -r * 0.08); return g;
+  };
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * 6.283 + rr(-0.2, 0.2), d = rr(52, 80), h = rr(14, 34), r = rr(3.5, 7);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, h, 10), metalDark);
+    stem.position.set(Math.cos(a) * d, h / 2, Math.sin(a) * d); stem.castShadow = true; scene.add(stem);
+    const gear = new THREE.Mesh(gearGeo(Math.round(r * 2.4), r), i % 2 ? brass : copper);
+    gear.position.set(Math.cos(a) * (d - 0.8), h, Math.sin(a) * (d - 0.8)); gear.lookAt(0, h + 10, 0); gear.castShadow = true;
+    scene.add(gear); gears.push({ gear, w: rr(0.15, 0.5) * (i % 2 ? 1 : -1) });
+  }
+}
+{ // copper pipe arches and cable vines
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * 6.283 + 0.5, d = rr(84, 120), R = rr(14, 26);
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(R, 0.95, 12, 56, Math.PI), copper);
+    arch.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); arch.rotation.y = -a + rr(-0.6, 0.6); arch.castShadow = true; scene.add(arch);
+  }
+  const rubber = new THREE.MeshStandardMaterial({ color: 0x22282a, roughness: 0.7 });
+  for (let i = 0; i < 7; i++) {
+    const a0 = rr(0, 6.283), pts = [];
+    for (let k = 0; k <= 6; k++) { const d = 44 + k * 14, a = a0 + Math.sin(k * 1.3 + i) * 0.22; pts.push(new THREE.Vector3(Math.cos(a) * d, 0.35 + (k % 2) * 0.5, Math.sin(a) * d)); }
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.5, 8), rubber));
+  }
+}
+const panelMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
+{ // tall diffuser panels behind the planting, like softboxes in a greenhouse
+  for (const [a, w, h] of [[-2.2, 90, 70], [-0.6, 70, 56], [1.5, 80, 64]]) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), panelMat);
+    p.position.set(Math.cos(a) * 170, h / 2 + 6, Math.sin(a) * 170); p.lookAt(0, h / 2, 0); scene.add(p);
+  }
+}
+const motes = new THREE.Group(); scene.add(motes);
+const moteMat = new THREE.MeshBasicMaterial({ color: 0xfff3d6 });
+{
+  const n = 240, m = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 6, 5), moteMat, n);
+  for (let i = 0; i < n; i++) {
+    const a = rr(0, 6.283), d = rr(6, 95); dummy.position.set(Math.cos(a) * d, rr(2, 42), Math.sin(a) * d);
+    dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(rr(0.5, 1.6)); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix);
+  }
+  motes.add(m);
+}
+
+// -------------------------------------------------------------------- scenes
+const SCENES = {
+  'morning-mist': { title: 'Morning mist', night: false,
+    caption: 'The octopus resting on the pavers, printed in white TPU. Light comes from the overcast sky and the diffuser panels behind the ferns.',
+    bg: 0xcdd6ce, fog: 0.0062, hemi: 0.6, key: 2.1, keyCol: 0xfff1dd, env: skyDay, envI: 0.7, exp: 0.95, bulb: 0.55, skinGlow: 0, cam: [15, 12, 41], tgt: [0, 4.2, 0] },
+  'following': { title: 'Following a pet', night: false,
+    caption: 'The grey shape is a stand-in cat. The octopus turns to keep it in view of both eye cameras and crawls after it, holding back about 28 cm. The pet is steered around the octopus and cannot walk through it.',
+    bg: 0xd3dbd2, fog: 0.0048, hemi: 0.65, key: 2.2, keyCol: 0xfff4e6, env: skyDay, envI: 0.7, exp: 0.98, bulb: 0.5, skinGlow: 0, cam: [8, 36, 43], tgt: [0, 3, 0] },
+  'night-glow': { title: 'Night glow', night: true,
+    caption: 'White TPU lets light through, so LEDs inside turn the whole head into a lantern. The bulb flowers carry the rest of the scene.',
+    bg: 0x0f161a, fog: 0.009, hemi: 0.12, key: 0.22, keyCol: 0x9fc4dc, env: skyNight, envI: 0.35, exp: 1.05, bulb: 3.0, skinGlow: 0.22, cam: [-17, 10, 34], tgt: [0, 4.5, 0] },
+  'inside': { title: 'Inside', night: false,
+    caption: 'Skin shown see-through. Blue is the snap-in chassis with eight micro servos, pink lines are tendons, orange is the tray for the controller and battery.',
+    bg: 0xd6ddd6, fog: 0.004, hemi: 0.8, key: 1.8, keyCol: 0xffffff, env: skyDay, envI: 0.8, exp: 1.0, bulb: 0.4, skinGlow: 0, cam: [20, 16, 26], tgt: [0, 3.6, 0] },
+};
+let current = 'morning-mist';
+scene.fog = new THREE.FogExp2(0xcdd6ce, 0.006);
+scene.background = new THREE.Color(0xcdd6ce);
+function setScene(name, moveCamera = true) {
+  if (!SCENES[name]) name = 'morning-mist';
+  const s = SCENES[name]; current = name;
+  $('title').textContent = s.title; $('caption').textContent = s.caption;
+  document.body.classList.toggle('night', s.night);
+  document.querySelectorAll('[data-scene]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scene === name)));
+  scene.background.set(s.bg); scene.fog.color.set(s.bg); scene.fog.density = s.fog;
+  hemi.intensity = s.hemi; key.intensity = s.key; key.color.set(s.keyCol);
+  scene.environment = s.env; scene.environmentIntensity = s.envI; renderer.toneMappingExposure = s.exp;
+  bulbMat.emissiveIntensity = s.bulb; skin.emissiveIntensity = s.skinGlow; glow.intensity = s.night ? 260 : 0; blobMat.opacity = s.night ? 0.2 : 0.6;
+  panelMat.color.set(s.night ? 0x24323a : 0xffffff); moteMat.color.set(s.night ? 0xffd08a : 0xfff8e6);
+  const see = name === 'inside';
+  skin.transparent = see; skin.opacity = see ? 0.24 : 1; skin.depthWrite = !see; skin.needsUpdate = true;
+  inner.visible = see; head.castShadow = !see;
+  pet.visible = name === 'following';
+  if (name !== 'following') { robot.position.set(0, 0.3, 0); robot.rotation.y = 0; }
+  if (moveCamera) { camera.position.set(...s.cam); controls.target.set(...s.tgt); controls.update(); }
+  if (location.hash.slice(1) !== name) { try { history.replaceState(null, '', '#' + name); } catch (e) { location.hash = name; } }
+}
+document.querySelectorAll('[data-scene]').forEach(b => b.addEventListener('click', () => setScene(b.dataset.scene)));
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== current && SCENES[h]) setScene(h); });
+$('orbit').addEventListener('click', e => {
+  controls.autoRotate = !controls.autoRotate; e.currentTarget.setAttribute('aria-pressed', String(controls.autoRotate));
+});
+$('orbit').setAttribute('aria-pressed', String(controls.autoRotate));
+
+function resize() {
+  const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 46 : 34; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+setScene(location.hash.slice(1) || 'morning-mist');
+
+// ----------------------------------------------------------------- animation
+let last = performance.now(), t = reduceMotion ? 12 : 0, speed = 0, nextBlink = 2.5;
+const tmp = new THREE.Vector3(), mid = new THREE.Vector3();
+renderer.setAnimationLoop(() => {
+  const now = performance.now(), dt = Math.min((now - last) / 1000, 0.05); last = now; if (!reduceMotion) t += dt;
+
+  let moving = 0;
+  if (current === 'following') {
+    // the pet heads for its wandering path but is never allowed inside the robot's keep-out circle
+    const goal = petAt(t), p = pet.position, ox = p.x, oz = p.z, k = Math.min(1, dt * 3);
+    p.x += (goal.x - p.x) * k; p.z += (goal.z - p.z) * k;
+    let ax = p.x - robot.position.x, az = p.z - robot.position.z, ad = Math.hypot(ax, az);
+    if (ad < KEEP_OUT) {
+      if (ad < 0.01) { ax = 1; az = 0; ad = 1; }
+      p.x = robot.position.x + ax / ad * KEEP_OUT; p.z = robot.position.z + az / ad * KEEP_OUT;   // slide around the edge
+    }
+    const mx = p.x - ox, mz = p.z - oz;
+    if (Math.hypot(mx, mz) > 0.003) {
+      let turn = Math.atan2(mx, mz) - pet.rotation.y; turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+      pet.rotation.y += turn * Math.min(1, dt * 5);
+    }
+    petLegs.forEach((leg, i) => { leg.rotation.x = Math.sin(t * 6 + (i % 3 ? Math.PI : 0)) * 0.45; });
+    tmp.copy(p).sub(robot.position); const dist = Math.hypot(tmp.x, tmp.z);
+    let dy = Math.atan2(tmp.x, tmp.z) - robot.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    robot.rotation.y += dy * Math.min(1, dt * 2.2);
+    speed += ((dist > KEEP_OUT + 5 ? 9 : 0) - speed) * Math.min(1, dt * 2); if (dist < KEEP_OUT + 1) speed = 0;
+    robot.position.x += Math.sin(robot.rotation.y) * speed * dt; robot.position.z += Math.cos(robot.rotation.y) * speed * dt;
+    moving = speed / 9;
+    mid.copy(robot.position).lerp(p, 0.4); mid.y = 4; controls.target.lerp(mid, Math.min(1, dt * 1.5));
+  } else {
+    robot.rotation.y = 0.22 * Math.sin(t * 0.35);
+  }
+  // arms: slow idle ripple, or a travelling wave when crawling
+  arms.forEach((arm, i) => {
+    const idle = 0.07 + 0.09 * Math.sin(t * 1.3 + i * 0.8);
+    const step = 0.1 + 0.5 * Math.max(0, Math.sin(t * 5 + i * 2.4));
+    bendArm(arm, idle + (step - idle) * moving);
+    arm.pivot.rotation.y = arm.yaw + 0.05 * Math.sin(t * 0.9 + i) + moving * 0.12 * Math.sin(t * 5 + i * 2.4 + 1.2);
+  });
+  body.position.y = 0.06 * Math.sin(t * 1.6) + moving * 0.25 * Math.abs(Math.sin(t * 5));
+  body.rotation.z = moving * 0.04 * Math.sin(t * 5);
+  // blink
+  if (t > nextBlink + 0.16) nextBlink = t + 2 + ((Math.sin(t * 91.7) + 1) * 2);
+  const b = t > nextBlink ? Math.sin((t - nextBlink) / 0.16 * Math.PI) : 0;
+  eyes.forEach(e => e.scale.y = 1 - 0.92 * b);
+  if (SCENES[current].night) { skin.emissiveIntensity = 0.2 + 0.06 * Math.sin(t * 1.4); glow.intensity = 240 + 60 * Math.sin(t * 1.4); }
+
+  gears.forEach(g => g.gear.rotateZ(g.w * dt * (reduceMotion ? 0 : 1)));
+  motes.rotation.y = t * 0.02; motes.position.y = Math.sin(t * 0.3) * 1.2;
+  controls.update(); renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 — Spectrum visualizers switched off
+
+- The Spectrogram and Oscilloscope in the bottom-left sound panel are commented out in `Soundboard.tsx`; the Echogram map stays.
+
 ## 2026-12-12 — Live caption colour from the palette
 
 - The walker's on-screen words take `CHROMA.bubble.caption` (`METROPOLITAN.limestone`, set in `chroma/protagonists.ts`) instead of a hard-coded terminal green in `liveCaption.css`.
