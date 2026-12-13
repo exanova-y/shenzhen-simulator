@@ -39,14 +39,11 @@ export default function App() {
   // On unless switched off: the street is meant to go on for ever.
   const [torus, setTorus] = usePersisted('torus', true)
   const [oneill, setOneill] = usePersisted('oneill', true)
-  // The sound panels (Soundboard) and the optics panel (Rheostat) are switched in developer
-  // mode. Photoreal keeps its own memory of the sound panels, hidden until asked for, so the
-  // view is the picture rather than instruments over it.
-  const [audioscape, setAudioscape] = usePersisted(V2 ? 'audioscape:photoreal' : 'audioscape', !V2)
+  // Developer mode controls the photoreal optics panel.
   const [rheostat, setRheostat] = usePersisted('rheostat', false)
   // Open on a first visit, so help.md is seen; closing it with H is remembered across reloads.
   const [hudShown, setHudShown] = useState(() => localStorage.getItem('help') !== 'closed')
-  // The view, plant-detail, weather, torus, sound and audioscape switches, map facts and
+  // The view, plant-detail, weather, torus and sound switches, map facts and
   // debug readout are for working on the street, not walking it: hidden unless developer
   // mode is on (` key).
   const [developer, setDeveloper] = usePersisted('developer', false)
@@ -89,7 +86,7 @@ export default function App() {
       {walk && <LiveCaption />}
       {walk && FLOODED && <LotusPrompt />}
       <div className="lower-left">
-        {walk && audioscape && <Soundboard />}
+        {walk && <Soundboard />}
         {walk && <Credit />}
         <RainbowPreview />
       </div>
@@ -97,7 +94,7 @@ export default function App() {
       {walk && <Pockets />}
       {/* The world outside the help, dimmed while it is open; a click on it closes the help. */}
       {hudShown && <div className="shade" onClick={() => setHudShown(false)} />}
-      <nav className="views hud-toggle">
+      <nav className="hud-toggle hud-caption">
         <button aria-pressed={hudShown} onClick={() => setHudShown((shown) => !shown)}>
           Help (H)
         </button>
@@ -170,11 +167,6 @@ export default function App() {
               {walk && (
                 <button aria-pressed={!muted} onClick={() => setMuted(!muted)}>
                   {muted ? 'Sound off' : 'Sound on'}
-                </button>
-              )}
-              {walk && (
-                <button aria-pressed={audioscape} onClick={() => setAudioscape(!audioscape)}>
-                  {audioscape ? 'Audioscape shown' : 'Audioscape hidden'}
                 </button>
               )}
             </nav>

@@ -54,7 +54,7 @@ body {
 .hud-toggle {
   position: fixed;
   top: 6px;
-  right: 16px;
+  right: 6px;
   margin: 0;
 }
 
@@ -69,7 +69,7 @@ body {
   opacity: 0.75;
 }
 
-/* The tally and both credits inherit the map attribution's body text colour. */
+/* The tally, Help and both credits inherit the body's text colour. */
 .hud-caption {
   font-size: 11px;
   opacity: 0.7;
@@ -162,6 +162,19 @@ button[aria-pressed='true'] {
   padding: 4px 10px;
   font: inherit;
   font-size: 13px;
+}
+
+.hud-toggle button {
+  padding: 6px 10px;
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.hud-toggle button:is(:hover, :focus-visible, [aria-pressed='true']) {
+  text-decoration: underline;
 }
 
 /* Debug readout of the sound model, under the HUD text. */

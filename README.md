@@ -781,7 +781,7 @@ walking-street/
     ├── Loader.tsx           first-load cover: green progress bar fed by three's loading manager
     ├── MusicSource.tsx      the "♪ title · artist" caption while a store speaker in reach plays
     ├── Meadow.tsx           grass, small plants and dandelions over soil in the planters (v2): sparse everywhere, dense near the walker and thinning out by 12 m
-    ├── Soundboard.tsx       the sound panels, bottom left (walk; hidden by the developer-mode Audioscape button, and by default in photoreal): Echogram beside Spectrogram over Oscilloscope
+    ├── Soundboard.tsx       always visible in Walk mode, bottom left, with Echogram beside Spectrogram and Oscilloscope
     ├── Spectrogram.tsx      the heard song scrolling, with the released vs heard spectrum drawn over it
     ├── Readout.tsx          debug readout: position (map, cell, nearest seam), sound model, frame time and draw cost (Walk mode)
     ├── Rehearsal.tsx        the /load page: the Loader alone, a pretend load, reloading to loop

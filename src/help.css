@@ -48,7 +48,6 @@
 /* Its buttons inherit it, as do the shader-graph and pipeline-window buttons, dressed alike;
  * the debug readout keeps its monospace. */
 .hud,
-.hud-toggle,
 .sg-toggle,
 .sg-panel > header button {
   font-family: 'Ubuntu', 'PingFang SC', sans-serif;
@@ -114,9 +113,8 @@
   color: rgb(var(--help-accent));
 }
 
-/* Inside the help, on its toggle and on the shader-graph buttons, square corners in the accent. */
+/* Inside the help and on the shader-graph buttons, square corners in the accent. */
 .hud button,
-.hud-toggle button,
 .sg-toggle button,
 .sg-panel > header button {
   border-color: rgb(var(--help-accent) / 0.6);
@@ -125,14 +123,12 @@
 }
 
 .hud button:hover,
-.hud-toggle button:hover,
 .sg-toggle button:hover,
 .sg-panel > header button:hover {
   background: rgb(var(--help-accent) / 0.32);
 }
 
-.hud button[aria-pressed='true'],
-.hud-toggle button[aria-pressed='true'] {
+.hud button[aria-pressed='true'] {
   border-color: rgb(var(--help-accent));
   background: rgb(var(--help-accent) / 0.9);
   color: var(--help-ink);
