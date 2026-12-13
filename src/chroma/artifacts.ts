@@ -17,6 +17,8 @@ export const ARTIFACTS = {
     mist: '#c5f3ff',
     core: '#ffffff',
     halo: '#22ebff',
+    violet: '#8050ff',
+    pearl: '#fff6ce',
   },
   salvage: {
     // Canvas faces of the rooftop salvage shacks: tin, scrap circuit boards, a dead CRT, floor

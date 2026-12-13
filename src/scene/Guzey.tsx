@@ -5,7 +5,7 @@ import type { Look } from '../street/crowdDemographics.ts'
 import { Cutout } from './Cutout.tsx'
 import { GuzeyBook } from './GuzeyBook.tsx'
 import { Firecrackers } from './Firecrackers.tsx'
-import { usePulseOverlay } from './usePulseOverlay.ts'
+import { StarRail } from './StarRail.tsx'
 import { Paint } from '../rendering/Paint.tsx'
 import { CHROMA } from '../chroma/gamut.ts'
 import { audience } from '../street/guzeyAudience.ts'
@@ -49,7 +49,6 @@ export function Guzey() {
   const self = useRef<Group>(null)
   // Tipped back when he faints, about his seat, so the crosshair test still reads where he sits.
   const body = useRef<Group>(null)
-  usePulseOverlay(body)
   // The crosshair test reads where he is drawn, so it follows the seat wherever Water puts it.
   // The scene clock, for the face to read: brows up and lids open while he is taken aback.
   const clockTime = useRef(0)
@@ -132,6 +131,7 @@ export function Guzey() {
         </Cutout>
       </group>
       <Firecrackers />
+      <StarRail body={body} />
     </group>
   )
 }

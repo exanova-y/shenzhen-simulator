@@ -2,17 +2,20 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef, type RefObject } from 'react'
 import { Vector3, type Group } from 'three'
 import { RAILGUN } from '../physics/railgunImpulse.ts'
-import { torus } from '../physics/index.ts'
+import { image, torus } from '../physics/index.ts'
 import { audience } from '../street/guzeyAudience.ts'
 import { drawnAt } from './cull.ts'
-import { pulseSprite } from './pulseSprite.ts'
+import { pulseSprite, TIP } from './pulseSprite.ts'
+import { captureRail, type Rail } from './starPath.ts'
 
 const chest = new Vector3()
 const point = new Vector3()
+const shift = new Vector3()
 
 // Rotate the completed low-resolution picture as a unit. Rotating individual
 // pixel rectangles would leave antialiased seams between them.
 export function usePulseOverlay(body: RefObject<Group | null>) {
+  const rail = useRef<Rail | null>(null)
   const layers = useRef<{
     screen: CanvasRenderingContext2D
     strip: CanvasRenderingContext2D
@@ -39,6 +42,12 @@ export function usePulseOverlay(body: RefObject<Group | null>) {
     const canvas = screen.canvas
     body.current.localToWorld(chest.set(0, 0, 0.8))
     const cell = torus.cell
+    // Match the copy used by Guzey's interaction prompt, including across a seam.
+    const dxWorld = chest.x - camera.position.x
+    const dzWorld = chest.z - camera.position.z
+    const [east, north] = image(cell, [dxWorld, -dzWorld])
+    shift.set(east - dxWorld, 0, -north - dzWorld)
+    chest.add(shift)
     if (cell) drawnAt(point, chest, camera.position, [Math.cos(cell.angle), -Math.sin(cell.angle)])
     else point.copy(chest)
     camera.updateMatrixWorld()
@@ -65,6 +74,17 @@ export function usePulseOverlay(body: RefObject<Group | null>) {
     const y = h * 0.78 + drop * (h * 0.22 + 65)
     const dx = ((1 + side * point.x) * w) / 2 - x
     const dy = ((1 - point.y) * h) / 2 - y
+    const id = audience.speech?.id
+    if (t >= 0 && id !== undefined && rail.current?.id !== id) {
+      // Back-project the actual tip of the pixel sprite, then freeze both ends at impact.
+      const ratio = TIP / Math.max(TIP, Math.hypot(dx, dy))
+      const tip = new Vector3(
+        side * ((2 * (x + dx * ratio)) / w - 1),
+        1 - (2 * (y + dy * ratio)) / h,
+        0.5,
+      )
+      rail.current = captureRail(id, camera, tip, chest, shift)
+    }
     strip.setTransform(1, 0, 0, 1, 32, 90)
     strip.clearRect(-32, -90, strip.canvas.width, 180)
     pulseSprite(strip, t, Math.min(strip.canvas.width - 64, Math.round(Math.hypot(dx, dy))))
@@ -77,4 +97,5 @@ export function usePulseOverlay(body: RefObject<Group | null>) {
     screen.drawImage(strip.canvas, -32, -90)
     screen.restore()
   }, 0.5)
+  return rail
 }

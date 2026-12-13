@@ -21,13 +21,15 @@ First, reduce complexity by minimizing these three variables:
 - Include a tree of the files in readme per the directory for easy parsing
 - Names should be specific and precise, explaining the file without opening it. Prefer mutually exclusive, collectively exhaustive domain boundaries. Be precise. Names should be borrowed from physics, cs, engineering or cognitive science.  A good name sounds kind of like an engineering paper and kind of like Magic the Gathering cards. e.g. `jensenJacket.tsx` is a file constructing a jacket worn by Jensen Huang. Comments should be used to explain things that can’t be expressed in code, like the rationale for why a certain decision was made.
 - No authored source file may exceed 200 lines. Aim below 150 when the responsibilities divide naturally. The source-file check includes Astro, CSS, JavaScript, TypeScript, scripts, and tests.
+- All colour for scene should go into a few central .json or .ts files that reference the colour palette
+- Green hats are not allowed.
 - Current state in README.md. Include screenshots. be creative!
 - As your context gets filled up, record changes made to CHANGELOG.md. add takeaways, theoretical considerations or future questions to CONTEXT.md. Record in this format: initial state, goal state, obstacle, scale.
 - When picking new tools, compare possible tools by features, complexity, community size and date published
 
 ## deploy
 
-Deploy to adiabatic.garden/walk & adiabatic.garden/walkv2
+Deploy to adiabatic.garden/walk
 
 ## Typescript and Python
 

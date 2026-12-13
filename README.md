@@ -33,8 +33,8 @@ In [default ink mode](http://localhost:5173/?optics=ink), leave **Plant detail**
 Look up inside the cylinder to see the sea use the canal's four wave maps at ocean scale.
 Select **2** in developer mode to keep the detailed models at every distance.
 
-People have a separate **LOD 2 interaction range of 0–5 m**. Walk toward a phone
-reader with the crosshair on them to see the prompt. Step beyond 5 m to hide it.
+People have a separate **LOD 2 interaction range of 0–8 m**. Walk toward a phone
+reader with the crosshair on them to see the prompt. Step beyond 8 m to hide it.
 Changing plant detail leaves this range and face visibility unchanged.
 
 ![overview](examples/overview.png)
@@ -513,6 +513,12 @@ Street audio fades to silence over 0.3 seconds for the beam and returns over 0.3
 
 ![Pixel art preview of the beam at impact](examples/pixel-beam.png)
 
+When the beam clears, faceted stars rise from the path, from 5 m tall at the player
+to 50 m at Alexey. Step
+sideways to see the trail in depth. A repeat replaces the previous trail.
+
+![Star rail animation on a plain background](examples/star-rail.gif)
+
 Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test` (physics on the real street), `pnpm build`, `pnpm format`.
 
 Ink-v2, the flooded street: open `/?optics=ink-v2`, or press ≋ in developer mode. Water fills the
@@ -964,6 +970,9 @@ walking-street/
     │   ├── NarratorArms.tsx     the walker's own forearms and hands, up while they speak to Alexey, a move a phrase
     │   ├── pulseSprite.ts       pixel art for the charge, beam and sparks
     │   ├── usePulseOverlay.ts   tracks Alexey’s torso on the walker’s screen
+    │   ├── StarRail.tsx         draws the trail after each beam in one instanced mesh
+    │   ├── starCrystal.ts       faceted star geometry and rotation
+    │   ├── starPath.ts          perspective spacing and timing along the trail
     │   ├── Guzey.tsx            the cutout figure with sweater, scarf, coffee and book
     │   ├── Firecrackers.tsx     the string of firecrackers thrown at Alexey: pops, flashes, red shreds
     │   ├── GuzeyBook.tsx        the book in his hand: Gaidar's Гибель империи, gone when stolen, Долгое время pulled out 40 s later

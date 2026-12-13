@@ -2,7 +2,7 @@ import type { Body, Sight, Vector } from './boresight.ts'
 import { image, type Cell } from './torus.ts'
 
 /** LOD 2 for interaction prompts, independent of face visibility and plant detail. */
-export const PEOPLE_LOD2 = 5
+export const PEOPLE_LOD2 = 8
 
 /** Use the same copy for the frustum and the crosshair on a repeating street. */
 export function nearestFeet(eye: Vector, feet: Vector, cell: Cell | null): Vector {
