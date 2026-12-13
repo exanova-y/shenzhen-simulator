@@ -9,8 +9,8 @@ import {
   Vector3,
 } from 'three'
 import { V2 } from '../rendering/regime.ts'
-import { screenlit } from '../rendering/skin.ts'
-import type { Screenlit } from '../rendering/skin.ts'
+import { screenlit } from '../rendering/photoreal/skin.ts'
+import type { Screenlit } from '../rendering/photoreal/skin.ts'
 import { HEAD } from './figure.ts'
 import { CHROMA } from '../chroma/gamut.ts'
 

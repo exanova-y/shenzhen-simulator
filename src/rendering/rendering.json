@@ -1,41 +1,417 @@
-
 {
   "sun": {
+    "//": "The sun (Daylight.tsx), read every frame.",
+    "//azimuth": "compass degrees: 0 north, 90 east; 231 is the ink look's sun, south-west",
     "azimuth": 231,
+    "//elevation": "degrees above the horizon",
     "elevation": 57,
+    "//strength": "beam irradiance as a multiple of the sky dome's; a clear subtropical day is 6–10",
     "strength": 6,
     "color": "#fff4e0"
   },
   "sky": {
+    "//fill": "share of the HDRI dome that lights diffuse shade; low keeps shade blue and dim. Unused for now: the HDRI sky light is off (Daylight.tsx)",
     "fill": 0.35,
-    "haze": 0.55
+    "//haze": "haze extinction per kilometre: Pearl River Delta air, half the light gone by 1.3 km",
+    "haze": 0.55,
+    "//dome": "brightness of the painted sky (firmament.ts), which the grade's exposure skips",
+    "dome": 0.65,
+    "//domeRadius": "metres: radius of the painted dome (firmament.ts), inside the camera's far plane (5000). On reload",
+    "domeRadius": 4000
   },
   "shadow": {
+    "//": "Shadow mapping: the sun's cascaded shadow map (Daylight.tsx). on, mapSize, cascades and far take effect on reload.",
+    "on": true,
+    "//mapSize": "texels a side of each cascade: 1024 soft, 2048 sharp, 4096 costly",
+    "mapSize": 2048,
+    "//cascades": "slices of the view, nearest sharpest: 1-4",
+    "cascades": 4,
+    "//far": "metres the shadows reach; less puts more texels in the near cascade",
+    "far": 1500,
+    "//bias": "depth offset against speckled self-shadow (acne), in shadow-map depth; negative pushes toward the light; times cascade number. Too far from 0 and shadows detach from their feet",
     "bias": -0.0003,
-    "normalBias": 0.02
+    "//normalBias": "metres the lookup is pushed out along the surface: cures acne where the sun grazes",
+    "normalBias": 0.02,
+    "//intensity": "how much sun a shadow takes away: 1 black, 0 none",
+    "intensity": 1,
+    "//cameraNear": "metres: the shadow camera's near plane. On reload",
+    "cameraNear": 1,
+    "//cameraFar": "metres: the shadow camera's depth; must span lightMargin and the towers. On reload",
+    "cameraFar": 3000,
+    "//lightMargin": "metres each cascade's camera stands above its slice of the view. On reload",
+    "lightMargin": 300,
+    "//standoff": "metres the sun light stands from the point under the camera, along the sun direction; read every frame",
+    "standoff": 500
+  },
+  "contact": {
+    "//": "Contact shadows: screen-space rays toward the sun (three SSSNode, chain.ts) for the small shadows the map is too coarse for. on takes effect on reload. Trees also get a painted disc at their foot (scene/Umbra.tsx), which this does not touch.",
+    "on": true,
+    "//distance": "metres a ray marches toward the sun: the longest shadow it can draw",
+    "distance": 0.3,
+    "//thickness": "metres an occluder is assumed deep: bigger fills gaps behind thin things, too big smears",
+    "thickness": 0.05,
+    "//intensity": "how dark a contact shadow is: 1 black, 0 none",
+    "intensity": 0.25,
+    "//quality": "0..1: samples per ray",
+    "quality": 0.5
   },
   "occlusion": {
+    "//": "Ambient occlusion: GTAO (occlusion.ts), screen space, denoised by TRAA; multiplies the lit frame. on, samples and resolution take effect on reload.",
+    "on": true,
+    "//radius": "metres: a foot's width pools under soles and kerbs without greying facades",
     "radius": 0.6,
-    "strength": 1.4
+    "//strength": ">1 darkens; the paving is pale, so contact must bite to read",
+    "strength": 1.4,
+    "//samples": "per pixel: more is smoother and slower",
+    "samples": 12,
+    "//thickness": "metres an occluder is assumed deep",
+    "thickness": 1,
+    "//resolution": "share of the screen it is computed at: 0.5 half, 1 full",
+    "resolution": 0.5
   },
   "bounce": {
+    "//": "Global illumination: SSGI (chain.ts), one bounce of light gathered from what is on screen, added over albedo. Its own AO stays off (GTAO owns that). on, slices, steps and resolution take effect on reload.",
+    "on": true,
+    "//radius": "metres: sunlit paving reaching the shaded facade across the street",
     "radius": 10,
-    "intensity": 10
+    "//intensity": "multiplies the gathered light",
+    "intensity": 10,
+    "//tint": "the gathered light is multiplied by this colour: warm, like sunlit paving",
+    "tint": "#f7eac2",
+    "//slices": "directions searched per pixel",
+    "slices": 2,
+    "//steps": "samples along each direction",
+    "steps": 8,
+    "//resolution": "share of the screen it is computed at: 0.5 half, 1 full",
+    "resolution": 0.5
   },
   "water": {
+    "//ripple": "wind ripples, as a multiple of water.ts's waves; 0 is a mirror",
     "ripple": 1,
-    "skyReflectance": 6
+    "//skyReflectance": "sky brightness in water and glass, in environment-map units (specular.ts)",
+    "skyReflectance": 6,
+    "//roughness": "canal water's gloss (water.ts): 0 a perfect mirror; above ~0.1 the sky smears. Takes effect on reload.",
+    "roughness": 0.03,
+    "//ior": "water's index of refraction, sets Fresnel (F0 ≈ 0.02 at 1.333): higher reflects more underfoot. Reload.",
+    "ior": 1.333,
+    "//waves": "directional height maps, broadest first (first two move vertices, all shade reflections): heading (radians), length (metres; speed follows from deep-water dispersion), steepness (slope amplitude k·a, ~0.03–0.1). Reload.",
+    "waves": [
+      {
+        "heading": 0.3,
+        "length": 3.1,
+        "steepness": 0.08
+      },
+      {
+        "heading": 1.4,
+        "length": 1.7,
+        "steepness": 0.065
+      },
+      {
+        "heading": -0.7,
+        "length": 0.9,
+        "steepness": 0.055
+      },
+      {
+        "heading": 2.5,
+        "length": 0.45,
+        "steepness": 0.05
+      }
+    ],
+    "//fade": "metres from the camera: [ripples at full strength inside, gone past]; far ripples alias into sparkle. Reload.",
+    "fade": [
+      15,
+      120
+    ]
   },
   "reflection": {
+    "//intensity": "the material already reflects the sky map; SSR adds what the map lacks",
     "intensity": 0.7,
+    "//distance": "metres along the ray: a tower across the canal",
     "distance": 40,
-    "thickness": 0.3
+    "thickness": 0.3,
+    "//resolution": "share of the screen SSR is traced at: 0.5 half, 1 full. On reload",
+    "resolution": 0.5,
+    "//roughCut": "roughness at and above which a dielectric is not traced by SSR. On reload",
+    "roughCut": 0.3,
+    "//mirrorCut": "roughness at and below which a dielectric is traced in full; between the two it fades. On reload",
+    "mirrorCut": 0.08
   },
   "grade": {
+    "//": "Colour grade before AgX (grade.ts).",
     "exposure": 1,
+    "//contrast": "about mid-grey in log2; >1 steepens",
     "contrast": 1.08,
     "saturation": 0.92,
+    "//warmth": "white balance: + warms (red up, blue down)",
     "warmth": 0.035,
+    "//shadeCool": "shadows only: + cools toward the smoggy cyan of Shenzhen street photography",
     "shadeCool": 0.05
+  },
+  "palette": {
+    "//": "The pull toward the paints after AgX (chroma/lut.ts; the paints are LUT in chroma/palette.json).",
+    "//mix": "0 is the frame as rendered, 1 every colour on the paints",
+    "mix": 1,
+    "//purple": "how far shadows turn violet",
+    "purple": 0.6,
+    "//pull": "how far a colour's lightness moves to its paint's; 0 keeps every shade as lit",
+    "pull": 0.25,
+    "//lutSize": "grid points a side of the palette LUT (chain.ts): 33 is the .cube default, fine enough that no edge shows between them; 17-65. On reload",
+    "lutSize": 33
+  },
+  "leaf": {
+    "//": "Light through a leaf (translucency.ts).",
+    "//light": "linear RGB gains on sunlight through a leaf, multiplying its albedo: transmitted light is yellower",
+    "light": [
+      1,
+      1.15,
+      0.45
+    ],
+    "//amount": "fraction of the light on a leaf's far face that comes through (0–1)",
+    "amount": 0.6,
+    "//power": "how tightly the forward glow follows the sun's direction: higher is a tighter halo, ~1–8",
+    "power": 3,
+    "//forward": "strength of the glow looking toward the sun through leaves, relative to diffuse transmission",
+    "forward": 2,
+    "//distortion": "bends the scattering direction by the normal, since a leaf is not a pane (0–1)",
+    "distortion": 0.3
+  },
+  "hdri": {
+    "//": "Measuring the photographed sky (hdri.ts) once, as it loads: edits take effect on reload.",
+    "//skyPercentile": "0..1: the sky's brightest percentile, the reference the sun is found against; 0.99-0.999",
+    "skyPercentile": 0.995,
+    "//sunThreshold": "a pixel brighter than this many times that percentile is sun and is clipped out of the map; 2-10",
+    "sunThreshold": 4
+  },
+  "firmament": {
+    "//": "The painted sky's shape (firmament.ts); its colours are SKY_GRADIENT and SKY in palette.json. Read when the dome is built: edits take effect on reload.",
+    "//exponent": "power on the view's height above the horizon: low gives a thin warm band and most of the dome the overhead colour; 0.3-1",
+    "exponent": 0.45,
+    "//overcast": "0..1: how far full cloud cover turns the dome to SKY.overcast",
+    "overcast": 0.9
+  },
+  "scanTone": {
+    "//": "Scanned stone and paving as tone for the ink look (scanTone.ts). Read when a material compiles or a scan loads: edits take effect on reload.",
+    "//steps": "flat tone steps the scan is quantised to, like the cel bands; 3-12",
+    "steps": 6,
+    "//toneMin": "darkest the scan may make a point, as a multiple of its paint colour",
+    "toneMin": 0.5,
+    "//toneMax": "lightest, as a multiple of its paint colour",
+    "toneMax": 1.3,
+    "//anisotropy": "texture anisotropy of the scans: 1 blurs at grazing angles, 8-16 keeps them crisp",
+    "anisotropy": 8
+  },
+  "southPark": {
+    "//": "The cel-shaded paint (southPark.ts). Read at load and when a material compiles: edits take effect on reload.",
+    "//tones": "0-255 brightness of the cel bands, shade to lit; the shade is kept light because the reference illustration barely darkens its shadows",
+    "tones": [
+      150,
+      215,
+      255
+    ],
+    "//alphaTest": "0..1: alpha below which a cut-out leaf card's texel is discarded",
+    "alphaTest": 0.5,
+    "//swapGrey": "0..1: desaturation of a red-green-swapped leaf texture toward grey",
+    "swapGrey": 0.45,
+    "//swapGain": "linear RGB gains after the swap, dimming it to the scene's pigments",
+    "swapGain": [
+      0.62,
+      0.6,
+      0.42
+    ]
+  },
+  "thinning": {
+    "//": "Distance thinning of instanced clumps (thinning.ts). Read when a thinned material is built: edits take effect on reload.",
+    "//softness": "share of the density range one clump takes to shrink: wide reads as wilting, narrow keeps the falloff near its curve; 0.05-0.5",
+    "softness": 0.15
+  },
+  "pixelRatioGovernor": {
+    "//": "The pixel-ratio governor (pixelRatioGovernor.ts). Read straight from this file, not the panel's draft, so it stays testable without three.js; edits take effect on reload.",
+    "//fps": "target frame rate: the budget is 1000/fps ms",
+    "fps": 60,
+    "//slack": "a second whose mean frame time is over budget times this sheds pixels: 1.1 is under 55 fps at 60",
+    "slack": 1.1,
+    "//step": "the smallest change in ratio, up or down",
+    "step": 0.25,
+    "//grain": "ratios are rounded down to a multiple of this",
+    "grain": 0.125,
+    "//patience": "seconds steady at budget before trying more pixels",
+    "patience": 4,
+    "//memory": "seconds a ratio that proved too slow is left alone",
+    "memory": 60,
+    "//start": "the least ratio the governor starts at and asks for: the ink lines want 2× or more to stay smooth",
+    "start": 2,
+    "//ceiling": "the most ratio it ever asks for, however dense the screen",
+    "ceiling": 3,
+    "//floor": "the least ratio it gives way to",
+    "floor": 1
+  },
+  "relief": {
+    "//": "Paving depth by parallax occlusion mapping (relief.ts). Read when a paving material is built: edits take effect on reload.",
+    "//depth": "scales every set's depth; 0 is a flat scan, 1 as scanned, ~0–3",
+    "depth": 1,
+    "//slabs": "pale slabs (Tiles084): span = metres one repeat covers (3.2 puts a course on each 0.4 m file), depth = metres from highest to lowest point, gain = lift on the dark scan's albedo",
+    "slabs": {
+      "span": 3.2,
+      "depth": 0.012,
+      "gain": 2.2
+    },
+    "//flags": "flagstones: span 4.8 puts one tile on each 0.8 m stone (street/pavement.ts); gain lifts the near-black scan to mid grey",
+    "flags": {
+      "span": 4.8,
+      "depth": 0.008,
+      "gain": 1.6
+    },
+    "//steps": "layers the view ray is tested at; more is smoother and slower, ~6–20",
+    "steps": 10,
+    "//graze": "cosine below which the ray is treated as this flat, capping depth at grazing angles (0.2–0.6)",
+    "graze": 0.35,
+    "//fade": "metres from the camera: [full depth inside, none past]; far stones would shimmer",
+    "fade": [
+      15,
+      60
+    ]
+  },
+  "sward": {
+    "//": "Grass's surface over plants, and planter soil (sward.ts). Read when the material is built: edits take effect on reload.",
+    "//roughness": "a leaf's average roughness after rescaling the grass scan's: 0.55 a waxy leaf, lower is wet sheen",
+    "roughness": 0.55,
+    "//roughnessRange": "[min, max] clamp on that roughness per texel",
+    "roughnessRange": [
+      0.25,
+      1
+    ],
+    "//detail": "share of the scan's light-and-dark variation laid over a plant's colour: 0 flat, 1 full",
+    "detail": 0.5,
+    "//bump": "blade-scale relief on leaves, from the scan's luminance, ~0–2",
+    "bump": 0.6,
+    "//soilBump": "clods-and-straw relief on planter soil, ~0–2",
+    "soilBump": 0.8
+  },
+  "foliage": {
+    "//": "Downloaded plants' own materials (foliage.ts). Read when a plant is loaded: edits take effect on reload.",
+    "//roughnessFloor": "least roughness a plant part keeps: 0.6 stops scanned plants looking wet",
+    "roughnessFloor": 0.6,
+    "//alphaTest": "leaf cards' cut-out threshold on texture alpha: higher thins the leaves, lower fattens their edges (0.1–0.9)",
+    "alphaTest": 0.5,
+    "//autumnGrey": "how far autumn leaves, red and green swapped, are greyed toward their own luminance: 0 none, 1 grey",
+    "autumnGrey": 0.35,
+    "//greenThreshold": "how much a texel's green must exceed red and blue to take the species' leaf colour fully; flowers stay below it",
+    "greenThreshold": 0.04
+  },
+  "surfaces": {
+    "//": "Scanned PBR sets (surfaces.ts). Read when a material is built: edits take effect on reload.",
+    "//span": "metres of real surface one texture tile shows, from each asset's capture; lawn's is the soil set's, from its source metadata",
+    "span": {
+      "pavers": 1.8,
+      "roadbed": 2,
+      "concrete": 1.4,
+      "tiles": 0.6,
+      "plaster": 2,
+      "facade": 26,
+      "metal": 1,
+      "fabric": 0.15,
+      "foliage": 1.4,
+      "lawn": 1.75,
+      "marble": 2,
+      "rust": 1
+    },
+    "//finish": "gloss the maps do not carry: rough scales scanned roughness (1 as scanned), metal sets metalness where the set has none. facade's scan marks its glass metallic and smooth; 0.6 only takes the edge off. foliage and lawn are unused: sward.ts sets their gloss",
+    "finish": {
+      "pavers": {
+        "rough": 1
+      },
+      "roadbed": {
+        "rough": 1
+      },
+      "concrete": {
+        "rough": 1
+      },
+      "tiles": {
+        "rough": 0.7
+      },
+      "plaster": {
+        "rough": 1
+      },
+      "facade": {
+        "rough": 0.6
+      },
+      "metal": {
+        "rough": 0.8,
+        "metal": 0.9
+      },
+      "fabric": {
+        "rough": 1
+      },
+      "foliage": {
+        "rough": 1
+      },
+      "lawn": {
+        "rough": 1
+      },
+      "marble": {
+        "rough": 1
+      },
+      "rust": {
+        "rough": 1
+      }
+    },
+    "//matte": "roughness of untextured coats (people, props)",
+    "matte": 0.78,
+    "//anisotropy": "texture filtering samples for scans seen at a slant: 1 blurs the street, 8–16 keeps it sharp",
+    "anisotropy": 8
+  },
+  "bark": {
+    "//": "Scanned bark on tree trunks (bark.ts). Read when a tree is loaded: edits take effect on reload.",
+    "//span": "metres one tile covers: estimated from the furrow size, except Bark014's (barkPalm) 1.2 m from its metadata",
+    "span": {
+      "barkPale": 1,
+      "barkSmooth": 1,
+      "barkPalm": 1.2
+    },
+    "//depth": "bump depth in height-map units per screen step; the pale bark is furrowed deep, ~0.5–4",
+    "depth": {
+      "barkPale": 2.5,
+      "barkSmooth": 0.8,
+      "barkPalm": 1.5
+    },
+    "//own": "share of the model's own painted bark under the scan: keeps the species' hue, little enough that the grain reads (0–1)",
+    "own": 0.25
+  },
+  "skin": {
+    "//": "Subsurface wrap lighting on skin (skin.ts). Initial uniform values: edits take effect on reload.",
+    "//reach": "how far past the terminator light reaches, per channel (r, g, b), as a cosine: red travels furthest",
+    "reach": [
+      0.5,
+      0.25,
+      0.15
+    ],
+    "//screen": "a phone screen's light on its reader's face, as a multiple of the screen's colour",
+    "screen": 1.2,
+    "//roughness": "roughness of a screen-lit face",
+    "roughness": 0.78
+  },
+  "glazing": {
+    "//": "Shop-window glass (glazing.ts); the shop light's colour is palette.json glazing.shoplight. Read when built: edits take effect on reload.",
+    "//ior": "index of refraction of float glass: F0 = ((n−1)/(n+1))² ≈ 0.04 at 1.52; higher reflects more face-on",
+    "ior": 1.52,
+    "//roughness": "the pane's gloss: 0 a perfect mirror",
+    "roughness": 0.02,
+    "//shoplight": "brightness of the lit interior behind the glass, scene-linear; daylight outside is far brighter",
+    "shoplight": 0.08
+  },
+  "vitreous": {
+    "//": "Transparent glass of the ink look (vitreous.ts): tower walls, shop windows, parapets. Read when the material compiles: edits take effect on reload.",
+    "//faceOn": "0..1 opacity of a pane seen square on: low enough that what stands behind reads clearly, high enough that the tint still separates the pane from open air",
+    "faceOn": 0.3,
+    "//grazing": "0..1 opacity of a pane seen edge on: below 1 so even a silhouette stays glass rather than paint",
+    "grazing": 0.88,
+    "//power": "Fresnel exponent: how late the pane closes up as it turns away. Physical glass is 5, which leaves a cel-flat wall almost uniformly clear; 2.5 lets a tower's receding faces visibly thicken",
+    "power": 2.5,
+    "//frame": "0..1 opacity on the glass tile's inked mullion lines, so the frame reads against whatever shows through",
+    "frame": 0.92,
+    "//frameDark": "scene-linear luminance of the tile at and below which a texel is wholly frame (the ink lines are about 0.2)",
+    "frameDark": 0.25,
+    "//frameLight": "scene-linear luminance at and above which a texel is wholly pane (the lightest panes are about 0.85, spandrel strips about 0.6, so spandrels come out part-frosted)",
+    "frameLight": 0.8
   }
 }

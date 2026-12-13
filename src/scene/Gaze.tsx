@@ -35,6 +35,8 @@ interface GazeProps {
   heed?: () => number
   /** Clock time until which the head sweeps round, looking for what was hit, e.g. after walking into someone. */
   scan?: () => number
+  /** A point in the world to turn to whatever else is going on, e.g. a friend keeling over; null when there is none. */
+  toward?: () => Vector3 | null
   /** rad; how far the head hangs when not looking at anyone (+ tips the face down, e.g. over a phone) */
   bow?: number
   /** metres; how near the viewer must be to be looked at, in place of the mode's own */
@@ -51,7 +53,8 @@ interface GazeProps {
  * that tracks keeps its head on the viewer for as long as they are in range.
  * Anyone bumped looks round at the viewer for a moment, whatever their habit.
  */
-export function Gaze({ mode, heed, scan, range, bow = 0, pivot: shared, children }: GazeProps) {
+export function Gaze(props: GazeProps) {
+  const { mode, heed, scan, toward, range, bow = 0, pivot: shared, children } = props
   const own = useRef<Group>(null)
   const head = shared ?? own
   const viewer = useMemo(() => new Vector3(), [])
@@ -62,7 +65,9 @@ export function Gaze({ mode, heed, scan, range, bow = 0, pivot: shared, children
   useFrame(({ camera, clock }, delta) => {
     const pivot = head.current
     // Figures that can be bumped keep running, so a head turned by a bump comes back.
-    if ((!mode && !heed && !scan) || !pivot?.parent) return
+    if ((!mode && !heed && !scan && !toward) || !pivot?.parent) return
+    // Something beside them to look at comes before the viewer.
+    const aside = toward?.() ?? null
     if (scan && clock.elapsedTime < scan()) {
       const k = 1 - Math.exp(-SCAN.ease * Math.min(delta, 0.1))
       const yaw = SCAN.yaw * Math.sin((2 * Math.PI * (clock.elapsedTime + phase)) / SCAN.sweep)
@@ -70,17 +75,19 @@ export function Gaze({ mode, heed, scan, range, bow = 0, pivot: shared, children
       pivot.rotation.y += (0 - pivot.rotation.y) * k
       return
     }
-    const startled = heed !== undefined && clock.elapsedTime < heed()
+    const startled = aside !== null || (heed !== undefined && clock.elapsedTime < heed())
     const tracking = startled || mode === 'track'
     const limit = startled ? STARTLE : tracking ? TRACK : GLANCE
     let yaw = 0
     let pitch = bow
-    const near = pivot.getWorldPosition(seen).distanceTo(camera.position) < (range ?? limit.range)
+    const near =
+      aside !== null ||
+      pivot.getWorldPosition(seen).distanceTo(camera.position) < (range ?? limit.range)
     const attentive =
       tracking || (mode === 'glance' && (clock.elapsedTime + phase) % PERIOD < PERIOD * LOOKING)
     if (near && attentive) {
       // The camera in the neck's frame: x ahead, y left, z up from the neck.
-      pivot.parent.worldToLocal(viewer.copy(camera.position))
+      pivot.parent.worldToLocal(viewer.copy(aside ?? camera.position))
       const bearing = Math.atan2(viewer.y, viewer.x)
       if (tracking || Math.abs(bearing) < BEHIND) {
         yaw = Math.max(-limit.maxYaw, Math.min(limit.maxYaw, bearing))

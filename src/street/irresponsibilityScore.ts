@@ -22,6 +22,7 @@ export const FALL = 1 // points added per fall off a tree: a skill issue, not a 
 export const CLIMB = 6 // points added per tree climbed: the trees are the street's, not a playground
 export const THEFT = 20 // points added per card swapped out of Jensen's hand: theft, not mischief
 export const SNATCH = 50 // points added per phone taken from a pedestrian's hand: a person, not a billionaire
+export const PILFER = 10 // points added per book taken from Alexey's hand: petty, and he will buy another
 
 export class Ledger {
   points: number
@@ -76,6 +77,16 @@ export class Ledger {
   snatched(): void {
     this.notice = { text: 'You stole their phone.', points: SNATCH, id: (this.notice?.id ?? 0) + 1 }
     this.change(SNATCH)
+  }
+
+  /** Taking the book out of Alexey's hand (guzeyAudience.ts). */
+  pilfered(): void {
+    this.notice = {
+      text: 'You stole Alexey’s book.',
+      points: PILFER,
+      id: (this.notice?.id ?? 0) + 1,
+    }
+    this.change(PILFER)
   }
 
   /** Falling off one of the trees, from its trunk or its boughs. */

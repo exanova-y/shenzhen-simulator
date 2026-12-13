@@ -1,15 +1,37 @@
 // What moves people: e-scooters, boats, mopeds.
 // Shared colours by name from palette.ts, the rest as #rrggbb; gathered into CHROMA by gamut.ts.
-import { HILLSIDE, PIGMENT, SPRING } from './palette.ts'
+import { ANCIENT_GREEK, HILLSIDE, PIGMENT, SPRING, SUNSET } from './palette.ts'
 
 export const CONVEYANCES = {
   escooters: {
     // The electric-scooter fleet and its riders; read by src/street/escooters.ts. Riders take these
     // in turn by index, so keep order and length.
+    // Machines and helmets from the palettes the LUT paints with (SUNSET, HILLSIDE, SPRING);
+    // jackets from the crowd's Ancient Greek (populace.ts), so riders dress like the pedestrians.
+    // The courier yellow is marigold: still a delivery uniform, but the sunset's yellow, not a brand's.
     // deck and stem paint
-    decks: ['#2c2f36', '#e4e1d8', '#3f6f8f', '#c2412d', '#2c2f36'],
-    helmets: ['#f2c230', '#f2f0ea', '#2b4a8a', '#d9532c', '#4f8f5a'],
-    jackets: ['#f2c230', '#2b6fb3', '#3a3d44', '#c2412d', '#e8e4da'],
+    decks: [
+      SUNSET.darkViolet,
+      SPRING.sandstone,
+      HILLSIDE.skyTeal,
+      HILLSIDE.terracotta,
+      SUNSET.veryDarkAvocado,
+    ],
+    helmets: [
+      HILLSIDE.marigold,
+      SPRING.coconut,
+      SPRING.eveningBlue,
+      HILLSIDE.rust,
+      // Never green: a green hat (戴绿帽子) says the wearer's wife is unfaithful.
+      SUNSET.lightShellPink,
+    ],
+    jackets: [
+      HILLSIDE.marigold,
+      ANCIENT_GREEK.sageGreenGrey,
+      ANCIENT_GREEK.westCoast,
+      ANCIENT_GREEK.favouriteAle,
+      ANCIENT_GREEK.herbalist,
+    ],
   },
   boats: {
     // The GPU-cluster boat: graphics cards, server cabinets and their lights. Read by
@@ -28,19 +50,19 @@ export const CONVEYANCES = {
   },
   moped: {
     // The commuter e-moped. Read by src/scene/Moped.tsx.
-    ink: '#15161a',
-    steel: '#9a9ca3',
-    lamp: '#fff1b8',
-    tail: '#d8322a',
-    quilt: '#2a3348',
-    crate: '#e9e6de',
+    ink: PIGMENT.ink,
+    steel: SPRING.parkingLotGray,
+    lamp: SUNSET.lightAutumnGold,
+    tail: HILLSIDE.terracotta,
+    quilt: SPRING.eveningBlue,
+    crate: SPRING.coconut,
   },
   sampan: {
     // The sampan. Read by src/scene/Sampan.tsx.
     thwart: '#c9a273',
   },
   vendorSampan: {
-    // The hardware hawkers' boat. Read by src/scene/VendorSampan.tsx and flotillaCanvases.ts.
+    // The hardware hawkers' boat. Read by src/rendering/ink-v2/VendorSampan.tsx and flotillaCanvases.ts.
     hull: PIGMENT.wood,
     gunwale: HILLSIDE.umber,
     rib: SPRING.soilBrown,

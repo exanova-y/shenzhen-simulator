@@ -81,12 +81,13 @@ export function Crowd({ throng }: { throng: Throng }) {
     throng.step(clock.elapsedTime, dt, viewer, torus.cell)
     now.current = clock.elapsedTime
     ambience.scroll = feed(throng, clock.elapsedTime, [here[0], here[1], camera.position.y])
-    const people = throng.agents.map(({ position, walker }) => ({
+    const people = throng.agents.map(({ position, walker }, i) => ({
       position,
+      elevation: lift(i, throng.footing.height(position)),
       height: STANDING * walker.look.stature,
       phone: walker.look.phone,
     }))
-    retort.survey(people, viewer && sightOf(camera), clock.elapsedTime)
+    retort.survey(people, viewer && sightOf(camera), clock.elapsedTime, torus.cell)
     // Robbed, a reader has nothing to read: they look where they are going again.
     throng.agents.forEach((agent, i) => void (agent.reader &&= !retort.bereft(i)))
     // Each new bubble is said once, as it appears: the voiced walker's from recorded takes,
@@ -109,7 +110,7 @@ export function Crowd({ throng }: { throng: Throng }) {
       const step = clock.elapsedTime * walker.speed * 5 + walker.start
       // In the flooded street, at the height of the walkway underfoot.
       group.userData.bob = 0.05 * Math.abs(Math.sin(step))
-      const deck = lift(i, throng.footing.height(position))
+      const deck = people[i].elevation
       group.position.set(position[0], position[1], deck + group.userData.bob)
       group.rotation.set(0.07 * Math.sin(step), 0, Math.atan2(pose.heading[1], pose.heading[0]))
     })

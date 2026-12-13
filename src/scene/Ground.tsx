@@ -36,7 +36,7 @@ function Ribbon({ path }: { path: Path }) {
     <mesh geometry={geometry} position-z={LIFT[kind]} receiveShadow>
       <Paint
         color={PATH_COLOR[kind]}
-        surface={kind === 'road' ? 'asphalt' : 'pavers'}
+        surface={kind === 'road' ? 'roadbed' : 'pavers'}
         metresPerUV={path.width}
       />
     </mesh>

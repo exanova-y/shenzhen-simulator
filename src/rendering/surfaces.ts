@@ -12,13 +12,13 @@ import {
   uv,
   vec4,
 } from 'three/tsl'
-import { arcade } from './arcade.ts'
-import { glazing } from './glazing.ts'
-import { mirror } from './specular.ts'
-import { SkinMaterial } from './skin.ts'
-import { grassy, lawn } from './sward.ts'
+import { arcade } from './photoreal/arcade.ts'
+import { glazing } from './photoreal/glazing.ts'
+import { mirror } from './photoreal/specular.ts'
+import { SkinMaterial } from './photoreal/skin.ts'
+import { grassy, lawn } from './photoreal/sward.ts'
 import { TUNING } from './tuning.ts'
-import { water } from './water.ts'
+import { water } from './photoreal/water.ts'
 
 /**
  * The scanned PBR sets in public/textures/pbr (see scripts/pbr.ts), plus
@@ -27,7 +27,7 @@ import { water } from './water.ts'
 export type Surface = Scanned | Clear
 type Scanned =
   | 'pavers'
-  | 'asphalt'
+  | 'roadbed'
   | 'concrete'
   | 'tiles'
   // building walls: clean white render (Plaster002), tinted pale sandstone by Buildings.tsx
@@ -40,6 +40,8 @@ type Scanned =
   | 'lawn'
   // polished black marble (Marble016): the rims of the planting beds
   | 'marble'
+  // flaking rust on old iron (Rust009): the machinic garden's machine plants
+  | 'rust'
 type Clear = 'water' | 'glass'
 
 /** Each clear surface is one material for the whole scene, whatever colour is asked for. */

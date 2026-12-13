@@ -1,4 +1,4 @@
-import { BufferGeometry, Float32BufferAttribute, Path, Shape } from 'three'
+import { BoxGeometry, BufferGeometry, Float32BufferAttribute, Path, Shape } from 'three'
 import type { Point } from '../street/types.ts'
 
 function trace<T extends Path>(path: T, ring: Point[]): T {
@@ -47,4 +47,34 @@ export function toRibbon(line: Point[], width: number): BufferGeometry {
 export function centroid(ring: Point[]): Point {
   const sum = ring.reduce(([sx, sy], [x, y]) => [sx + x, sy + y], [0, 0])
   return [sum[0] / ring.length, sum[1] / ring.length]
+}
+
+/**
+ * A box whose UVs are in metres on every face, for tiles drawn to a real size (the glass tile is
+ * 8 m, textures.ts). BoxGeometry spans each face 0..1 whatever its size, which would stretch a
+ * tile along a long, thin part such as a bridge's parapet.
+ */
+export function metredBox(width: number, height: number, depth: number): BoxGeometry {
+  const box = new BoxGeometry(width, height, depth)
+  const uv = box.getAttribute('uv')
+  // Faces in BoxGeometry's order (+x, −x, +y, −y, +z, −z), four vertices each: the face's u and v sides.
+  const sides = [
+    depth,
+    height,
+    depth,
+    height,
+    width,
+    depth,
+    width,
+    depth,
+    width,
+    height,
+    width,
+    height,
+  ]
+  for (let i = 0; i < uv.count; i++) {
+    const face = Math.floor(i / 4)
+    uv.setXY(i, uv.getX(i) * sides[face * 2], uv.getY(i) * sides[face * 2 + 1])
+  }
+  return box
 }

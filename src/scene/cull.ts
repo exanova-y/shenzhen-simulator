@@ -92,13 +92,21 @@ export function inView(
   return shown
 }
 
+/** Whether a mesh is drawn blended (glass): images.ts draws these after every copy's opaque paint. */
+const glassy = (mesh: Mesh | Line) =>
+  [mesh.material].flat().some((material) => material.transparent)
+
 /**
- * Draws only the flagged meshes, or all of them again with no flags. Done with
+ * Draws only the flagged meshes, or all of them again with no flags; with a
+ * `phase`, only the opaque ones or only the glass among them. Done with
  * layers rather than `visible`, which other code switches for its own reasons
  * and which would hide a mesh's children with it.
  */
-export function show(census: Census, shown?: Uint8Array) {
-  census.meshes.forEach((mesh, i) => (mesh.layers.mask = shown ? shown[i] : 1))
+export function show(census: Census, shown?: Uint8Array, phase?: 'opaque' | 'glass') {
+  census.meshes.forEach((mesh, i) => {
+    const on = shown ? shown[i] : 1
+    mesh.layers.mask = on && phase && glassy(mesh) !== (phase === 'glass') ? 0 : on
+  })
 }
 
 // Metres. The sun's shadow map has a texel about 0.25 m across (1000 m over

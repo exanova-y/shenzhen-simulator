@@ -1,5 +1,7 @@
-import { useMemo } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { useMemo, useRef } from 'react'
 import { Color, Matrix4, Quaternion, Vector3 } from 'three'
+import type { Group } from 'three'
 import type { Look, Mood } from '../street/crowdDemographics.ts'
 import type { Speaker } from '../street/timeline.ts'
 import { Articulation } from './FlautistArticulations.tsx'
@@ -41,6 +43,8 @@ interface Face {
 }
 
 const level = (lift: number): Brow => ({ lift, tilt: 0, arch: false })
+// Taken aback: brows this much higher, lids gone, eased in and out at this rate.
+const STARTLE = { lift: 0.09, rate: 10 }
 const raised: Brow = { lift: 0.15, tilt: 0.05, arch: true }
 
 // Brows alone cannot tell nonchalance from smugness; the lids and mouth finish it.
@@ -107,8 +111,19 @@ function Mouth({ shape }: { shape: Face['mouth'] }) {
  * the eyes (FACE in figure.ts). Without a mood: no brows, open eyes, a flat mouth.
  * A speaker's mouth opens and closes while they say a line.
  */
-export function Expression({ look, speaker }: { look: Look; speaker?: Speaker }) {
+export function Expression(props: { look: Look; speaker?: Speaker; aghast?: () => boolean }) {
+  const { look, speaker, aghast } = props
   const face = look.mood ? FACES[look.mood] : undefined
+  const brows = useRef<(Group | null)[]>([])
+  const lids = useRef<(Group | null)[]>([])
+  const startle = useRef(0)
+  useFrame((_, delta) => {
+    if (!aghast) return
+    const ease = 1 - Math.exp(-STARTLE.rate * Math.min(delta, 0.1))
+    startle.current += (Number(aghast()) - startle.current) * ease
+    brows.current.forEach((brow) => brow && (brow.position.z = startle.current * STARTLE.lift))
+    lids.current.forEach((lid) => lid && (lid.visible = startle.current < 0.5))
+  })
   // Blonde brows on pale skin vanish at street distance; darkening them halfway keeps the expression.
   const brow = useMemo(
     () => `#${new Color(look.hairColor).lerp(new Color(INK), 0.5).getHexString()}`,
@@ -126,32 +141,44 @@ export function Expression({ look, speaker }: { look: Look; speaker?: Speaker })
           return (
             <group key={side}>
               {/* Turning about x by side × tilt lifts the end of the brow away from the nose. */}
-              <group position={[browDepth(y, lift), y, lift]} rotation-x={side * tilt}>
-                {arch ? (
-                  <group position-z={-0.09}>
-                    <Arc radius={0.09} angle={1.3} middle={1} color={brow} />
-                  </group>
-                ) : (
-                  <mesh>
-                    <boxGeometry args={[0.03, 0.13, 0.03]} />
-                    <Paint color={brow} />
-                  </mesh>
-                )}
+              <group
+                ref={(group) => {
+                  brows.current[i] = group
+                }}
+              >
+                <group position={[browDepth(y, lift), y, lift]} rotation-x={side * tilt}>
+                  {arch ? (
+                    <group position-z={-0.09}>
+                      <Arc radius={0.09} angle={1.3} middle={1} color={brow} />
+                    </group>
+                  ) : (
+                    <mesh>
+                      <boxGeometry args={[0.03, 0.13, 0.03]} />
+                      <Paint color={brow} />
+                    </mesh>
+                  )}
+                </group>
               </group>
               {face.lid > 0 && (
-                // A cap of a sphere, a little larger than the eye white and in front
-                // of the pupil, covering its top `lid` fraction. The sphere's pole is
-                // +y; a quarter turn about x stands it up.
-                <mesh
-                  position={[0, y, 0]}
-                  rotation-x={Math.PI / 2}
-                  scale={[LID.depth, LID.height, 0.116]}
+                <group
+                  ref={(group) => {
+                    lids.current[i] = group
+                  }}
                 >
-                  <sphereGeometry
-                    args={[1, 16, 8, 0, Math.PI * 2, 0, Math.acos(1 - 2 * face.lid)]}
-                  />
-                  <Paint color={look.skin} skin />
-                </mesh>
+                  // A cap of a sphere, a little larger than the eye white and in front // of the
+                  pupil, covering its top `lid` fraction. The sphere's pole is // +y; a quarter turn
+                  about x stands it up.
+                  <mesh
+                    position={[0, y, 0]}
+                    rotation-x={Math.PI / 2}
+                    scale={[LID.depth, LID.height, 0.116]}
+                  >
+                    <sphereGeometry
+                      args={[1, 16, 8, 0, Math.PI * 2, 0, Math.acos(1 - 2 * face.lid)]}
+                    />
+                    <Paint color={look.skin} skin />
+                  </mesh>
+                </group>
               )}
             </group>
           )

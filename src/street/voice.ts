@@ -1,6 +1,7 @@
 // Who is saying what, across every script in the street.
 import { custody } from './jensenAwareness.ts'
 import { utterance } from './dialogue.ts'
+import { audience } from './guzeyAudience.ts'
 import { CURSE, QUIET, QUOTES, remark, RUIN } from './jensenMonologue.ts'
 import { seeded } from './polygon.ts'
 import { timeline } from './timeline.ts'
@@ -46,8 +47,19 @@ function jensen(time: number): Utterance | null {
   return now && { ...now, id: ROBBED + now.id }
 }
 
+/**
+ * The line being said by the lake at `time`: Alexey's answer to the walker first,
+ * then Yudhister's "Oh dear." as he faints; nothing else while the walker has him
+ * taken aback; otherwise the pair's own talk.
+ */
+export function lakeside(time: number): Utterance | null {
+  return (
+    audience.line(time) ?? audience.aside(time) ?? (audience.hushed(time) ? null : utterance(time))
+  )
+}
+
 /** The line `speaker` is saying at clock time `time` (seconds), or null if silent. */
 export function said(speaker: Speaker, time: number): Utterance | null {
-  const now = speaker === 'jensen' ? jensen(time) : utterance(time)
+  const now = speaker === 'jensen' ? jensen(time) : lakeside(time)
   return now?.speaker === speaker ? now : null
 }

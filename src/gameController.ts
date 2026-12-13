@@ -6,6 +6,8 @@
  * and nothing else has to compare timestamps to learn that a card was sold.
  *
  *   loading ──arrive──▶ playing ──out of cash──▶ gameover ──restart──▶ playing
+ *
+ * What the player can do within a phase, and how one move leads to another, is in affordances.ts.
  */
 import { GameState, type System } from './gameState.ts'
 import { burn } from './street/burnRate.ts'

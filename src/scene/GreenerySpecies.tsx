@@ -2,27 +2,28 @@ import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { Suspense, useMemo, useRef } from 'react'
 import type { InstancedMesh } from 'three'
-import { apart, torus } from '../physics/index.ts'
+import { torus } from '../physics/index.ts'
 import type { Plant, Species } from '../street/species.ts'
 import { GROUNDCOVER } from '../chroma/gamut.ts'
 import { FLORA } from './flora.ts'
 import { mangroveParts } from './mangroveGeometry.ts'
-import { prepare } from './models.ts'
+import { OPTICS } from '../rendering/regime.ts'
+import { HabitatTrees } from '../rendering/default/HabitatTrees.tsx'
+import { canopy } from './canopy.ts'
+import { exposedPlant } from './leafExposure.ts'
+import { unlined } from './models.ts'
 import type { Part } from './models.ts'
 import { Paint } from '../rendering/Paint.tsx'
-import {
-  DETAIL_RANGE,
-  DETAIL_RANGE_TORUS,
-  accents,
-  fill,
-  footing,
-  level,
-  shape,
-} from './lodPlants.ts'
+import { accents, fill, footing, habitatFallback, plantLevels, shape } from './lodPlants.ts'
 import type { Detail } from './lodPlants.ts'
 import { TEXTURE } from './textures.ts'
 
 const url = (species: Species) => `${import.meta.env.BASE_URL}models/${FLORA[species].model}`
+
+// Trunks and the simple crowns go without ink lines, as the leaves do (models.ts).
+const BARE = { castShadow: true, receiveShadow: true, userData: { inkMaterial: unlined } }
+
+const CANOPY = canopy()
 
 /** Species with no model file, their parts built in code instead. */
 const BUILT: Partial<Record<Species, () => Part[]>> = { mangrove: mangroveParts }
@@ -44,6 +45,7 @@ interface StandProps {
  */
 function Stand({ species, plants, detail, parts }: StandProps) {
   const { crown, trunk, accent } = FLORA[species]
+  const habitat = habitatFallback(species, detail, OPTICS === 'ink')
   const placed = useMemo(() => {
     const simple = shape(species)
     const spots = accents(species)
@@ -51,6 +53,7 @@ function Stand({ species, plants, detail, parts }: StandProps) {
       const base = footing(plant)
       const at = (local: (typeof spots)[number]) => base.clone().multiply(local)
       return {
+        base,
         trunk: at(simple.trunk),
         crown: at(simple.crown),
         accents: spots.map(at),
@@ -66,17 +69,8 @@ function Stand({ species, plants, detail, parts }: StandProps) {
   const drawn = useRef('')
 
   useFrame(({ camera }) => {
-    // Street x east / y north / z up is world x / −z / y (see Scene.tsx).
-    const range = torus.cell ? DETAIL_RANGE_TORUS : DETAIL_RANGE
-    const levels = plants.map(({ position: [x, y, z] }) =>
-      level(
-        detail,
-        apart(camera.position.x - x, camera.position.y - z, camera.position.z + y, torus.cell),
-        !!parts,
-        range,
-      ),
-    )
-    const state = levels.join('')
+    const levels = plantLevels(plants, detail, camera.position, torus.cell, !!parts)
+    const state = detail + ':' + levels.join('')
     if (state === drawn.current) return
     drawn.current = state
     const simple = placed.filter((_, i) => levels[i] < 2)
@@ -86,7 +80,7 @@ function Stand({ species, plants, detail, parts }: StandProps) {
     )
     fill(
       crowns.current,
-      simple.map((plant) => plant.crown),
+      simple.map((plant) => (habitat ? plant.base : plant.crown)),
     )
     fill(
       dots.current,
@@ -104,19 +98,27 @@ function Stand({ species, plants, detail, parts }: StandProps) {
   const blossom = species === 'bougainvillea'
   return (
     <>
-      {trunk > 0 && (
-        <instancedMesh ref={trunks} args={[undefined, undefined, plants.length]} castShadow>
+      {!habitat && trunk > 0 && (
+        <instancedMesh ref={trunks} args={[undefined, undefined, plants.length]} {...BARE}>
           <cylinderGeometry args={[0.022, 0.03, 1, 7]} />
           <Paint color={GROUNDCOVER.trunk} />
         </instancedMesh>
       )}
-      <instancedMesh ref={crowns} args={[undefined, undefined, plants.length]} castShadow>
-        <icosahedronGeometry args={[1, 1]} />
-        {/* Only blossom is drawn on; green crowns keep plain shading. */}
-        <Paint color={crown} map={blossom && detail !== 0 ? TEXTURE.blossom : undefined} />
-      </instancedMesh>
+      {habitat ? (
+        <HabitatTrees species={species} count={plants.length} batch={crowns} />
+      ) : (
+        <instancedMesh ref={crowns} args={[undefined, undefined, plants.length]} {...BARE}>
+          <primitive object={CANOPY} attach="geometry" />
+          {/* Only blossom is drawn on; green crowns keep plain shading. */}
+          <Paint color={crown} map={blossom && detail !== 0 ? TEXTURE.blossom : undefined} />
+        </instancedMesh>
+      )}
       {accent && (
-        <instancedMesh ref={dots} args={[undefined, undefined, plants.length * accent.count]}>
+        <instancedMesh
+          ref={dots}
+          args={[undefined, undefined, plants.length * accent.count]}
+          userData={BARE.userData}
+        >
           <icosahedronGeometry args={[1, 1]} />
           <Paint color={accent.color} />
         </instancedMesh>
@@ -128,10 +130,11 @@ function Stand({ species, plants, detail, parts }: StandProps) {
             models.current[i] = batch
           }}
           args={[part.geometry, part.material, plants.length]}
-          userData={{ inkMaterial: part.ink }}
+          userData={{ inkMaterial: part.ink ?? unlined }}
           // The geometry belongs to the cached model file; unmounting must not free it.
           dispose={null}
           castShadow
+          receiveShadow
         />
       ))}
     </>
@@ -140,7 +143,7 @@ function Stand({ species, plants, detail, parts }: StandProps) {
 
 function Modelled(props: StandProps) {
   const { scene } = useGLTF(url(props.species))
-  const parts = useMemo(() => prepare(scene, FLORA[props.species]), [scene, props.species])
+  const parts = useMemo(() => exposedPlant(scene, FLORA[props.species]), [scene, props.species])
   return <Stand {...props} parts={parts} />
 }
 

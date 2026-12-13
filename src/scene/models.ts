@@ -2,7 +2,7 @@ import { Box3, DoubleSide, Matrix4, MeshBasicMaterial, NoBlending, Vector3 } fro
 import type { BufferGeometry, Material, Mesh, MeshStandardMaterial, Object3D, Texture } from 'three'
 import type { Flora } from './flora.ts'
 import { toon } from '../rendering/southPark.ts'
-import { foliage } from '../rendering/foliage.ts'
+import { foliage } from '../rendering/photoreal/foliage.ts'
 import { V2 } from '../rendering/regime.ts'
 import { CHROMA } from '../chroma/gamut.ts'
 
@@ -13,7 +13,20 @@ import { CHROMA } from '../chroma/gamut.ts'
  * a stock material rather than a hand-written shader, so it is instanced and
  * bent round the torus (curvature.ts) exactly as the painted leaves are.
  */
-function leafNormals(map: Texture): Material {
+/**
+ * The same flag for a solid part of a plant (trunk, bark, a far-off ball crown): drawn into the
+ * normal buffer as foliage, so the whole plant goes without ink lines, not only its leaves.
+ */
+export const unlined: Material = new MeshBasicMaterial({ blending: NoBlending, toneMapped: false })
+unlined.onBeforeCompile = (shader) => {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <dithering_fragment>',
+    'gl_FragColor = vec4(0.5, 0.5, 1.0, 0.0);',
+  )
+}
+unlined.customProgramCacheKey = () => 'unlined'
+
+export function leafNormals(map: Texture): Material {
   const material = new MeshBasicMaterial({
     map,
     alphaTest: 0.5,

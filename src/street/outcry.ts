@@ -1,10 +1,11 @@
 import { APOLOGIES } from './scrollPhone.ts'
+import { CROWD } from '../speeches.ts'
 
 /**
  * What someone the walker walks into says, in the two seconds they look round
  * (throng.ts HEED). Startled, not yet cross: the angry lines are retort.ts's.
  */
-export const OUTCRIES = ['哎呀！', '哎哟', '看路啊', '小心点！', '喂！', '干嘛呀']
+export const OUTCRIES = CROWD.outcries
 
 /** Every line said on a bump, either side of it: spoken aloud, not just bubbled. */
 export const BUMPED = new Set([...OUTCRIES, ...APOLOGIES])

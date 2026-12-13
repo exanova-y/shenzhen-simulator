@@ -1,5 +1,40 @@
 # Context
 
+## Version branches
+
+- Initial state — One scene chose materials, lighting and both postprocessing pipelines inline.
+- Goal state — Develop each version on its own branch while sharing gameplay and the palette.
+- Obstacle — Branch names disappear in archives and detached CI jobs. Explicit Vite modes keep those builds reproducible.
+- Scale — Three startup choices, two rendering backends and one shared street simulation.
+
+## People LOD 2
+
+- Initial state — A lakeside prompt depended on the plant rendering range.
+- Goal state — Keep prompts within 5 m while preserving the visibility and aiming rules for each person.
+- Obstacle — People can stand on raised walkways or appear across the street seam.
+- Scale — Measure to the nearest copy of the upright body axis. The 5 m boundary is inclusive.
+
+## Habitat trees in the playable street
+
+- Initial state — The preview had vertex-painted groves. The game's distant fields were painted into the sky.
+- Goal state — Carry the same tree shapes into the default view without loading the static city.
+- Obstacle — The sky and street use different coordinates. Each projects the same tree profile into its own frame.
+- Scale — Five species share the usual LOD 2 selection. Each uses a habitat batch below LOD 2 and the distant fields use one more batch. Keep all street trees in the species loader so Auto can promote them.
+
+## Water and curvature
+
+- Initial state — Water ripples changed reflections on a flat surface. The Blender snapshot used flat street coordinates.
+- Goal state — Move nearby water and let artists inspect the curved street in Blender and Three.js.
+- Obstacle — A fine mesh across the flood is expensive. Use matched boundaries and share packed slopes across both renderers. Keep the baked cylinder separate so the game cannot bend it twice.
+- Scale — Canal and lake use a 0.4 m grid, flood 4 m. Blender checks 25 positions against game curvature before rendering.
+
+## Ink lighting masks
+
+- Initial state — Normal alpha distinguished foliage from solid objects.
+- Goal state — Reuse scene buffers for water reflections and light bouncing onto marble.
+- Obstacle — Fractional flags could make stone and water glow like foliage. The glow now tests for alpha near zero.
+- Scale — Water uses 0.5 and marble 0.75. The ink shader limits reflection tracing to 65 m and planter lighting to 25 m.
+
 ## Disposing in a React effect cleanup must leave the object rebuildable
 
 - Initial state: `Lattice.dispose()` freed every built tile's geometry but kept its "built" mark.
@@ -507,6 +542,12 @@ cell would avoid cutting real buildings at the east and west edges altogether._
   the same GPU is the likeliest cause.
 - Scale: if the slowdown is only on the dev server after many edits, a reload clears it. The fixed
   cost is the 6 torus views; the 2× ink-line resolution is never reached on this machine.
+
+## Painted hinterland vs. walkable land (2026-12-11)
+- Initial state: in the O'Neill cylinder the street is a third of a turn; the other two thirds (meadow, river, skylight, sea, end windows) are a ray-traced picture on the sky dome, placed relative to the viewer along the mall and to the mall's axis around it.
+- Goal state: land one can walk out onto, with things on it ("other visualizers"), and ends that can be approached.
+- Obstacle: physics still wraps the walker across the 500 m cell, so stepping off the street's side lands on its other side while the eye sees meadow; the end windows hold 1150 m off like a rainbow because the street repeats along the mall without end; glass that writes depth hides later-drawn copies' opaque things behind it, and all building meshes sit at the origin so three.js cannot sort glass behind glass.
+- Scale: wall 1508 m round × 2300 m between windows; street 500 m × 1080 m drawn. Making the meadow real means a ground mesh and relief for ~1000 m of arc, or a non-periodic across axis in torus.ts.
 
 ## Dense grass cost (2026-12-05)
 - Initial state: pack cut-grass clumps (~4.4 triangles, alpha-tested cards) instanced at 2000/m² within 6 m of the walker; 74 ms/frame.

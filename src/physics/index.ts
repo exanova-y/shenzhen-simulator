@@ -19,7 +19,7 @@ export { WING, commute, commuters } from './commute.ts'
 export type { Commuter } from './commute.ts'
 export { keepClear } from './contact.ts'
 export type { Viewer } from './contact.ts'
-export { HULL, floor, pose, walled } from './deck.ts'
+export { HULL, floor, hulled, pose, walled } from './deck.ts'
 export type { Pose } from './deck.ts'
 export { DOORWAY, furniture, sentinels, walls as shackWalls, within } from './enclosure.ts'
 export { fold, instruments, meter, settle, soar, wingTap } from './flight.ts'
@@ -48,6 +48,7 @@ export {
   locate,
   torus,
   walls as cellWalls,
+  wrap,
 } from './torus.ts'
 export type { Cell } from './torus.ts'
 export { clip, gauge, remaining, report, ride } from './trolley.ts'

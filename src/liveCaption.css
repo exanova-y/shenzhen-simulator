@@ -1,0 +1,60 @@
+/* The walker's words to Alexey, one sentence at a time, filling the whole screen (LiveCaption.tsx). */
+.live-caption {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 2vmin;
+  overflow: hidden;
+  pointer-events: none;
+  text-align: center;
+}
+
+.live-caption span {
+  position: relative; /* above the scream bubble */
+  display: block;
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: 700;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  color: #39ff14; /* terminal green, to go with the Courier */
+  /* No box behind the words: an outline of shadow keeps them legible on a bright sky. */
+  text-shadow:
+    0 0 4px rgb(0 0 0 / 0.95),
+    0 2px 3px rgb(0 0 0 / 0.9);
+}
+
+/* The narrator's scream bubble behind the words: faint, and shaking for as long as they talk. A
+   new spot every 60 ms (steps), so it judders rather than glides. */
+.live-scream {
+  /* Bigger than the screen, so its body fills it and only the spikes are cut off at the edges. */
+  position: absolute;
+  inset: -14vmin;
+  width: calc(100% + 28vmin);
+  height: calc(100% + 28vmin);
+  opacity: 0.2;
+  animation: scream-shake 0.36s steps(1) infinite;
+}
+
+@keyframes scream-shake {
+  0% {
+    transform: translate(0.6vmin, -0.4vmin) rotate(0.6deg);
+  }
+  17% {
+    transform: translate(-0.8vmin, 0.5vmin) rotate(-0.8deg);
+  }
+  33% {
+    transform: translate(0.4vmin, 0.8vmin) rotate(0.3deg);
+  }
+  50% {
+    transform: translate(-0.5vmin, -0.7vmin) rotate(-0.5deg);
+  }
+  67% {
+    transform: translate(0.8vmin, 0.3vmin) rotate(0.9deg);
+  }
+  83% {
+    transform: translate(-0.3vmin, -0.5vmin) rotate(-0.4deg);
+  }
+}

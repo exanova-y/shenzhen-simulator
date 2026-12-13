@@ -21,7 +21,9 @@ const BARK = 256
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
 const kB = (path: URL) => Math.round(statSync(path).size / 1000)
 
-for (const name of readdirSync(DIR).filter((file) => file.endsWith('.glb'))) {
+for (const name of readdirSync(DIR).filter(
+  (file) => file.endsWith('.glb') && file !== 'habitat.glb',
+)) {
   const path = new URL(name, DIR)
   const before = kB(path)
   const document = await io.read(path.pathname)

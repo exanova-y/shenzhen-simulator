@@ -1,8 +1,9 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { ambience, heard } from '../acoustics/ambience.ts'
-import { alarms, listen, outcries, voices } from '../acoustics/cues.ts'
+import { alarms, chirps, listen, outcries, voices } from '../acoustics/cues.ts'
 import { Mixer } from '../acoustics/mixer.ts'
+import { RAILGUN } from '../physics/railgunImpulse.ts'
 import { TALK } from '../acoustics/voices.ts'
 import { nearest } from '../acoustics/approach.ts'
 import { reception } from '../acoustics/airtime.ts'
@@ -14,12 +15,13 @@ import { telemetry } from '../acoustics/telemetry.ts'
 import { apart, torus, type Fleet } from '../physics/index.ts'
 import type { Post } from '../street/psa.ts'
 import { cue } from '../street/audioFilters.ts'
+import { audience, GESTURES, saying } from '../street/guzeyAudience.ts'
 import { game } from '../gameController.ts'
 import { slug } from '../street/dubbing.ts'
 import { storeSpeakers } from './speakers.ts'
 import { facades } from '../acoustics/reflections.ts'
 import { WORLD } from '../street/world.ts'
-import { utterance } from '../street/dialogue.ts'
+import { lakeside } from '../street/voice.ts'
 import type { Seat } from '../street/water.ts'
 import type { Street } from '../street/types.ts'
 
@@ -66,18 +68,36 @@ export function Soundscape({ muted, fleet, civic, street, seats }: SoundscapePro
       if (alarm.kind === 'honk') mix.honk(alarm.distance)
       // A recorded take if there is one, else the browser's own Mandarin voice.
       else if (!mix.shout(alarm.heckle.zh, alarm.distance) && !silent.current)
-        shout(alarm.heckle.zh, alarm.distance)
+        shout(alarm.heckle.zh, alarm.distance, undefined, mix.streetLevel)
     })
     const unremark = game.on('remarked', () => {
       mix.resume()
       mix.remark()
     })
+    // The walker's own words to Alexey, at the ear, each time a new one is said.
+    let spoke = audience.speech?.id
+    const unspeak = audience.subscribe(() => {
+      if (!audience.speech || audience.speech.id === spoke) return
+      spoke = audience.speech.id
+      mix.resume()
+      if (audience.beamTime(audience.speech.at) === 0) {
+        mix.impact('railgun', 0, RAILGUN.charge)
+        return
+      }
+      mix.shout(audience.speech.text, 0, 'walker')
+      // The string of firecrackers lands at his feet as the greeting ends, and pops (firecrackerImpulse.ts).
+      for (const gesture of ['firecrackers', 'railgun'] as const) {
+        if (audience.speech.text === GESTURES[gesture].speech)
+          mix.impact(gesture, saying(audience.speech.text))
+      }
+    })
     const unvoice = voices.listen(({ line, distance }) =>
       mix.utter(`viraj:${slug(line)}`, distance),
     )
+    const unchirp = chirps.listen(({ clip, distance }) => mix.utter(clip, distance))
     // Past OUTCRY a bump is lost in the street, and must not cut off a nearer shout.
     const unoutcry = outcries.listen(({ line, distance, pitch }) => {
-      if (!silent.current && distance < OUTCRY) shout(line, distance, pitch)
+      if (!silent.current && distance < OUTCRY) shout(line, distance, pitch, mix.streetLevel)
     })
     const wake = () => mix.resume()
     window.addEventListener('pointerdown', wake)
@@ -88,7 +108,9 @@ export function Soundscape({ muted, fleet, civic, street, seats }: SoundscapePro
       unlisten()
       unalarm()
       unremark()
+      unspeak()
       unvoice()
+      unchirp()
       unoutcry()
       mix.close()
       mixer.current = null
@@ -112,7 +134,7 @@ export function Soundscape({ muted, fleet, civic, street, seats }: SoundscapePro
     mixer.current.announce(reception(civic.at, camera.position, camera.rotation.y, torus.cell))
     const { position, rotation } = camera
     mixer.current.pipe(reception(WORLD.flautist.at, position, rotation.y, torus.cell, FLUTE))
-    const said = utterance(clock.elapsedTime)
+    const said = lakeside(clock.elapsedTime)
     const seat = seats[said?.speaker === 'yudhister' ? 1 : 0]
     if (seat)
       mixer.current.converse(said, reception(seat.position, position, rotation.y, torus.cell, TALK))

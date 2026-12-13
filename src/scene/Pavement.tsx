@@ -6,9 +6,11 @@ import type { Stone } from '../street/pavement.ts'
 import { Batch } from './Batch.tsx'
 import type { Placement } from './Batch.tsx'
 import { Paint } from '../rendering/Paint.tsx'
-import { V2 } from '../rendering/regime.ts'
+import { FLOODED, V2 } from '../rendering/regime.ts'
 import { relief } from '../rendering/relief.ts'
-import type { Embossed } from '../rendering/relief.ts'
+import { inkPaving } from '../rendering/scanTone.ts'
+import { load } from '../rendering/surfaces.ts'
+import type { Embossed, Frame } from '../rendering/relief.ts'
 import { CHROMA } from '../chroma/gamut.ts'
 
 /** Mean colour of each stone, and how far one stone may stray from it in lightness. */
@@ -17,24 +19,21 @@ const STONE: Record<Stone, { color: string; spread: number }> = {
   // The dark squares are visibly uneven, as granite from different blocks is.
   dark: { color: CHROMA.pavement.dark, spread: 0.07 },
 }
-/** In v2 optics, the scan each kind of stone is cut from (rendering/relief.ts). */
+/** The scan each kind of stone is cut from (rendering/relief.ts). */
 const SCAN: Record<Stone, Embossed> = { pale: 'slabs', dark: 'flags' }
 const STONES = Object.keys(SCAN) as Stone[]
-/**
- * The open joint between stones, where the bedding below shows through. None
- * in v2: there the scans carry their own joints, with depth, and a second set
- * of gaps on the quads' grid would cut across them.
- */
-const JOINT = V2 ? 0 : 0.015
-// Above the bedding (Ground's paving at 0.03), below the footway ribbons (0.06).
-const LIFT = 0.045
+// Only the flooded variant's old concrete paint needs gaps between quads.
+// Both stone scans carry their own joints.
+const JOINT = FLOODED ? 0.015 : 0
+const LIFT = 0.045 // Above the bedding at 0.03, below footways at 0.06.
 
-/**
- * Every paving stone, about 60 000 of them, as one batch: a single unit square
- * stored once, each copy placed, sized and tinted by its own matrix and colour.
- * In v2 optics it is one batch per kind of stone, untinted: each kind has its
- * own scan, laid across all its stones as one sheet.
- */
+function pavingMaterial(stone: Stone, frame: Frame) {
+  const kind = SCAN[stone]
+  if (V2) return relief(kind, frame)
+  return inkPaving(kind, frame, STONE[stone].color, load(kind))
+}
+
+/** One batch per scan. Adjacent stones share a continuous texture in the mall's frame. */
 export function Pavers({ street }: { street: Street }) {
   const laid = useMemo(() => {
     const { tiles, angle, origin } = tessellate(street)
@@ -50,7 +49,7 @@ export function Pavers({ street }: { street: Street }) {
           turn,
           new Vector3(tile.along - JOINT, tile.across - JOINT, 1),
         ),
-        color: V2
+        color: !FLOODED
           ? undefined
           : `#${color
               .set(base)
@@ -58,13 +57,20 @@ export function Pavers({ street }: { street: Street }) {
               .getHexString()}`,
       }
     })
-    return { items, frame: { origin, angle } }
+    const batches = FLOODED
+      ? []
+      : STONES.map((stone) => ({
+          stone,
+          items: items.filter((item) => item.stone === stone),
+          material: pavingMaterial(stone, { origin, angle }),
+        }))
+    return { items, batches }
   }, [street])
-  if (V2) {
-    return STONES.map((stone) => (
-      <Batch key={stone} items={laid.items.filter((item) => item.stone === stone)} receiveShadow>
+  if (!FLOODED) {
+    return laid.batches.map(({ stone, items, material }) => (
+      <Batch key={stone} items={items} receiveShadow>
         <planeGeometry args={[1, 1]} />
-        <primitive object={relief(SCAN[stone], laid.frame)} attach="material" />
+        <primitive object={material} attach="material" />
       </Batch>
     ))
   }

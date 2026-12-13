@@ -1,4 +1,4 @@
-// The civic loudspeaker post on the lake shore: where it stands and what its sign says.
+// The civic loudspeaker post on the lake shore: where it stands and the ground it takes up.
 import { stations } from './polygon.ts'
 import type { Point, Street } from './types.ts'
 
@@ -29,19 +29,14 @@ export function post(street: Street): Post {
   return { at: SPOT, facing }
 }
 
-/**
- * The sign: two stock civic slogans, each over its English. 文明 ("civilised")
- * leads nearly every such board in China; 平安你我他 is "safety for you, me and
- * them". Beneath, a family holding hands, the usual picture on these boards.
- */
-export const SIGN: { zh: string; en: string }[] = [
-  { zh: '文明华强北', en: 'Civilised Huaqiangbei' },
-  { zh: '平安你我他', en: 'Safety for you, me and everyone' },
-]
-
 // Metres, in the post's own frame (x along `facing`, y across): board, legs and the
 // loudspeaker pole beside them, as one block the walker cannot pass through.
-const BLOCK = { depth: 0.4, width: 2.1, offset: 0.25 }
+// The board is 2.4 m wide with the pole 1.55 m off its centre (scene/PsaLoudspeaker.tsx).
+export const BOARD = { width: 2.4, bottom: 0.9, legOverhang: 0.06, legRadius: 0.035 }
+export const POLE = { across: 1.55, height: 4.4, radius: 0.07 }
+const left = -(BOARD.width / 2 + BOARD.legOverhang + BOARD.legRadius)
+const right = POLE.across + POLE.radius
+const BLOCK = { depth: 0.4, width: right - left, offset: (right + left) / 2 }
 
 /** Ground outline of the board and pole. */
 export function footprint({ at, facing }: Post): Point[] {

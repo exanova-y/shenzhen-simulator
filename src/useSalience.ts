@@ -7,12 +7,10 @@ import { useEffect, useSyncExternalStore } from 'react'
  * the one above them is done.
  *
  * Most salient first. What can be done right now beats being told what just
- * happened. A teardown in progress outranks news
- * so a bump's notice cannot hide the bar mid-hold.
+ * happened.
  */
 export const RANK = [
   'choices', // what can be done to whoever is under the crosshair, or over a counter
-  'teardown', // the green bar while E is held
   'perch', // a giant lotus within reach to sit in, or the one sat in
   'notice', // what the walker was just charged for
   'sale', // a sale's takings

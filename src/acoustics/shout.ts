@@ -22,7 +22,7 @@ function voiceFor(lang: string): SpeechSynthesisVoice | null {
   return voice ?? null
 }
 
-export function shout(text: string, distance: number, pitch = PITCH): void {
+export function shout(text: string, distance: number, pitch = PITCH, level = 1): void {
   if (typeof speechSynthesis === 'undefined') return
   // Han characters say Mandarin; anything else ("my bad") is English.
   const lang = /[㐀-鿿]/.test(text) ? 'zh' : 'en'
@@ -31,7 +31,7 @@ export function shout(text: string, distance: number, pitch = PITCH): void {
   line.voice = voiceFor(lang)
   line.rate = RATE
   line.pitch = pitch
-  line.volume = Math.min(1, NEAR / Math.max(distance, 0.1))
+  line.volume = level * Math.min(1, NEAR / Math.max(distance, 0.1))
   // One voice at a time: a new shout cuts off the last.
   speechSynthesis.cancel()
   speechSynthesis.speak(line)

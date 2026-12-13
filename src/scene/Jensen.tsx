@@ -2,8 +2,9 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { Vector3 } from 'three'
 import type { Group } from 'three'
-import { boresight, image, torus } from '../physics/index.ts'
-import { custody, manifested, REACH } from '../street/jensenAwareness.ts'
+import { inPeopleLod2, nearestFeet } from '../physics/peopleLod.ts'
+import { boresight, torus } from '../physics/index.ts'
+import { custody, manifested } from '../street/jensenAwareness.ts'
 import { Decoy } from './JensenDecoyCPU.tsx'
 import { Articulation } from './FlautistArticulations.tsx'
 import { FACE } from './figure.ts'
@@ -61,10 +62,16 @@ export function Jensen() {
     card.current.scale.setScalar(Math.max(0.001, pop(grown)))
     card.current.rotation.x = (1 - grown) ** 2 * SPIN * Math.PI * 2
     const sight = sightOf(camera)
-    const [x, y, z] = toStreet(figure.current.getWorldPosition(scratch))
-    const [dx, dy] = image(torus.cell, [x - sight.eye[0], y - sight.eye[1]])
-    const feet: [number, number, number] = [sight.eye[0] + dx, sight.eye[1] + dy, z]
-    custody.jensen(boresight(sight, { feet, ...BODY }) < REACH, clock.elapsedTime)
+    const feet = nearestFeet(
+      sight.eye,
+      toStreet(figure.current.getWorldPosition(scratch)),
+      torus.cell,
+    )
+    const body = { feet, ...BODY }
+    custody.jensen(
+      inPeopleLod2(sight, body) && Number.isFinite(boresight(sight, body)),
+      clock.elapsedTime,
+    )
   })
   return (
     <group ref={figure}>

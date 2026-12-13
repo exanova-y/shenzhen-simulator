@@ -9,6 +9,7 @@ import {
   Matrix4,
   Mesh,
   MeshStandardMaterial,
+  Uint8BufferAttribute,
   Vector3,
 } from 'three'
 import type { InstancedMesh, Material, Object3D, Texture } from 'three'
@@ -92,7 +93,12 @@ function baked(mesh: Mesh, scan: Scan | undefined): BufferGeometry | null {
   if (!position) return null
   const instanced = mesh as InstancedMesh
   const copies = instanced.isInstancedMesh ? instanced.count : 1
+  // glTF loses instance tints when copies become triangles. Bake them with
+  // per-vertex leaf exposure so roots and crowns keep their contrast.
+  const tint = instanced.instanceColor
+  const shade = (mesh.material as Material).vertexColors && from.attributes.color
   const n = position.count
+  const colors = tint || shade ? new Uint8BufferAttribute(copies * n * 3, 3, true) : null
   const index = from.index
   const corners = index ? index.count : n
   const out = {
@@ -110,6 +116,12 @@ function baked(mesh: Mesh, scan: Scan | undefined): BufferGeometry | null {
     turn.getNormalMatrix(world)
     for (let i = 0; i < n; i++) {
       const at = c * n + i
+      if (colors) {
+        for (let k = 0; k < 3; k++) {
+          const gain = (tint?.getComponent(c, k) ?? 1) * (shade ? shade.getComponent(i, k) : 1)
+          colors.setComponent(at, k, Math.min(1, gain))
+        }
+      }
       v.fromBufferAttribute(position, i)
         .applyMatrix4(world)
         .toArray(out.position, at * 3)
@@ -130,6 +142,7 @@ function baked(mesh: Mesh, scan: Scan | undefined): BufferGeometry | null {
   }
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new BufferAttribute(out.position, 3))
+  if (colors) geometry.setAttribute('color', colors)
   if (out.normal) geometry.setAttribute('normal', new BufferAttribute(out.normal, 3))
   if (out.uv) geometry.setAttribute('uv', new BufferAttribute(out.uv, 2))
   geometry.setIndex(new BufferAttribute(out.index, 1))
@@ -153,7 +166,7 @@ export function flatten(root: Object3D): Group {
     const source = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as Source
     if (mesh.isMesh && source && source.side !== BackSide) {
       const geometry = baked(mesh, source.userData.scan)
-      if (geometry) {
+      if (geometry?.index?.count) {
         const copy = new Mesh(geometry, standIn(source))
         copy.name = named(mesh)
         flat.add(copy)

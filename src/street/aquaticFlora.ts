@@ -1,7 +1,7 @@
 // The flooded street's giant water plants (ink-v2), as data: Victoria pads afloat in
 // patches, stands of lotus, and reed clumps against the walls. Kept clear of the
 // buildings, the walkways, the canal (the boats sail there) and the footbridges.
-// Drawn by scene/AquaticFlora.tsx. No three.js.
+// Drawn by rendering/ink-v2/AquaticFlora.tsx. No three.js.
 import type { Plank } from './boardwalk.ts'
 import { Clearance } from './clearance.ts'
 import { seeded } from './polygon.ts'

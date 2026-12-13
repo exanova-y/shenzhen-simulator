@@ -1,6 +1,6 @@
 import { PLANTS } from '../chroma/gamut.ts'
 import type { Species } from '../street/species.ts'
-import type { Bark } from '../rendering/bark.ts'
+import type { Bark } from '../rendering/photoreal/bark.ts'
 
 /**
  * How each species is drawn: its model, proportions and bark. Its colours (crown, leaf,

@@ -1,14 +1,8 @@
 import { Canvas } from '@react-three/fiber'
-import { Atmosphere } from './Weather.tsx'
-import { Daylight } from '../rendering/Daylight.tsx'
-import { Pipeline } from '../rendering/Pipeline.tsx'
-import { Probe } from '../rendering/Probe.tsx'
 import { FLOODED, V2 } from '../rendering/regime.ts'
-import { v2 } from '../rendering/renderer.ts'
 import { useEffect, useLayoutEffect, useMemo } from 'react'
 import { cellOf, inhabit, torus as wrapped } from '../physics/index.ts'
 import { alternation, variantAt } from '../street/alternation.ts'
-import { Flood } from './Flood.tsx'
 import { useStreetMechanics } from './streetMechanics.ts'
 import { perching } from './lotusPerch.ts'
 import { OnlyIn } from './OnlyIn.tsx'
@@ -16,7 +10,6 @@ import { crossing } from './variants.ts'
 import { WORLD } from '../street/world.ts'
 import type { Street } from '../street/types.ts'
 import { Buildings } from './Buildings.tsx'
-import { Chairs } from './Chairs.tsx'
 import { Couriers } from './Couriers.tsx'
 // Burn rate paused for now: put livingCosts back in the walker's systems below to resume.
 // import { livingCosts } from '../gameController.ts'
@@ -29,26 +22,34 @@ import { Crowd } from './Crowd.tsx'
 import { Executives } from './Executives.tsx'
 import type { Detail } from './lodPlants.ts'
 import { governed, pixelRatio } from '../rendering/pixelRatioSystem.ts'
-import { Guards } from './Guards.tsx'
 import { Greenery } from './Greenery.tsx'
+import { MachinicFlora } from './MachinicFlora.tsx'
+import { Octobots } from './Octobots.tsx'
 import { Ground } from './Ground.tsx'
-import { InkPass } from './InkPass.tsx'
 import { PsaLoudspeaker } from './PsaLoudspeaker.tsx'
 import { Flautist } from './Flautist.tsx'
 import { OverviewControls } from './OverviewControls.tsx'
 import { Ropeway } from './Zipline.tsx'
 import { SceneGltfExport } from './SceneGltfExport.tsx'
 import { Scooters } from './Scooters.tsx'
-import { Shacks } from './Shack.tsx'
+import { Rooftops } from './Rooftops.tsx'
+import { AuspiciousClouds } from './AuspiciousClouds.tsx'
 import { ROOFTOPS as roofs } from './rooftops.ts'
 import { Shops } from './Shops.tsx'
 import { Amplifiers } from './AudioFilers.tsx'
 import { Playing } from './Playing.tsx'
 import { Soundscape } from './Soundscape.tsx'
 import { WalkControls } from './WalkControls.tsx'
+import { NarratorArms } from './NarratorArms.tsx'
 import { Beacon } from './Beacon.tsx'
 import type { Weather } from './weather.ts'
 import { Banks, Water } from './Water.tsx'
+
+// Choose the renderer once. Both versions surround the same street and controls.
+const { canvas, Lighting, Effects } = V2
+  ? (await import('../rendering/photoreal/optics.tsx')).photoreal
+  : (await import('../rendering/ink/optics.ts')).ink
+const Flood = FLOODED ? (await import('../rendering/ink-v2/Flood.tsx')).Flood : null
 
 interface SceneProps {
   model: Street
@@ -126,18 +127,8 @@ export function Scene({ model, walk, detail, weather, muted, torus, oneill = fal
     // extra samples to stay smooth. The governor trades that down toward 1×
     // when frames run over budget. `flat` skips filmic tone mapping, which
     // would grey out the flat pigments.
-    <Canvas
-      shadows={V2 ? 'percentage' : true}
-      flat={!V2}
-      gl={V2 ? v2 : undefined}
-      dpr={governed.dpr}
-      camera={{ far: 5000 }}
-    >
-      {V2 ? (
-        <Daylight weather={weather} reach={reach} />
-      ) : (
-        <Atmosphere weather={weather} reach={reach} />
-      )}
+    <Canvas {...canvas} dpr={governed.dpr} camera={{ far: 5000 }}>
+      <Lighting weather={weather} reach={reach} mall={frame?.angle ?? 0} />
       {/* Street data is x east / y north / z up; three.js wants y up, north = −z. */}
       <group rotation-x={-Math.PI / 2}>
         <OnlyIn variant="paved">
@@ -145,12 +136,13 @@ export function Scene({ model, walk, detail, weather, muted, torus, oneill = fal
           <Banks water={water} />
         </OnlyIn>
         <Water water={water} />
-        {FLOODED && (
+        {Flood && (
           <OnlyIn variant="flooded">
             <Flood street={model} water={water} planks={planks} lagoon={lagoon} detail={detail} />
           </OnlyIn>
         )}
         <Crowd throng={throng} />
+        <Octobots throng={throng} reliefs={reliefs} fleet={fleet} />
         <Scooters fleet={fleet} />
         <Buildings buildings={model.buildings} labelled={!walk} />
         {/* In the flooded street the shops are sampans instead (Flood.tsx). */}
@@ -160,9 +152,8 @@ export function Scene({ model, walk, detail, weather, muted, torus, oneill = fal
         <Amplifiers street={model} />
         {walk && <Playing />}
         <Ropeway spans={spans} />
-        <Shacks shacks={roofs.shacks} />
-        <Chairs chairs={roofs.chairs} />
-        <Guards guards={roofs.guards} />
+        <Rooftops street={model} cell={frame} />
+        {frame && !V2 && <AuspiciousClouds cell={frame} />}
         <Executives spans={spans} />
         {/* Ink Huaqiangbei only: v2 and the flooded street have no shopfronts to deliver to. */}
         {!V2 && (
@@ -174,15 +165,16 @@ export function Scene({ model, walk, detail, weather, muted, torus, oneill = fal
         <Flautist />
         <OnlyIn variant="paved">
           <Greenery detail={detail} />
+          <MachinicFlora />
         </OnlyIn>
         {walker && oneill && cell && <Beacon terrain={terrain} />}
       </group>
-      {V2 ? <Pipeline /> : <InkPass cell={cell} />}
-      {V2 && <Probe />}
+      <Effects cell={cell} />
       {import.meta.env.DEV && <SceneGltfExport />}
       {walk && (
         <Soundscape muted={muted} fleet={fleet} civic={civic} street={model} seats={water.seats} />
       )}
+      {walker && <NarratorArms />}
       {walker ? (
         <WalkControls walker={walker} terrain={terrain} />
       ) : (

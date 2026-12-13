@@ -11,9 +11,10 @@ import { distanceToLine, seeded } from '../street/polygon.ts'
 import type { Point } from '../street/types.ts'
 import type { Flora } from './flora.ts'
 import { Lattice } from './meadowLattice.ts'
-import { prepare } from './models.ts'
+import { exposedPlant } from './leafExposure.ts'
 import type { Part } from './models.ts'
 import { CHROMA } from '../chroma/gamut.ts'
+import { V2 } from '../rendering/regime.ts'
 
 // The planter beds' grass and weeds over bare soil, in v2 optics: the "grass field" pack's
 // example #1 (cut grass, small plants #1 and #2, wild flowers), built by scripts/meadow.ts.
@@ -29,14 +30,24 @@ const SETTINGS = {
   flowers: { count: 4, size: 0.11 * 6.84, random: 0 },
 }
 type Setting = keyof typeof SETTINGS
-const CUT = { everywhere: 40, near: 2000 } // clumps of cut grass per square metre
+// Clumps of cut grass per square metre. The ink look draws the scene twice (paint, normals) and
+// again for every copy of the cell, and cannot thin by distance (thinning.ts is WebGPU), so it
+// sows the lawns once, with no dense layer near the walker; but as a deep pile, since in the ink
+// look the grass is all there is of the lawn (Greenery.tsx draws it without its inked tile).
+const CUT = { everywhere: V2 ? 40 : 140, near: 2000 }
 // Metres from the camera: the dense layer is full out to inner and gone by outer.
 const FADE: Fade = { inner: 7, outer: 12 }
 const METRES = 0.32 // per pack unit: cut grass then stands about 28 cm, a lawn left to grow
 const CARPET_CLEARANCE = 0.8 // metres from a flower carpet's centreline
 const ALPHA_TEST = 0.3
 const URL = `${import.meta.env.BASE_URL}models/meadow.glb`
-const PLAIN: Flora = { model: 'meadow.glb', crown: CHROMA.meadow.crown, trunk: 0, spread: 0 }
+const PLAIN: Flora = {
+  model: 'meadow.glb',
+  crown: CHROMA.meadow.crown,
+  leaf: CHROMA.meadow.crown,
+  trunk: 0,
+  spread: 0,
+}
 const UP = new Vector3(0, 0, 1)
 
 interface Sprout {
@@ -82,7 +93,7 @@ function props(scene: Object3D): Kit {
     const setting = node.name.split('|')[0] as Setting
     if (!(setting in out) || !node.name.includes('|')) return
     const height = new Box3().setFromObject(node).getSize(new Vector3()).y
-    const parts = prepare(node, PLAIN)
+    const parts = exposedPlant(node, PLAIN)
     // A lower cut-out than leaves' 0.5: thin blades thin further in the distant mip levels.
     for (const part of parts) part.material.alphaTest = ALPHA_TEST
     out[setting].push({ parts, height })
@@ -119,6 +130,8 @@ function plant(kit: Kit, sprouts: Sprout[], fade?: Fade): InstancedMesh[] {
       const mesh = new InstancedMesh(geometry, material, matrices.length)
       matrices.forEach((each, i) => mesh.setMatrixAt(i, m.multiplyMatrices(each, part.matrix)))
       mesh.receiveShadow = true
+      // Leaf cards carry their own cut-out for the ink pass's normals (models.ts).
+      if (part.ink) mesh.userData.inkMaterial = part.ink
       mesh.frustumCulled = false // spans a bed or the street; bounds are not kept for it
       return mesh
     }),
@@ -139,7 +152,7 @@ function Field({ beds, carpets, inset }: Props) {
     const everywhere = new Group()
     for (const bed of beds)
       everywhere.add(...plant(kit, sow(bed, carpets, inset, CUT.everywhere, all)))
-    const dense = new Lattice(beds, inset, BED.height, FADE.outer, (tile) =>
+    const dense = new Lattice(V2 ? beds : [], inset, BED.height, FADE.outer, (tile) =>
       new Group().add(...plant(kit, sow(tile, carpets, inset, CUT.near, ['cut']), FADE)),
     )
     return { everywhere, dense }

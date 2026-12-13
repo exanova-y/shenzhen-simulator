@@ -10,13 +10,20 @@ export interface Shot {
   gain: number
   /** playback speed; below 1 is lower and longer */
   rate?: number
+  /** Fractional speed variation. Zero preserves the recording's exact timing. */
+  spread?: number
   /** seconds to cut the take to, faded out; the whole take when omitted */
   limit?: number
+  /** Seconds until the visual cue. */
+  lead?: number
+  offset?: number
+  replace?: boolean
 }
 
 const SPEED_SPREAD = 0.06 // ±6 %: about a semitone, heard as a different footfall, not a different shoe
 
 export class Bank {
+  private playing = new Map<string, AudioBufferSourceNode>()
   private takes = new Map<string, AudioBuffer[]>()
   private last = new Map<string, number>()
   private context: BaseAudioContext
@@ -46,7 +53,8 @@ export class Bank {
   }
 
   /** Plays a random take into `out`, never the same one twice running. False if none is loaded. */
-  play(name: string, out: AudioNode, { gain, rate = 1, limit }: Shot): boolean {
+  play(name: string, out: AudioNode, shot: Shot): boolean {
+    const { gain, rate = 1, spread = SPEED_SPREAD, limit, lead = 0 } = shot
     const takes = this.takes.get(name)
     if (!takes?.length) return false
     let index = Math.floor(Math.random() * takes.length)
@@ -55,14 +63,28 @@ export class Bank {
 
     const source = this.context.createBufferSource()
     source.buffer = takes[index]
-    source.playbackRate.value = jitter(rate, SPEED_SPREAD)
-    const length = Math.min(limit ?? Infinity, takes[index].duration / source.playbackRate.value)
+    source.playbackRate.value = jitter(rate, spread)
+    const offset = shot.offset ?? 0
+    const length = Math.min(
+      limit ?? Infinity,
+      (takes[index].duration - offset) / source.playbackRate.value,
+    )
     // The envelope only shapes a cut-short take; a whole one keeps its own decay.
-    const level = limit ? envelope(this.context, gain, 0.004, length) : this.context.createGain()
+    const at = this.context.currentTime + Math.max(0, lead)
+    const level = limit
+      ? envelope(this.context, gain, 0.004, length, at)
+      : this.context.createGain()
     if (!limit) level.gain.value = gain
     source.connect(level).connect(out)
-    source.start()
-    source.stop(this.context.currentTime + length + 0.02)
+    if (shot.replace) {
+      this.playing.get(name)?.stop(at)
+      this.playing.set(name, source)
+      source.onended = () => {
+        if (this.playing.get(name) === source) this.playing.delete(name)
+      }
+    }
+    source.start(at, offset)
+    source.stop(at + length + 0.02)
     return true
   }
 }

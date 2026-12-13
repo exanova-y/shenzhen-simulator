@@ -63,6 +63,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^6.3.0
         version: 6.3.1(vite@8.4.1(@types/node@26.6.11))
+      meshoptimizer:
+        specifier: 1.1.1
+        version: 1.1.1
       oxlint:
         specifier: ^1.94.0
         version: 1.96.0

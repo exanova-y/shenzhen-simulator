@@ -18,11 +18,18 @@ const uniforms = {
 // copy drawn by images.ts bends as seen from where the viewer really stands.
 // The same sum as bend() in physics/bend.ts.
 const BEND = /* glsl */ `
+  #define STREET_CELL
+  uniform vec3 bendWalls[4];
   uniform vec2 bendAxis;   // the mall's direction in world xz
   uniform vec2 bendRadii;  // along, across
   uniform float bendOn;
   varying vec2 vUnbent;    // where the vertex is on the flat street, world xz
   varying float vReach;    // how far from the viewer it is drawn
+  // The last two planes in cellWalls are the ends along the street.
+  float streetEndDistance(vec2 ground) {
+    vec3 p = vec3(ground, 1.0);
+    return min(dot(bendWalls[2], p), dot(bendWalls[3], p));
+  }
   vec4 bend(vec4 world) {
     vUnbent = world.xz;
     vReach = 0.0;

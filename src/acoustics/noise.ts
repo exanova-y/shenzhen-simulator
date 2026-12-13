@@ -19,14 +19,14 @@ export function noise(context: BaseAudioContext): AudioBuffer {
 export const jitter = (value: number, spread: number) =>
   value * (1 + (Math.random() * 2 - 1) * spread)
 
-/** An attack-then-decay gain envelope starting now. Exponential, so it never clicks. */
+/** An attack-then-decay gain envelope starting now by default. Exponential, so it never clicks. */
 export function envelope(
   context: BaseAudioContext,
   peak: number,
   attack: number,
   length: number,
+  now = context.currentTime,
 ): GainNode {
-  const now = context.currentTime
   const gain = context.createGain()
   gain.gain.setValueAtTime(0.0001, now)
   gain.gain.exponentialRampToValueAtTime(peak, now + attack)

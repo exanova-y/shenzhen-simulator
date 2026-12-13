@@ -5,6 +5,7 @@ import { coat, SPAN } from './surfaces.ts'
 import type { Surface } from './surfaces.ts'
 import { scan, toned } from './scanTone.ts'
 import { tones } from './southPark.ts'
+import { vitreous } from './ink/vitreous.ts'
 
 interface PaintProps {
   color: string
@@ -21,6 +22,8 @@ interface PaintProps {
   skin?: boolean
   /** in the ink look, keep the scan's tone over the flat paint (scanTone.ts); v2 always scans */
   toned?: boolean
+  /** in the ink look, glass in this colour, seen through (vitreous.ts); ignored by v2 */
+  glazed?: boolean
 }
 
 const mixed = new Map<string, MeshToonMaterial>()
@@ -42,12 +45,16 @@ export function Paint({
   metresPerUV,
   skin,
   toned: tonal,
+  glazed,
 }: PaintProps) {
   let material: Material | undefined
   if (V2) {
     material = coat({ color, map, normalMap, doubleSided, surface, metresPerUV, skin })
+  } else if (glazed || surface === 'glass' || surface === 'facade') {
+    // Glass is seen through in the ink look (vitreous.ts): panes, curtain wall, parapets.
+    material = vitreous(color, map, doubleSided)
   } else {
-    const tone = tonal && surface && surface !== 'water' && surface !== 'glass' && !map
+    const tone = tonal && surface && surface !== 'water' && !map
     const key = `${color}|${map?.uuid}|${normalMap?.uuid}|${doubleSided}|${tone ? `${surface}@${metresPerUV}` : ''}`
     material = mixed.get(key)
     if (!material) {

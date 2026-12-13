@@ -10,6 +10,7 @@
 import { length, type Talk } from './watercooler.ts'
 // The songbook is plain data (no Web Audio), so the street may count it.
 import { choose, SONGBOOK } from '../acoustics/songbook.ts'
+import { GUARDS } from '../speeches.ts'
 
 export const POSTURES = ['smoke', 'tiktok', 'call'] as const
 export type Posture = (typeof POSTURES)[number]
@@ -43,14 +44,8 @@ export function stationary(steps = 200): number[] {
   return pi
 }
 
-// One side of a guard's call: the boss, home, a delivery. Pauses between lines are the far end.
-const CALLS: string[][] = [
-  ['队长，楼顶一切正常。', '没人，就几个收破烂的。', '好，收到。'],
-  ['妈，我挺好的。', '深圳热死了。', '过年肯定回去。'],
-  ['外卖到了吗？', '放门卫室就行。', '好嘞，谢谢。'],
-  ['Hello? Delivery?', 'The roof. No, the ROOF.', 'Leave it with the guard downstairs.'],
-  ['喂？刚才有人从楼顶滑下去了。', '对，滑索。', '不归我们管吧？'],
-]
+// One side of a guard's call; the words are in speeches/rooftop.ts.
+const CALLS = GUARDS.calls
 
 export interface Sentry {
   posture: Posture

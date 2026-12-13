@@ -43,7 +43,8 @@ export function Shops({ street, trades = true }: { street: Street; trades?: bool
       </Batch>
       <Batch items={fitted.canopies} castShadow>
         <boxGeometry />
-        <Paint color={PIGMENT.slate} />
+        {/* Smoked glass awnings in the ink look: the sign boards and wall above show through. */}
+        <Paint color={PIGMENT.slate} glazed />
       </Batch>
       {[...fitted.boards].map(([text, boards]) => (
         <Batch key={text.uuid} items={boards}>

@@ -82,3 +82,6 @@ export function walled(boat: Boat, now: Pose, p: Point, feet: number): boolean {
   const q = local(boat, now, p)
   return under(q, CANOPY, BODY) && feet < now.z + ROOF - STEP && feet > now.z - STEP
 }
+
+/** True if street point `p` is inside the boat's hull: somewhere a swimmer cannot be. */
+export const hulled = (boat: Boat, now: Pose, p: Point) => contains(HULL, local(boat, now, p))

@@ -21,7 +21,7 @@ export class Voices {
   private place: StereoPannerNode
   private takes = new Map<string, AudioBuffer>()
   private line: { id: number; source: AudioBufferSourceNode | null } | null = null
-  private shouted: AudioBufferSourceNode | null = null
+  private shouted: Partial<Record<Voice, AudioBufferSourceNode | null>> = {}
 
   constructor(context: AudioContext, out: AudioNode) {
     this.context = context
@@ -73,21 +73,21 @@ export class Voices {
     this.line = { id: said.id, source }
   }
 
-  /** A rider's shout `distance` metres off; false if it has no take to play. */
-  shout(text: string, distance: number): boolean {
-    const file = takeFile('rider', text)
+  /** A take by `voice` (a rider's shout, the walker's own words) `distance` metres off; false if it has none to play. */
+  shout(text: string, distance: number, voice: Voice = 'rider'): boolean {
+    const file = takeFile(voice, text)
     if (!this.takes.has(file)) return false
     const gain = this.context.createGain()
     gain.gain.value = SHOUT * Math.min(1, NEAR / Math.max(distance, 0.1))
     gain.connect(this.out)
-    // One rider at a time: a new shout cuts off the last.
-    this.shouted?.stop()
-    this.shouted = this.start(file, gain)
+    // One at a time per voice: a new shout cuts off that voice's last.
+    this.shouted[voice]?.stop()
+    this.shouted[voice] = this.start(file, gain)
     return true
   }
 
   close(): void {
     this.line?.source?.stop()
-    this.shouted?.stop()
+    for (const source of Object.values(this.shouted)) source?.stop()
   }
 }

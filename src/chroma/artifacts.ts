@@ -1,6 +1,23 @@
 // Props, salvage, shop stock and fittings.
 // Shared colours by name from palette.ts, the rest as #rrggbb; gathered into CHROMA by gamut.ts.
 export const ARTIFACTS = {
+  pulse: {
+    ink: '#231f27',
+    shadow: '#343442',
+    steel: '#505866',
+    slate: '#737f92',
+    silver: '#a9b5c7',
+    cuff: '#414b54',
+    umber: '#975e4a',
+    skin: '#e9bca1',
+    light: '#ffe2c6',
+    edge: '#2159fa',
+    blue: '#328fff',
+    ice: '#74ceff',
+    mist: '#c5f3ff',
+    core: '#ffffff',
+    halo: '#22ebff',
+  },
   salvage: {
     // Canvas faces of the rooftop salvage shacks: tin, scrap circuit boards, a dead CRT, floor
     // planks. Read by src/scene/salvage.ts.

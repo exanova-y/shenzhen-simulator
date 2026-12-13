@@ -14,14 +14,14 @@ import { V2 } from '../rendering/regime.ts'
 import { TEXTURE } from './textures.ts'
 import type { Surface } from '../rendering/surfaces.ts'
 
-// Wall, band and roof colours per scheme (chroma/environs.ts): the ink look paints the city as a
-// circuit board; v2 keeps the sunset renders.
+// Wall, band and roof colours per scheme (chroma/environs.ts): the ink look builds the city as
+// glass pavilions, pastel panes in pale frames; v2 keeps the sunset renders.
 const SCHEMES = V2 ? BUILDINGS : BUILDINGS_INK
 const PARTS: Part[] = ['wall', 'band', 'roof']
 // V2 optics: the glass scheme becomes curtain wall; the rest, white render (Plaster002)
-// washed with the scheme colour.
+// washed with the scheme colour. In the ink look every wall is glass (rendering/vitreous.ts).
 const SURFACE: Record<Part, (scheme: Record<Part, string>) => Surface> = {
-  wall: (scheme) => (scheme.wall === PIGMENT.glass ? 'facade' : 'plaster'),
+  wall: (scheme) => (!V2 || scheme.wall === PIGMENT.glass ? 'facade' : 'plaster'),
   band: () => 'metal',
   roof: () => 'concrete',
 }
@@ -50,7 +50,14 @@ function Massing({ building, labelled }: { building: Building; labelled: boolean
       {PARTS.map(
         (part) =>
           geometry[part] && (
-            <mesh key={part} geometry={geometry[part]} castShadow receiveShadow>
+            // A see-through wall casts no shadow: a solid tower of shade under a glass tower reads
+            // as a mistake. Its floor bands and roof still do, so the massing keeps a footprint.
+            <mesh
+              key={part}
+              geometry={geometry[part]}
+              castShadow={V2 || part !== 'wall'}
+              receiveShadow
+            >
               {/* Extruded walls get UVs in metres, which is what the glass tile expects. */}
               <Paint
                 color={scheme[part]}

@@ -7,7 +7,7 @@ Tile is the real-world edge length one texture repeat covers.
 | Set | Asset | Source | License | Tile | Fetched |
 | --- | --- | --- | --- | --- | --- |
 | pavers | granite_tile_03 | https://polyhaven.com/a/granite_tile_03 | CC0 | 1.802 m (source metadata) | 2026-12-05 |
-| asphalt | Asphalt025C | https://ambientcg.com/view?id=Asphalt025C | CC0 | 2.5 m (estimate) | 2026-12-05 |
+| roadbed | Concrete019 | https://ambientcg.com/view?id=Concrete019 | CC0 | 2 m (estimate) | 2026-12-13 |
 | concrete | Concrete040 | https://ambientcg.com/view?id=Concrete040 | CC0 | 1.4 m (source metadata) | 2026-12-05 |
 | tiles | Tiles133B | https://ambientcg.com/view?id=Tiles133B | CC0 | 0.6 m (estimate) | 2026-12-05 |
 | facade | Facade006 | https://ambientcg.com/view?id=Facade006 | CC0 | 26 m (estimate) | 2026-12-05 |
@@ -22,3 +22,4 @@ Tile is the real-world edge length one texture repeat covers.
 | barkPale | Bark001 | https://ambientcg.com/view?id=Bark001 | CC0 | 1 m (estimate) | 2026-12-06 |
 | barkSmooth | Bark015 | https://ambientcg.com/view?id=Bark015 | CC0 | 1 m (estimate) | 2026-12-06 |
 | barkPalm | Bark014 | https://ambientcg.com/view?id=Bark014 | CC0 | 1.2 m (source metadata) | 2026-12-06 |
+| rust | Rust009 | https://ambientcg.com/view?id=Rust009 | CC0 | 1 m (estimate) | 2026-12-12 |

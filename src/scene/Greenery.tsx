@@ -8,7 +8,7 @@ import { Batch } from './Batch.tsx'
 import type { Placement } from './Batch.tsx'
 import { toRibbon } from './geometry.ts'
 import { Paint } from '../rendering/Paint.tsx'
-import { PIGMENT } from '../chroma/palette.ts'
+import { KERB, MarbleRims } from './MarbleRims.tsx'
 import { CHROMA } from '../chroma/gamut.ts'
 import { V2 } from '../rendering/regime.ts'
 import { GROUNDCOVER } from '../chroma/gamut.ts'
@@ -18,15 +18,13 @@ import { Umbra } from './Umbra.tsx'
 import type { Detail } from './lodPlants.ts'
 import { TEXTURE } from './textures.ts'
 
-const KERB = 0.35 // granite rim width, metres
 const UP = new Vector3(0, 0, 1)
 
 /**
- * Granite rims and lawns of every bed, as boxes for two batches. The hedges are
+ * Lawns of every bed in a single batch. The hedges are
  * Pyrrosia mounds planted along their beds (street/greenery.ts), drawn as a species.
  */
 function planters(beds: Bed[]) {
-  const stone: Placement[] = []
   const lawn: Placement[] = []
   for (const bed of beds) {
     const frame = new Matrix4().compose(
@@ -40,14 +38,13 @@ function planters(beds: Bed[]) {
         .multiply(new Matrix4().makeTranslation(0, 0, z))
         .multiply(new Matrix4().makeScale(length, width, height))
     const hedged = bed.kind === 'hedge'
-    stone.push({ matrix: box(BED.height / 2 - 0.03, bed.length, bed.width, BED.height - 0.06) })
     lawn.push({
       matrix: box(BED.height / 2, bed.length - 2 * KERB, bed.width - 2 * KERB, BED.height),
       // The ink look tells the beds apart by wash; v2 shows the grass scan untinted.
       color: V2 ? undefined : hedged ? GROUNDCOVER.hedge : GROUNDCOVER.shrubBed,
     })
   }
-  return { stone, lawn }
+  return lawn
 }
 
 /** A winding strip of bare earth down a bougainvillea bed, kept clear of grass (Meadow.tsx). */
@@ -67,14 +64,12 @@ export function Greenery({ detail }: { detail: Detail }) {
   const boxes = useMemo(() => planters(beds), [beds])
   return (
     <>
-      <Batch items={boxes.stone} castShadow receiveShadow>
+      <MarbleRims beds={beds} />
+      <Batch items={boxes} receiveShadow>
         <boxGeometry />
-        {/* v2: the marble scan untinted; the ink look keeps the granite wash. */}
-        <Paint color={V2 ? CHROMA.greenery.marbleScan : PIGMENT.granite} surface="marble" />
-      </Batch>
-      <Batch items={boxes.lawn} receiveShadow>
-        <boxGeometry />
-        <Paint color={CHROMA.greenery.lawn} map={TEXTURE.lawn} surface="lawn" />
+        {/* The inked grass tile is v2's alone: in the ink look its strokes read as black crosses
+            under the meadow, so the lawn is the bed's plain wash. */}
+        <Paint color={CHROMA.greenery.lawn} map={V2 ? TEXTURE.lawn : undefined} surface="lawn" />
       </Batch>
       {carpets.map((line, i) => (
         <DirtStrip key={i} line={line} />
@@ -82,8 +77,8 @@ export function Greenery({ detail }: { detail: Detail }) {
       <GreenerySpecies plants={plants} detail={detail} />
       {/* v2: a contact shadow at every trunk foot; the ink look has its own lines. */}
       {V2 && <Umbra plants={plants} />}
-      {/* Grass and weeds over the lawns: v2 optics only, as the ink look draws lawns as wash. */}
-      {V2 && <Meadow beds={beds} carpets={carpets} inset={KERB} />}
+      {/* Grass and weeds over the lawns; the ink look gets a thinner sowing (Meadow.tsx). */}
+      <Meadow beds={beds} carpets={carpets} inset={KERB} />
     </>
   )
 }

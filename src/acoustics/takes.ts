@@ -2,25 +2,33 @@
 import type { Material } from '../physics/relief.ts'
 import type { Shot } from './bank.ts'
 import { LINES, slug } from '../street/dubbing.ts'
+import { VOCALIZATIONS } from '../street/octobotVoice.ts'
 
 // Relative to where the app is served, which is not always the site's root.
 const served = (file: string) => `${import.meta.env.BASE_URL}sounds/${file}`
 const takes = (name: string, count: number) =>
   Array.from({ length: count }, (_, i) => served(`${name}-${i + 1}.wav`))
 
+export const BLAST: Shot = { gain: 0.42, spread: 0, replace: true }
 export const CLIPS = {
   step: takes('step', 4),
   grass: takes('grass', 4),
   bush: takes('bush', 4),
   splash: takes('splash', 4),
+  explosion: [served('explosion-5-15.mp3')],
   // The walker's own "Stop scrolling your phone!", synthesised by scripts/voice.ts.
   remark: [served('stop-scrolling.mp3')],
 }
 
 /** The voiced walker's lines, one clip each, keyed by slug; recorded by scripts/viraj.ts. */
-export const SPOKEN = Object.fromEntries(
-  LINES.map((line) => [`viraj:${slug(line)}`, [served(`viraj/${slug(line)}.mp3`)]]),
-)
+export const SPOKEN: Record<string, string[]> = Object.fromEntries([
+  ...LINES.map((line) => [`viraj:${slug(line)}`, [served(`viraj/${slug(line)}.mp3`)]]),
+  // The octobots' chirps, recorded by scripts/octovoice.ts.
+  ...Object.values(VOCALIZATIONS).map(({ file }) => [
+    `octobot:${file}`,
+    [served(`octobot/${file}.mp3`)],
+  ]),
+])
 
 /**
  * Which recording each surface plays. Hard ground is the pavement step, slowed

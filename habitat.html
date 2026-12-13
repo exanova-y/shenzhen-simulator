@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Huaqiangbei · Habitat preview</title>
+    <style>
+      body {
+        margin: 0;
+        background: Canvas;
+        color: CanvasText;
+        font:
+          1rem system-ui,
+          sans-serif;
+      }
+      canvas {
+        display: block;
+      }
+      nav {
+        position: fixed;
+        bottom: 1rem;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 0.35rem;
+        padding: 0.4rem;
+        border-radius: 10px;
+        background: rgb(17 23 33 / 85%);
+      }
+      button,
+      a {
+        font: 500 14px system-ui;
+        color: white;
+        padding: 0.55rem 0.8rem;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        cursor: pointer;
+        white-space: nowrap;
+        text-decoration: none;
+      }
+      button:hover,
+      a:hover,
+      button[aria-pressed='true'] {
+        background: rgb(255 255 255 / 22%);
+      }
+      output {
+        position: fixed;
+        inset: 48% 0 auto;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <output>Loading habitat…</output>
+    <nav aria-label="Habitat views">
+      <a href="./">← Game</a>
+      <button id="canal" disabled>Canal</button>
+      <button id="axis" disabled>Axis</button>
+    </nav>
+    <script type="module" src="./src/habitatPreview.ts"></script>
+  </body>
+</html>

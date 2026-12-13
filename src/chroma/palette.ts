@@ -116,6 +116,32 @@ export const PIGMENT = {
   ink: '#14110f',
 }
 
+export const ANCIENT_GREEK = {
+  // The garden's palette (nova/garden/data/palette.json, "Ancient Greek"): sage to near-black
+  // brown. What the figures wear (populace.ts, protagonists.ts).
+  herbalist: '#979e88',
+  honeyHaven: '#b99260',
+  favouriteAle: '#9c723f',
+  sageGreenGrey: '#687965',
+  westCoast: '#5a4a31',
+  vanillaBeanBrown: '#342e18',
+}
+
+export const EASTERN = {
+  // Sampled from INLEE's "東方 Eastern Aesthetics" (2024): auspicious clouds in white on
+  // periwinkle, gilded underneath, their curls drawn in violet lines.
+  periwinkle: '#9a9ae6',
+  lavender: '#bdb9f0',
+  ultramarine: '#5f5fd4',
+  gilt: '#dcb48a',
+  ochre: '#c48f5c',
+  rice: '#fcf9f4',
+  // The streamers' warm end: oranger than gilt, as the wisps glow where the sun catches them.
+  apricot: '#f2a965',
+  tangerine: '#e5803f',
+  violet: '#7a5fd0',
+}
+
 export const LUT = {
   // What chroma/lut.ts pulls the v2 frame toward: the groups named in painted (not the sky),
   // shadows toward shadow, highlights toward highlight. ["SPRING","METROPOLITAN"] was spring.

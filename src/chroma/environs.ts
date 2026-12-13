@@ -12,9 +12,10 @@ export const ENVIRONS = {
     [METROPOLITAN.confidentBlue, 0.95],
   ],
   SKY: {
-    // The ink look's sky dome (scene/weather.ts); overcast also greys the v2 sky. Cerulean zenith
-    // rather than Klein blue: Klein leans violet, which reads as red in the sky. Greys and cloud
-    // whites lean blue, not warm, so the whole dome stays cool.
+    // The daytime sky dome (scene/weather-2.ts, celestial.glsl.ts space()): a blue gradient, the
+    // printed sun and the clouds; overcast also greys the v2 sky. Cerulean zenith rather than
+    // Klein blue: Klein leans violet, which reads as red in the sky. Greys and cloud whites lean
+    // blue, not warm, so the whole dome stays cool.
     zenith: '#0058d6',
     horizon: '#8fcdf7',
     overcast: '#c0c8d2',
@@ -51,33 +52,35 @@ export const ENVIRONS = {
       roof: SUNSET.goldenOlive,
     },
   ],
-  // The ink look's buildings, read as a circuit board seen from above: solder-mask green walls
-  // (one teal board), copper and gold trace bands, black chip-package or white silkscreen roofs.
+  // The ink look's buildings, read as glass pavilions in a space habitat: the wall is the tint of
+  // a transparent pane (rendering/vitreous.ts), sea-glass blues with one lilac and one blossom
+  // pink; the floor bands are its pale or soft-gold frame and the roofs pale or deep blue, both
+  // opaque so the massing still reads through the glass.
   // Same count as BUILDINGS, so each id keeps its place in the rotation.
   BUILDINGS_INK: [
-    { wall: PALETTE.darkGreen, band: HILLSIDE.harvestGold, roof: METROPOLITAN.asphaltBlack },
-    { wall: SPRING.mossLush, band: SUNSET.goldenOlive, roof: PALETTE.coconut },
-    { wall: PALETTE.darkTurquoise, band: PIGMENT.ochre, roof: METROPOLITAN.asphaltBlack },
-    { wall: PALETTE.green, band: HILLSIDE.marigold, roof: PIGMENT.paper },
-    { wall: HILLSIDE.mossOlive, band: METROPOLITAN.sunsetGold, roof: SPRING.steelBlue },
+    { wall: PALETTE.islandBreeze, band: PALETTE.coconut, roof: SPRING.eveningBlue },
+    { wall: PALETTE.lakeTurquoise, band: SPRING.sandstone, roof: SPRING.coconut },
+    { wall: PALETTE.indigo, band: HILLSIDE.harvestGold, roof: SPRING.skyBlue },
+    { wall: SPRING.cherryBlossom, band: SPRING.coconut, roof: PALETTE.navyBlue },
+    { wall: SPRING.lakeBlue, band: METROPOLITAN.sunsetGold, roof: PALETTE.coconut },
   ],
-  // The flooded street's walkways (scene/Boardwalks.tsx): split-bamboo culms laid across the
-  // deck (their nodes and gaps drawn in scene/culms.ts), on stilts of whole culms.
+  // The flooded street's walkways (rendering/ink-v2/Boardwalks.tsx): split-bamboo culms laid across the
+  // deck (their nodes and gaps drawn in rendering/ink-v2/culms.ts), on stilts of whole culms.
   boardwalk: {
     culm: HILLSIDE.straw,
     stilt: HILLSIDE.harvestGold,
   },
   PLANTS: {
     // Per species (shapes and models: scene/flora.ts). crown: the simple shape seen far off. leaf:
-    // the close-up model's green leaves take this hue at their own lightness (v2). bloom: replaces
+    // the close-up model's green leaves take this hue at their own lightness. bloom: replaces
     // the model's flower colour. accent: the blossom or fruit dots over the crown.
     banyan: {
-      crown: SPRING.lushGreen,
-      leaf: HILLSIDE.peat,
+      crown: SPRING.mossLush,
+      leaf: SPRING.mossFresh,
     },
     camphor: {
       crown: PALETTE.green,
-      leaf: PALETTE.lushGreen,
+      leaf: SPRING.freshGreen,
     },
     orchid: {
       crown: SPRING.lawn,
@@ -86,7 +89,7 @@ export const ENVIRONS = {
     },
     orange: {
       crown: SPRING.mossLush,
-      leaf: SPRING.mossLush,
+      leaf: PALETTE.green,
       accent: HILLSIDE.rust,
     },
     palm: {
@@ -95,7 +98,7 @@ export const ENVIRONS = {
     },
     bougainvillea: {
       crown: SPRING.burgundy,
-      leaf: SPRING.mossLush,
+      leaf: PALETTE.green,
       bloom: SPRING.burgundy,
     },
     pyrrosia: {
@@ -104,24 +107,24 @@ export const ENVIRONS = {
     },
     rhaphiolepis: {
       crown: SPRING.mossShade,
-      leaf: SPRING.mossShade,
+      leaf: SPRING.mossLush,
     },
     ixora: {
       crown: SPRING.mossLush,
-      leaf: SPRING.mossLush,
+      leaf: PALETTE.green,
     },
     ixoraYellow: {
       crown: SPRING.mossLush,
-      leaf: SPRING.mossLush,
+      leaf: PALETTE.green,
     },
     ixoraPurple: {
       crown: SPRING.mossLush,
-      leaf: SPRING.mossLush,
+      leaf: PALETTE.green,
     },
     // Built in code (scene/mangroveGeometry.ts): glossy dark leaves over grey-brown stilt roots.
     mangrove: {
       crown: SPRING.mossShade,
-      leaf: SPRING.mossShade,
+      leaf: SPRING.mossLush,
       bark: HILLSIDE.umber,
     },
   },
@@ -132,6 +135,8 @@ export const ENVIRONS = {
     shrubBed: SUNSET.veryDarkAvocado,
     soil: SPRING.mossFresh,
     trunk: SUNSET.veryDarkAvocado,
+    // The light plants give off in the ink look's glow (scene/ink.glsl.ts): a pale spring green.
+    aura: SPRING.willowGreen,
   },
   DAYLIGHT: {
     // The v2 haze (rendering/Daylight.tsx): Pearl River Delta air is humid and hazy most of the
@@ -141,7 +146,7 @@ export const ENVIRONS = {
   water: {
     // Canal water (rendering/water.ts): body is the dark green-grey of a silty canal seen from
     // above; its brightness comes from reflection.
-    body: '#0b1210',
+    body: METROPOLITAN.asphaltBlack,
   },
   glazing: {
     // Shop windows (rendering/glazing.ts). pane: the glass's own colour, dark so it does not read
@@ -162,10 +167,13 @@ export const ENVIRONS = {
   waterScene: {
     // The canal and lake as scene meshes (the group water belongs to rendering/water.ts). Read by
     // src/scene/Water.tsx.
-    // Multiplies the water stroke texture; white leaves it as drawn.
-    surface: '#ffffff',
+    surface: PALETTE.darkTurquoise,
     coping: '#cfc6b0',
     footbridge: '#d8cdb4',
+    // The footbridges in the ink look are glass, deck and parapets, wearing the inked glass tile:
+    // a pale sea-glass deck so the canal shows under foot, clearer turquoise sides.
+    footbridgeGlass: SPRING.sky2,
+    parapetGlass: PALETTE.turquoise,
   },
   pavement: {
     // Paving stones. Read by src/scene/Pavement.tsx.
@@ -184,7 +192,7 @@ export const ENVIRONS = {
   },
   meadow: {
     // Meadow grass. Read by src/scene/Meadow.tsx.
-    // The meadow model's crown tint; white leaves the model as painted.
-    crown: '#ffffff',
+    // Green blade tint at the luminance of the original scan.
+    crown: SPRING.freshGreen,
   },
 }

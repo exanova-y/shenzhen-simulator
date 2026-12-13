@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process'
+import { startupOptics } from './src/rendering/versions.ts'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import { ledger } from './scripts/ledger.ts'
@@ -17,13 +19,30 @@ const loadPage: Plugin = {
   },
 }
 
+function branch() {
+  try {
+    return execFileSync('git', ['branch', '--show-current'], {
+      encoding: 'utf8',
+      stdio: 'pipe',
+    }).trim()
+  } catch {
+    return '' // A source archive has no Git metadata.
+  }
+}
+
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  define: { __START_OPTICS__: JSON.stringify(startupOptics(mode, branch())) },
   plugins: [react(), loadPage, ledger(), sceneGlb()],
-  // Three pages: the street, its loading screen alone, and the rendering pipeline.
+  // Separate entries keep the habitat export out of the running game.
   build: {
     rollupOptions: {
-      input: { main: 'index.html', load: 'load/index.html', pipeline: 'pipeline/index.html' },
+      input: {
+        main: 'index.html',
+        load: 'load/index.html',
+        pipeline: 'pipeline/index.html',
+        habitat: 'habitat.html',
+      },
     },
   },
-})
+}))

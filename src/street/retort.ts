@@ -6,17 +6,20 @@
  * store like the ledger: the frame loop surveys, the page offers and shows the
  * outcome, the crowd draws the answer. No three.js.
  */
-import { boresight, type Sight, type Vector } from '../physics/boresight.ts'
+import { inPeopleLod2, nearestFeet } from '../physics/peopleLod.ts'
+import type { Cell } from '../physics/torus.ts'
+import { boresight, type Sight } from '../physics/boresight.ts'
 import { ledger } from './irresponsibilityScore.ts'
 import { custody } from './jensenAwareness.ts'
 import type { Point } from './types.ts'
+import { CROWD } from '../speeches.ts'
 
-export const REMARK = 'Stop scrolling your phone!'
-export const REACH = 3 // metres along the sight line: heard without raising your voice
+export const REMARK = CROWD.remark
+export { PEOPLE_LOD2 as REACH } from '../physics/peopleLod.ts' // heard without raising your voice
 export const COOLDOWN = 45 // s before the same person can be told again
 const DELAY = 0.6 // s before the answer: the time it takes to look up from the screen
 const LINE = 2.8 // s each line of an answer stays up
-const CRY = '!!' // what someone robbed of their phone says, in any language
+const CRY = CROWD.cry
 
 export type Reply = 'anger' | 'ignore' | 'chat' | 'stare'
 
@@ -26,23 +29,14 @@ interface Answer {
   takes: string[][]
 }
 
-// The four answers, equally likely. Shenzhen answers in both languages.
-export const ANSWERS: Record<Reply, Answer> = {
-  anger: {
-    points: -5,
-    takes: [['Mind your own business!'], ['关你什么事？'], ['Who asked you?!'], ['神经病啊！']],
-  },
-  ignore: { points: 0, takes: [[]] },
-  chat: {
-    points: 3,
-    takes: [
-      ['Hahaha okay, fair', 'Where are you headed?', 'Try the noodles behind 赛格, honestly'],
-      ['哈哈哈 你说得对', '你也来逛华强北？', '三楼的手机壳很便宜'],
-      ['lol busted', 'You here for parts too?', 'Everything is cheaper on the fourth floor'],
-    ],
-  },
-  stare: { points: -1, takes: [['…'], ['……'], ['?']] },
-}
+// The four answers, equally likely; their words are in speeches/crowd.ts.
+const POINTS: Record<Reply, number> = { anger: -5, ignore: 0, chat: 3, stare: -1 }
+export const ANSWERS = Object.fromEntries(
+  Object.entries(POINTS).map(([reply, points]) => [
+    reply,
+    { points, takes: CROWD.replies[reply as Reply] },
+  ]),
+) as Record<Reply, Answer>
 const REPLIES = Object.keys(ANSWERS) as Reply[]
 
 export interface Exchange {
@@ -57,6 +51,7 @@ export interface Exchange {
 /** Someone the remark could be made to: where they stand, how tall, and whether on their phone. */
 export interface Bystander {
   position: Point
+  elevation?: number
   height: number
   /** on their phone, and how: only a reader is told to stop scrolling */
   phone?: 'reading' | 'call'
@@ -90,16 +85,18 @@ export class Retort {
    * null when not walking among people), at clock `now`. The nearest along the
    * line of sight wins, so someone behind is not told past the one in front.
    */
-  survey(people: Bystander[], sight: Sight | null, now: number): void {
+  survey(people: Bystander[], sight: Sight | null, now: number, cell: Cell | null = null): void {
     this.now = now
     let best: number | null = null
-    let nearest = REACH
+    let nearest = Infinity
     if (sight)
-      people.forEach(({ position, height, phone }, i) => {
+      people.forEach(({ position, elevation = 0, height, phone }, i) => {
         if (!phone || this.thefts.has(i)) return
-        const feet: Vector = [position[0], position[1], 0]
-        const range = boresight(sight, { feet, height, radius: SHOULDERS })
-        if (range <= nearest) [best, nearest] = [i, range]
+        const feet = nearestFeet(sight.eye, [position[0], position[1], elevation], cell)
+        const body = { feet, height, radius: SHOULDERS }
+        if (!inPeopleLod2(sight, body)) return
+        const range = boresight(sight, body)
+        if (range < nearest) [best, nearest] = [i, range]
       })
     const told = best === null ? undefined : this.exchanges.get(best)
     const remarkable =

@@ -1,5 +1,5 @@
 // Where each shop of the flooded street moors its stall sampan, and who keeps it. Pure data: the
-// scene (src/scene/StallSampans.tsx) builds it. Invented people, none drawn from life.
+// scene (src/rendering/ink-v2/StallSampans.tsx) builds it. Invented people, none drawn from life.
 import type { FLOTILLA } from '../chroma/flotilla.ts'
 import type { Plank } from './boardwalk.ts'
 import { contains, seeded } from './polygon.ts'

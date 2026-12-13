@@ -3,12 +3,14 @@ import type { Material } from '../physics/relief.ts'
 import type { Reception } from './airtime.ts'
 import { Broadcast } from './broadcast.ts'
 import { Dizi } from './dizi.ts'
+import { duckForBeam } from './beamDucking.ts'
 import { Bank } from './bank.ts'
-import { CLIPS, HEARD, NEAR, RECORDED, SPOKEN, VOICE, WADE } from './takes.ts'
+import { BLAST, CLIPS, HEARD, NEAR, RECORDED, SPOKEN, VOICE, WADE } from './takes.ts'
 import { footstep } from './footstep.ts'
 import { Hum } from './hum.ts'
 import { Insects } from './insects.ts'
 import { honk, prime } from './horn.ts'
+import { crackle } from './firecrackers.ts'
 import type { Approach } from './approach.ts'
 import { Motor } from './motor.ts'
 import { Murmur } from './murmur.ts'
@@ -31,7 +33,8 @@ const DUCKING = 0.4 // seconds to settle, as a DJ rides a fader
 export class Mixer {
   private context = new AudioContext()
   private master = this.context.createGain()
-  private muted = false
+  private street = this.context.createGain()
+  private output = this.context.createGain()
   private ducked = false
   private bank = new Bank(this.context)
   private room = new Room(this.context, this.master)
@@ -44,17 +47,15 @@ export class Mixer {
   private speech = new Voices(this.context, this.master)
   private crowd = new Murmur(this.context, this.master)
   private insects = new Insects(this.context, this.master)
-  // The store speaker bypasses the master so the ducking does not duck it; muting still reaches it.
-  private stage = this.context.createGain()
-  private store = new Loudspeaker(this.context, this.stage)
+  // Store music bypasses its own ducking but shares the street's beam fade.
+  private store = new Loudspeaker(this.context, this.street)
   // Last values set, because the scene reports every frame and each change schedules automation.
   private level = 0
   private inside = false
   private heard: Approach = { distance: Infinity, speed: 0 }
 
   constructor() {
-    this.master.connect(this.context.destination)
-    this.stage.connect(this.context.destination)
+    this.master.connect(this.street).connect(this.output).connect(this.context.destination)
     for (const [name, urls] of Object.entries({ ...CLIPS, ...SPOKEN }))
       void this.bank.load(name, urls)
     prime(this.context)
@@ -93,6 +94,14 @@ export class Mixer {
     if (this.context.state === 'running') honk(this.context, this.room.input, distance)
   }
 
+  /** A string of firecrackers popping (firecrackers.ts) or a recorded blast when the line ends. */
+  impact(kind: 'firecrackers' | 'railgun', lead: number, offset = 0): void {
+    if (kind === 'railgun') {
+      this.bank.play('explosion', this.output, { ...BLAST, lead, offset })
+      duckForBeam(this.street, lead, offset)
+    } else if (this.context.state === 'running') crackle(this.context, this.master, lead)
+  }
+
   /** The nearest scooter's motor, voiced from its distance and speed. */
   motor(approach: Approach): void {
     const { distance, speed } = this.heard
@@ -121,6 +130,11 @@ export class Mixer {
     return this.context.state
   }
 
+  /** Browser speech bypasses Web Audio and takes its volume when queued. */
+  get streetLevel(): number {
+    return this.street.gain.value
+  }
+
   /** Browsers start audio suspended until the page gets a click or key press. */
   resume(): void {
     if (this.context.state === 'suspended') void this.context.resume()
@@ -128,15 +142,7 @@ export class Mixer {
   }
 
   mute(muted: boolean): void {
-    this.muted = muted
-    this.settleMaster(GLIDE)
-    this.stage.gain.setTargetAtTime(muted ? 0 : 1, this.context.currentTime, GLIDE)
-  }
-
-  /** The master level: silent when muted, ducked under a store speaker, else full. */
-  private settleMaster(settle: number): void {
-    const target = this.muted ? 0 : this.ducked ? DUCK : 1
-    this.master.gain.setTargetAtTime(target, this.context.currentTime, settle)
+    this.output.gain.setTargetAtTime(muted ? 0 : 1, this.context.currentTime, GLIDE)
   }
 
   /** The distant crowd's chatter level, from `hubbub`. */
@@ -159,9 +165,9 @@ export class Mixer {
     this.speech.converse(said, reception)
   }
 
-  /** A rider's recorded shout from `distance` metres; false if the line has no take. */
-  shout(text: string, distance: number): boolean {
-    return this.context.state === 'running' && this.speech.shout(text, distance)
+  /** A recorded shout by `voice` (a rider, or the walker) from `distance` metres; false if the line has no take. */
+  shout(text: string, distance: number, voice?: Parameters<Voices['shout']>[2]): boolean {
+    return this.context.state === 'running' && this.speech.shout(text, distance, voice)
   }
 
   /** How loud, and from which side, the cicadas in the trees and the crickets in the shrubs are. */
@@ -181,20 +187,12 @@ export class Mixer {
     const ducked = onAir.sounding && onAir.level > DUCKED_AT
     if (ducked === this.ducked) return
     this.ducked = ducked
-    this.settleMaster(DUCKING)
+    this.master.gain.setTargetAtTime(ducked ? DUCK : 1, this.context.currentTime, DUCKING)
   }
 
   close(): void {
-    this.drone.close()
-    this.phone.close()
-    this.store.close()
-    this.engine.close()
-    this.traffic.close()
-    this.address.close()
-    this.flute.close()
-    this.speech.close()
-    this.crowd.close()
-    this.insects.close()
+    const parts = [this.drone, this.phone, this.store, this.engine, this.traffic, this.address]
+    for (const part of [...parts, this.flute, this.speech, this.crowd, this.insects]) part.close()
     void this.context.close()
   }
 }

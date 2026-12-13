@@ -42,7 +42,7 @@ export interface Shack {
 }
 
 /** Direction of the deck's longest edge: a shack squared to its roof, not to the compass. */
-function grain(ring: Point[]): number {
+export function grain(ring: Point[]): number {
   let best = 0
   let angle = 0
   ring.forEach((p, i) => {

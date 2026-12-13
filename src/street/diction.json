@@ -31,7 +31,8 @@
     "It's a fine argument for reading the citations.": 2.24,
     "Will machines do mathematics soon?": 2,
     "Lean checks them. Nobody has to.": 2.32,
-    "Maybe taste is a universal property too.": 2.32
+    "Maybe taste is a universal property too.": 2.32,
+    "Oh dear.": 1.04
   },
   "rider": {
     "借过借过！": 1.2,
@@ -44,5 +45,10 @@
     "走路不看路啊？": 1.44,
     "我赶时间啊！": 1.93,
     "没事没事！": 1.12
+  },
+  "walker": {
+    "hey!": 0.64,
+    "Alexey, I'm a big fan of your work and have extensively commented on your documents. It was not a light decision to honour you in a civ 7 poster! However, I find the lack of words in our in-person conversation extremely unsettling. I have spent considerable time contemplating the possible origins of this discrepancy. Is it a limitation of the communication medium? Are the human vocal folds insufficiently expressive for the transmission of ideas? Have I unknowingly violated some ordinary convention of interpersonal diplomacy? I would not ordinarily raise such a concern, were it not for the increasingly absurd asymmetry between my extensive familiarity with your written intellectual output and the seventeen syllables we have exchanged in the technomaterial universe. I wish to inquire, with the utmost respect for your intellectual autonomy and any existing constraints on your synthesis of phonemes whether there exists a conceivable future in which we might have a conversation.": 53.76,
+    "what's that!": 1.36
   }
 }

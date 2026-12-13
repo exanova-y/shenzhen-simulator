@@ -105,7 +105,8 @@ export function refineAll(scene: Object3D) {
   scene.traverse((node) => {
     const mesh = node as Mesh
     if (!mesh.isMesh || (mesh as { isInstancedMesh?: boolean }).isInstancedMesh) return
-    if (mesh.userData.backdrop) return
+    // The indexed water grid already resolves the bend and carries wave weights.
+    if (mesh.userData.backdrop || mesh.userData.waterGrid) return
     const geometry = mesh.geometry
     if (done.has(geometry)) return
     let copy = refined.get(geometry)

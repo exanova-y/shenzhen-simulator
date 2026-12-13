@@ -6,6 +6,7 @@ import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { ElevenLabsClient } from '@elevenlabs/elevenlabs-js'
 import { EXCHANGES } from '../src/street/dialogue.ts'
+import { ALEXEY, YUDHISTER } from '../src/speeches.ts'
 import { COMPLAINTS, WARNINGS } from '../src/street/escooters.ts'
 import { takeFile, type Voice } from '../src/street/diction.ts'
 
@@ -24,6 +25,9 @@ const VOICES: Record<string, string | undefined> = {
   // user's call: the female Mandarin voices all read as narration, not a shout across a street.
   riderA: process.env.VOICE_RIDER_A ?? 'YBS7vt5CeZiqlZYGamwR', // Jerry Lin, Taiwan Mandarin, deep
   riderB: process.env.VOICE_RIDER_B ?? 'frg6uDhHqwcCUe0XBbpp', // Yang, standard Mandarin, mature
+  // The walker, speaking to Alexey: a Russian voice reading English, the user's pick
+  // (first try: wIzYfKZE8c87XZD7bDLH). Read with the multilingual model, below.
+  walker: process.env.VOICE_WALKER ?? 'hU3rD0Yk7DoiYULTX1pD',
 }
 // What each part is looked up by in `audition`.
 const CASTING = {
@@ -62,7 +66,9 @@ async function audition(): Promise<void> {
 
 /** Every line to record: who says it, in which voice, and how it is delivered. */
 function script(): { voice: Voice; text: string; speaker: string; tagged: string }[] {
-  const talk = EXCHANGES.flat().map(([speaker, text]) => ({
+  // The lakeside talk, and Yudhister's "Oh dear." when Alexey faints.
+  const lines: [string, string][] = [...EXCHANGES.flat(), ['yudhister', YUDHISTER.faint]]
+  const talk = lines.map(([speaker, text]) => ({
     voice: speaker as Voice,
     text,
     speaker,
@@ -75,7 +81,16 @@ function script(): { voice: Voice; text: string; speaker: string; tagged: string
     speaker: i % 2 ? 'riderB' : 'riderA',
     tagged: `[shouting] [impatient] ${zh}`,
   }))
-  return [...talk, ...shouts]
+  // The walker's voice was cloned from Russian speech and reads English without an accent
+  // unless told to (multilingual v2 takes no direction; v3 does). The long complaint is
+  // also rushed and nervous, the user's direction.
+  const walker = Object.values(ALEXEY).map(({ speech }) => ({
+    voice: 'walker' as Voice,
+    text: speech,
+    speaker: 'walker',
+    tagged: `[strong Russian accent] ${speech === ALEXEY.complain.speech ? '[excited] [quick] [anxious] ' : ''}${speech}`,
+  }))
+  return [...talk, ...shouts, ...walker]
 }
 
 function seconds(file: string): number {
@@ -85,7 +100,12 @@ function seconds(file: string): number {
 
 async function record(): Promise<void> {
   // Rebuilt from the takes on disk each run, so reworded lines drop out.
-  const manifest: Record<Voice, Record<string, number>> = { guzey: {}, yudhister: {}, rider: {} }
+  const manifest: Record<Voice, Record<string, number>> = {
+    guzey: {},
+    yudhister: {},
+    rider: {},
+    walker: {},
+  }
   for (const { voice, text, speaker, tagged } of script()) {
     const file = path.join(SOUNDS, takeFile(voice, text))
     const id = VOICES[speaker]

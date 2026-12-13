@@ -25,7 +25,7 @@ import {
 
 export { MANIFEST, manifested, RESTOCK } from './jensenRestock.ts'
 
-export const REACH = 4 // metres: along the sight line to Jensen, or from a shop window
+export const REACH = 4 // metres from a shop window
 export const STAKE = 200 // yuan a newcomer arrives in Shenzhen with
 // Yuan the dev-board counters pay for a flagship card with no box and no receipt; others vary.
 export const PRICE = TARIFF['DEV BOARDS'].gpu

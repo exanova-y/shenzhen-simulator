@@ -15,7 +15,8 @@ type Material = { name: string; source: Source; id: string; metres: number; reli
 
 const SETS: Material[] = [
   { name: 'pavers', source: 'polyhaven', id: 'granite_tile_03', metres: 1.8 },
-  { name: 'asphalt', source: 'ambientcg', id: 'Asphalt025C', metres: 2.5 },
+  // The roads: plain grey cast concrete, patched.
+  { name: 'roadbed', source: 'ambientcg', id: 'Concrete019', metres: 2 },
   { name: 'concrete', source: 'ambientcg', id: 'Concrete040', metres: 1.4 },
   { name: 'tiles', source: 'ambientcg', id: 'Tiles133B', metres: 0.6 },
   { name: 'facade', source: 'ambientcg', id: 'Facade006', metres: 26 },
@@ -38,6 +39,8 @@ const SETS: Material[] = [
   { name: 'barkSmooth', source: 'ambientcg', id: 'Bark015', metres: 1, relief: true },
   // The palm's trunk (Phoenix sylvestris): ringed with old leaf bases.
   { name: 'barkPalm', source: 'ambientcg', id: 'Bark014', metres: 1, relief: true },
+  // The machinic garden's machine plants (scene/MachinicFlora.tsx): flaking rust on old iron.
+  { name: 'rust', source: 'ambientcg', id: 'Rust009', metres: 1 },
 ]
 
 const SIZE = 1024

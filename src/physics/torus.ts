@@ -99,19 +99,25 @@ export function apart(dx: number, dy: number, dz: number, cell: Cell | null): nu
   return Math.hypot(wrap(across, cell.period[0]), dy, wrap(along, cell.period[1]))
 }
 
-/** Offsets of the cell and its eight neighbours, the cell first: [east, north] in metres. */
-export function images(cell: Cell): Point[] {
+/** -n … n. */
+const span = (n: number) => Array.from({ length: 2 * n + 1 }, (_, k) => k - n)
+
+/**
+ * Offsets of the cell and its neighbours, the cell first: [east, north] in metres. `columns`
+ * copies each way across, `rows` each way along (eight neighbours for one of each).
+ */
+export function images(cell: Cell, rows = 1, columns = 1): Point[] {
   const offsets: Point[] = [[0, 0]]
-  for (const i of [-1, 0, 1])
-    for (const j of [-1, 0, 1])
+  for (const i of span(columns))
+    for (const j of span(rows))
       if (i || j) offsets.push(fromCell(cell, [i * cell.period[0], j * cell.period[1]]))
   return offsets
 }
 
 /** The same copies as images(), in the same order, counted in cells: [across, along]. */
-export function steps(): Point[] {
+export function steps(rows = 1, columns = 1): Point[] {
   const found: Point[] = [[0, 0]]
-  for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) if (i || j) found.push([i, j])
+  for (const i of span(columns)) for (const j of span(rows)) if (i || j) found.push([i, j])
   return found
 }
 

@@ -1,12 +1,14 @@
 // The named figures and what they carry.
 // Shared colours by name from palette.ts, the rest as #rrggbb; gathered into CHROMA by gamut.ts.
+// What the figures wear is the garden's Ancient Greek palette (G); skin, hair and props stay as they are.
+import { ANCIENT_GREEK as G } from './palette.ts'
 export const PROTAGONISTS = {
   jensen: {
     // Jensen Huang's figure (scene/Jensen.tsx); the loader sprite (JensenLoader.tsx) borrows these.
     skin: '#f0c8a0',
     hair: '#cfcfcc',
     ink: '#15161a', // expression.ink
-    shoe: '#24252c',
+    shoe: G.vanillaBeanBrown,
     cardBoard: '#2b2d31',
     cardPlate: '#76b900',
     // The green shroud plate of the GPU he holds out.
@@ -15,7 +17,7 @@ export const PROTAGONISTS = {
   },
   jensenJacket: {
     // Jensen's leather jacket (scene/JensenJacket.tsx).
-    hide: '#08080a',
+    hide: G.vanillaBeanBrown,
     seam: '#050506',
     metal: '#b9bcc4',
     // Zip, pull and hem hardware.
@@ -25,7 +27,7 @@ export const PROTAGONISTS = {
     ink: '#15161a', // expression.ink
     skin: '#f0c8a0', // jensen.skin
     hair: '#cfcfcc', // jensen.hair
-    hide: '#0d0d10',
+    hide: G.vanillaBeanBrown,
     // The jacket and sleeves: a touch lighter than the 3D hide so the outline still reads.
     metal: '#b9bcc4', // jensenJacket.metal
     seam: '#050506', // jensenJacket.seam
@@ -37,9 +39,9 @@ export const PROTAGONISTS = {
     shadow: '#000000',
     // Ground shadow under the runner; its opacity (0x22/255) stays in code.
     dust: '#c9bfa5',
-    farLeg: '#17181d',
-    nearLeg: '#3a3c45',
-    leatherGloss: '#4a4c55',
+    farLeg: G.vanillaBeanBrown,
+    nearLeg: G.westCoast,
+    leatherGloss: G.westCoast,
     // The glossy streak down the jacket's leather.
   },
   jensenDecoyCPU: {
@@ -54,7 +56,7 @@ export const PROTAGONISTS = {
   },
   flautist: {
     // The street flautist and his dizi (scene/Flautist.tsx).
-    white: '#e9e6de',
+    white: G.herbalist,
     cardboard: '#b98d56',
     bamboo: '#c9a45c',
     thread: '#8f1d1d',
@@ -62,7 +64,7 @@ export const PROTAGONISTS = {
     skin: '#d8a982',
     hair: '#dcdad4',
     undershirt: '#f1efe8',
-    trousers: '#4b5561',
+    trousers: G.westCoast,
     fingerHoles: '#2a1c10',
     knot: '#c4161c',
     // The 中国结 and tassel hanging from the dizi.
@@ -95,16 +97,19 @@ export const PROTAGONISTS = {
   },
   guzey: {
     // Alexey Guzey's cutout, coffee and book (scene/Guzey.tsx).
-    knit: '#d6c49c',
-    rib: '#b9a57c',
-    scarf: '#8e9196',
+    knit: G.honeyHaven,
+    rib: G.favouriteAle,
+    scarf: G.sageGreenGrey,
     navy: '#1d2b4f',
     // The cover of Gaidar's book.
     coverLettering: '#f2f2ee',
     coverRule: '#e9b44c',
+    // The book he pulls out once the first is stolen (scene/GuzeyBook.tsx).
+    nextCover: '#7a2320',
+    nextLettering: '#f2e6c8',
     skin: '#f2cdb4',
     hair: '#d9b46a',
-    trousers: '#3b4a6b',
+    trousers: G.westCoast,
     cup: '#f4f1ea',
     cupSleeve: '#9a6a3c',
     cupLid: '#2b2b30',
@@ -112,12 +117,23 @@ export const PROTAGONISTS = {
     coverTint: '#ffffff',
     // Material colour under the cover texture; white shows it as drawn.
   },
+  narrator: {
+    // The walker's own forearms and hands, gesturing at Alexey (scene/NarratorArms.tsx).
+    sleeve: G.sageGreenGrey,
+    cuff: G.westCoast,
+    skin: '#e8c3a2',
+    // The string of firecrackers thrown at Alexey (scene/Firecrackers.tsx): red paper tubes with
+    // a gold band, the flash each pops with, and the red shreds they leave.
+    cracker: '#d3202b',
+    crackerBand: '#e9b949',
+    crackerFlash: '#fff0b0',
+  },
   yudhister: {
     // Yudhister's cutout and his two books (scene/Yudhister.tsx).
     skin: '#b9794f',
     hair: '#17120f',
-    shirt: '#2f6f6a',
-    trousers: '#2a2d36',
+    shirt: G.sageGreenGrey,
+    trousers: G.vanillaBeanBrown,
     wakeCloth: '#2f5a3a',
     wakeLetters: '#efe3bf',
     // Finnegans Wake: green cloth binding and its lettering.
@@ -130,11 +146,11 @@ export const PROTAGONISTS = {
   yudkowsky: {
     // Eliezer Yudkowsky's cutout and hat (scene/Yudkowsky.tsx).
     hair: '#4a3426',
-    black: '#17171a',
+    black: G.vanillaBeanBrown,
     // Hat and coat.
     skin: '#f0cdb2',
-    hatBand: '#3a3a40',
-    shirt: '#f2f2ee',
+    hatBand: G.westCoast,
+    shirt: G.herbalist,
   },
   bubble: {
     // Speech bubbles drawn on canvas (scene/bubble.ts).

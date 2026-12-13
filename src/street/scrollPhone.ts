@@ -6,6 +6,7 @@
  */
 import { choose } from '../acoustics/songbook.ts'
 import { FEED } from './vigil.ts'
+import { CROWD } from '../speeches.ts'
 
 const PERIOD = FEED.length + FEED.swipe
 // s between neighbours' feeds; irrational against PERIOD, so offsets do not line up.
@@ -25,27 +26,8 @@ export function scrolling(
   return { clip, song, offset }
 }
 
-// Said to the phone, out loud, by someone chronically online. Shenzhen scrolls in both.
-export const REACTIONS = [
-  'lol',
-  'hahahah',
-  'xd',
-  'LMAOOO',
-  'bruh',
-  'no way',
-  'real',
-  'ong',
-  'iykyk',
-  'not the cat 😭',
-  '哈哈哈哈哈',
-  '笑死',
-  'xswl',
-  '绝了',
-  '666',
-  'yyds',
-]
-// After walking into someone, eyes off the screen for once.
-export const APOLOGIES = ['oh— sorry', 'my bad', '不好意思', '哎呀', 'sorry sorry']
+// What is said to the phone, and after walking into someone: words in speeches/crowd.ts.
+export const { reactions: REACTIONS, apologies: APOLOGIES } = CROWD
 // s into a clip the joke lands, and how long the reaction stays up.
 const PUNCHLINE = [2, 3.6]
 

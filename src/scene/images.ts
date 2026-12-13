@@ -1,6 +1,6 @@
 import { Box3, Frustum, Matrix4, Vector2, Vector3 } from 'three'
 import type { Camera, Scene, WebGLRenderer } from 'three'
-import { corners, images, steps, type Cell } from '../physics/index.ts'
+import { corners, HORIZON, images, steps, type Cell } from '../physics/index.ts'
 import { variantAt } from '../street/alternation.ts'
 import { castShadows, drawnAt, inView, show, survey } from './cull.ts'
 import { focal } from './girth.ts'
@@ -50,7 +50,7 @@ export interface Tiling {
 }
 
 /**
- * Plans a frame of the scene and its eight neighbouring copies. A copy one
+ * Plans a frame of the scene and its neighbouring copies (HORIZON.rows each way along, HORIZON.columns across). A copy one
  * cell east is the scene seen from a camera one cell west, so no geometry is
  * duplicated: the camera moves and the same meshes are drawn again, depth-
  * tested against what is already there. Every render shows only the cell (the
@@ -92,8 +92,8 @@ export function tile(
   }
   const pixels = focal(camera, gl.getDrawingBufferSize(buffer).y)
   const views: { eye: Vector3; shown: Uint8Array; ahead: number }[] = []
-  const counted = steps()
-  images(cell).forEach(([east, north], i) => {
+  const counted = steps(HORIZON.rows, HORIZON.columns)
+  images(cell, HORIZON.rows, HORIZON.columns).forEach(([east, north], i) => {
     const eye = new Vector3(stood.x - east, stood.y, stood.z + north)
     stand(eye)
     viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
@@ -115,16 +115,24 @@ export function tile(
       // even with autoClear off, which would wipe the copies drawn before (the
       // normal pass uses one). The first render lays it down.
       const { background } = scene
-      views.forEach(({ eye, shown, ahead }, i) => {
+      let first = true
+      const render = ({ eye, shown, ahead }: (typeof views)[number], phase: 'opaque' | 'glass') => {
         stand(eye)
-        show(census, shown)
+        show(census, shown, phase)
         present(variantAt(ahead))
         gl.render(scene, camera)
-        if (i > 0) return
+        if (!first) return
+        first = false
         gl.autoClear = false
         scene.background = null
         for (const node of census.backdrops) node.visible = false
-      })
+      }
+      // Glass writes depth (vitreous.ts), so glass drawn with its own copy would hide the copies
+      // drawn after it and show the sky through itself instead of the street beyond. Every
+      // copy's opaque paint goes first; then the glass, farthest copy first, so it blends in order.
+      for (const view of views) render(view, 'opaque')
+      const away = (view: (typeof views)[number]) => view.eye.distanceToSquared(stood)
+      for (const view of [...views].sort((a, b) => away(b) - away(a))) render(view, 'glass')
       stand(stood)
       present(variantAt(0))
       for (const node of census.backdrops) node.visible = true

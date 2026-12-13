@@ -42,14 +42,14 @@ test('steps taken after marking are taken off, and it lands where it was aimed',
 test('the gaze rises toward a mark across the cylinder, then lands level along the way flown', async () => {
   const { inhabit } = await import('../src/physics/bend.ts')
   inhabit('oneill')
-  // The mall runs north (angle π/2), so 300 m east is 300 m across: far up the cylinder's wall,
+  // The mall runs north (angle π/2), so 360 m east is 360 m across (1.5 rad round the 240 m tube): far up the wall,
   // about 43° above level from the ground.
   Object.assign(beacon, {
     height: 0,
     normal: [0, 0, 1],
     target: [100, 0],
     from: [0, 0],
-    offset: [300, 0],
+    offset: [360, 0],
   })
   const v = body()
   const flight = launch([0, 0], v, cell)!

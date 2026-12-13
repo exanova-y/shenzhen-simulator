@@ -63,3 +63,18 @@ export function timeline(
     return { speaker, text, elapsed: at - start, id: cycle * slots.length + i }
   }
 }
+
+/**
+ * A line cut into its phrases (sentences, each keeping its closing mark), with
+ * the second each begins: spread by length over `seconds`, so long ones last longer.
+ */
+export function phrasing(text: string, seconds: number): { text: string; start: number }[] {
+  const parts = text.match(/[^.!?]+[.!?]*/g)?.map((s) => s.trim()) ?? [text]
+  const total = parts.reduce((sum, part) => sum + part.length, 0)
+  let reached = 0
+  return parts.map((part) => {
+    const start = (reached / total) * seconds
+    reached += part.length
+    return { text: part, start }
+  })
+}

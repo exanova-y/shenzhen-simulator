@@ -1,12 +1,14 @@
 // Placing the plants of one species as instances, by level of detail. No React.
 import { Matrix4, Quaternion, Vector3 } from 'three'
 import type { InstancedMesh } from 'three'
+import { apart, type Cell } from '../physics/torus.ts'
 import { seeded } from '../street/polygon.ts'
 import type { Plant, Species } from '../street/species.ts'
+import { SHRUBS } from '../street/species.ts'
 import { FLORA } from './flora.ts'
 
 /**
- * Level of detail: 0 is one plain ball per crown, 1 adds texture and accents,
+ * Level of detail: 0 is one clumped crown per tree (canopy.ts), 1 adds texture and accents,
  * 2 is the full model. 'auto' picks by distance from the camera.
  */
 export type Detail = 'auto' | 0 | 1 | 2
@@ -22,6 +24,8 @@ export const DETAIL_RANGE_TORUS = [60, 150]
 export type Level = 0 | 1 | 2
 
 const UP = new Vector3(0, 0, 1)
+// Share of the crown's height the trunk reaches up inside it: to the clumps' core, hidden by them.
+const TRUNK_INTO_CROWN = 0.6
 const UPRIGHT = new Matrix4().makeRotationX(Math.PI / 2)
 
 /** Takes the unit frame (z up, the plant 1 tall) to where the plant stands. */
@@ -37,12 +41,15 @@ export function footing({ position, turn, height }: Plant): Matrix4 {
 export function shape(species: Species): { trunk: Matrix4; crown: Matrix4 } {
   const { trunk, spread } = FLORA[species]
   const crownHeight = (1 - trunk) / 2
+  // The clumped crown (canopy.ts) bottoms out about a quarter of its height above the ball it is
+  // scaled from, so a trunk stopping at the ball's foot would end in air: run it up into the core.
+  const bole = trunk + crownHeight * TRUNK_INTO_CROWN
   return {
     // Cylinders are built along y; the unit frame's up axis is z.
     trunk: new Matrix4()
-      .makeTranslation(0, 0, trunk / 2)
+      .makeTranslation(0, 0, bole / 2)
       .multiply(UPRIGHT)
-      .multiply(new Matrix4().makeScale(1, trunk, 1)),
+      .multiply(new Matrix4().makeScale(1, bole, 1)),
     crown: new Matrix4()
       .makeTranslation(0, 0, trunk + crownHeight)
       .multiply(new Matrix4().makeScale(spread, spread, crownHeight)),
@@ -79,6 +86,27 @@ export function level(detail: Detail, distance: number, modelled: boolean, range
   const wanted = detail !== 'auto' ? detail : distance < range[0] ? 2 : distance < range[1] ? 1 : 0
   // Until its file has downloaded, a model is stood in for by the shape.
   return wanted === 2 && !modelled ? 1 : wanted
+}
+
+/** Street x east / y north / z up is world x / −z / y (see Scene.tsx).
+ * Use the closest wrapped copy when the street repeats. */
+export function plantLevels(
+  plants: Plant[],
+  detail: Detail,
+  eye: Vector3,
+  cell: Cell | null,
+  ready: boolean,
+) {
+  const range = cell ? DETAIL_RANGE_TORUS : DETAIL_RANGE
+  return plants.map(({ position: [x, y, z] }) =>
+    level(detail, apart(eye.x - x, eye.y - z, eye.z + y, cell), ready, range),
+  )
+}
+
+// Habitat trees replace only the simple batches. Keep model loading and
+// distance selection shared with shrubs and with manual detail 2.
+export function habitatFallback(species: Species, detail: Detail, ink: boolean) {
+  return ink && detail === 'auto' && species !== 'mangrove' && !SHRUBS.includes(species)
 }
 
 /** Makes the batch draw exactly these copies. */

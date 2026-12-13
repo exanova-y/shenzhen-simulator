@@ -46,7 +46,8 @@ export function Glider() {
     <group position-z={KEEL}>
       <mesh>
         <shapeGeometry args={[sail]} />
-        <Paint color={SAIL} doubleSided />
+        {/* A glass wing in the ink look; from the street the sky shows through it. */}
+        <Paint color={SAIL} doubleSided glazed />
       </mesh>
       {/* The A-frame: two uprights from the keel down to the bar, and the bar. */}
       <Tube a={[0, 0, 0]} b={[0, BAR / 2, -KEEL]} />

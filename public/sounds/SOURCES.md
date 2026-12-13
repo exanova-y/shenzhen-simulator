@@ -1,5 +1,10 @@
 # Sound sources
 
+## Alexey’s explosion effect
+
+`explosion-5-15.mp3` is the 5–15 second excerpt of the user-supplied
+`epic-explosion-split-at-15s.mp3` (WebM/Opus), transcoded at original speed.
+
 ## Played: steps and splashes
 
 All four recordings are in the public domain (one dedicated by its author through PDSounds, three
@@ -179,11 +184,20 @@ with ElevenLabs `eleven_v3`, mp3 at 44.1 kHz, 128 kb/s. Each file is named
 `<voice>-<hash of the text>.mp3`; lengths are in `src/street/diction.json`. All are library
 voices, used under the account's paid plan.
 
-| Files           | Part                               | ElevenLabs voice (id)                                                         | Delivery                              |
-| --------------- | ---------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------- |
-| guzey-*.mp3     | Alexey Guzey, 15 lines             | Serghei, Russian accent (VWn5H8QtWmGveRyuuGU7)                                | as written                            |
-| yudhister-*.mp3 | Yudhister, 15 lines                | Nathan (g2W4HAjKvdW93AmsjsOx)                                                 | as written                            |
-| rider-*.mp3     | scooter riders, 10 Mandarin shouts | Jerry Lin (YBS7vt5CeZiqlZYGamwR) and Yang (frg6uDhHqwcCUe0XBbpp), alternating | `[shouting] [impatient]`, stability 0 |
+| Files                              | Part                                                              | ElevenLabs voice (id)                                                         | Delivery                                                                    |
+| ---------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| guzey-*.mp3                        | Alexey Guzey, 15 lines                                            | Serghei, Russian accent (VWn5H8QtWmGveRyuuGU7)                                | as written                                                                  |
+| yudhister-*.mp3                    | Yudhister, 15 lines                                               | Nathan (g2W4HAjKvdW93AmsjsOx)                                                 | as written                                                                  |
+| rider-*.mp3                        | scooter riders, 10 Mandarin shouts                                | Jerry Lin (YBS7vt5CeZiqlZYGamwR) and Yang (frg6uDhHqwcCUe0XBbpp), alternating | `[shouting] [impatient]`, stability 0                                       |
+| walker-*.mp3, raging-at-alexey.mp3 | the walker to Alexey, 3 lines (the complaint renamed by the user) | Russian male (hU3rD0Yk7DoiYULTX1pD)                                           | `[strong Russian accent]`; the complaint also `[excited] [quick] [anxious]` |
+
+## Not played: auditions (`auditions/`)
+
+Alternative takes kept for comparison; nothing in the game loads them.
+
+| File                               | Text                                        | ElevenLabs voice (id) | Delivery                                                      |
+| ---------------------------------- | ------------------------------------------- | --------------------- | ------------------------------------------------------------- |
+| complaint-gFcKfxqtoqX7YTZPWDm6.mp3 | the complaint to Alexey (`ALEXEY.complain`) | gFcKfxqtoqX7YTZPWDm6  | `[thick Russian accent] [annoyed] [anxious]`, eleven_v3, 52 s |
 
 ## Played: the flautist's tune
 

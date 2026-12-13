@@ -1,4 +1,5 @@
 import { useFrame } from '@react-three/fiber'
+import { canalNormals, canalPaint, waveClock } from '../rendering/ink/canal.ts'
 import { V2 } from '../rendering/regime.ts'
 import { useEffect, useMemo } from 'react'
 import { BufferAttribute, BufferGeometry, ExtrudeGeometry } from 'three'
@@ -6,7 +7,7 @@ import type { Bridge } from '../street/water.ts'
 import { WATER_DEPTH } from '../street/water.ts'
 import type { Water as WaterBodies } from '../street/water.ts'
 import type { Point } from '../street/types.ts'
-import { toRibbon, toShape } from './geometry.ts'
+import { metredBox, toRibbon, toShape } from './geometry.ts'
 import { Paint } from '../rendering/Paint.tsx'
 import { Guzey } from './Guzey.tsx'
 import { PIGMENT } from '../chroma/palette.ts'
@@ -16,6 +17,9 @@ import { harbour } from './ferry.ts'
 import { TEXTURE } from './textures.ts'
 import { Yudhister } from './Yudhister.tsx'
 import { Yudkowsky } from './Yudkowsky.tsx'
+import { waterGrid } from './waterGrid.ts'
+
+const NO_HOLES: Point[][] = []
 const SURFACE = -0.25 // water level below the paving, metres
 const COPING_TOP = 0.1 // metres above the paving
 // Who takes the seats on the lake's edge, in order.
@@ -24,7 +28,6 @@ const SITTERS = [
   <Yudhister key="yudhister" />,
   <Yudkowsky key="yudkowsky" />,
 ]
-const DRIFT = 0.012 // texture tiles per second; a slow current
 
 /**
  * The basin without its lid, the cap at paving level. The lid faces down, so
@@ -54,8 +57,9 @@ function uncapped(geometry: BufferGeometry): BufferGeometry {
 }
 
 /** A basin of water; `holes` are left dry of it (the flood leaves the canal its own basin). */
-export function Basin({ outline, holes = [] }: { outline: Point[]; holes?: Point[][] }) {
+export function Basin({ outline, holes = NO_HOLES }: { outline: Point[]; holes?: Point[][] }) {
   const shape = useMemo(() => toShape(outline, holes), [outline, holes])
+  const surface = useMemo(() => waterGrid(shape), [shape])
   const walls = useMemo(() => {
     // Mirroring an extrusion in z turns it inside out, which is what a basin
     // is: the faces that show are the ones you see from within.
@@ -69,17 +73,18 @@ export function Basin({ outline, holes = [] }: { outline: Point[]; holes?: Point
       <mesh geometry={walls} receiveShadow>
         <Paint color={PIGMENT.granite} surface="concrete" />
       </mesh>
-      <mesh position-z={SURFACE}>
-        <shapeGeometry args={[shape]} />
-        <Paint color={CHROMA.waterScene.surface} map={TEXTURE.water} surface="water" />
+      <mesh
+        position-z={SURFACE}
+        receiveShadow
+        geometry={surface}
+        userData={{ waterGrid: true, inkMaterial: V2 ? undefined : canalNormals }}
+      >
+        {V2 ? (
+          <Paint color={CHROMA.waterScene.surface} surface="water" />
+        ) : (
+          <primitive object={canalPaint} attach="material" />
+        )}
       </mesh>
-      {!V2 && (
-        <mesh position-z={SURFACE + 0.03}>
-          {/* Unlit and see-through: only its strokes show, moving against the layer below. */}
-          <shapeGeometry args={[shape]} />
-          <meshBasicMaterial map={TEXTURE.ripples} transparent depthWrite={false} />
-        </mesh>
-      )}
     </>
   )
 }
@@ -93,18 +98,26 @@ function Coping({ line }: { line: Point[] }) {
   )
 }
 
+const { footbridge, footbridgeGlass, parapetGlass } = CHROMA.waterScene
+
 function Footbridge({ bridge }: { bridge: Bridge }) {
+  // Glass throughout in the ink look, carrying the inked glass tile so the panes and their frames
+  // read; v2 keeps a stone deck. UVs in metres, as the tile expects.
+  const deck = useMemo(() => metredBox(3, bridge.span, 0.24), [bridge.span])
+  const side = useMemo(() => metredBox(0.12, bridge.span, 0.55), [bridge.span])
   return (
     // Local x runs along the canal, so the deck's long side is local y.
     <group position={[bridge.center[0], bridge.center[1], 0]} rotation-z={bridge.angle}>
-      <mesh position-z={0.12} castShadow receiveShadow>
-        <boxGeometry args={[3, bridge.span, 0.24]} />
-        <Paint color={CHROMA.waterScene.footbridge} />
+      <mesh geometry={deck} position-z={0.12} castShadow={V2} receiveShadow>
+        <Paint
+          color={V2 ? footbridge : footbridgeGlass}
+          map={V2 ? undefined : TEXTURE.glass}
+          glazed
+        />
       </mesh>
       {[-1.4, 1.4].map((x) => (
-        <mesh key={x} position={[x, 0, 0.52]} castShadow>
-          <boxGeometry args={[0.12, bridge.span, 0.55]} />
-          <Paint color={PIGMENT.vermilion} />
+        <mesh key={x} geometry={side} position={[x, 0, 0.52]} castShadow={V2}>
+          <Paint color={parapetGlass} map={V2 ? undefined : TEXTURE.glass} glazed />
         </mesh>
       ))}
     </group>
@@ -137,12 +150,8 @@ export function Water({ water }: { water: WaterBodies }) {
     harbour.boats = water.boats
     return () => void (harbour.boats = [])
   }, [water])
-  // Two layers sliding at different speeds, the upper one also swaying
-  // sideways, make the strokes cross and part like moving water.
-  useFrame(({ clock }, delta) => {
-    TEXTURE.water.offset.y -= DRIFT * delta
-    TEXTURE.ripples.offset.y -= DRIFT * 3.5 * delta
-    TEXTURE.ripples.offset.x = 0.05 * Math.sin(clock.elapsedTime * 0.4)
+  useFrame(({ clock }) => {
+    waveClock.value = clock.elapsedTime
   })
   return (
     <>

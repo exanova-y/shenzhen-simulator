@@ -16,7 +16,7 @@ import {
   vec2,
   vec3,
 } from 'three/tsl'
-import { tuning } from './specular.ts'
+import { tuning } from './photoreal/specular.ts'
 import { load } from './surfaces.ts'
 import { TUNING } from './tuning.ts'
 

@@ -1,5 +1,5 @@
 // The vendor sampan's plan, its seven hawkers and where their wares stand. Pure data: the scene
-// (src/scene/VendorSampan.tsx) builds it. Invented people, none drawn from life.
+// (src/rendering/ink-v2/VendorSampan.tsx) builds it. Invented people, none drawn from life.
 import type { FLOTILLA } from '../chroma/flotilla.ts'
 
 type Paints = (typeof FLOTILLA)['vendors']

@@ -4,13 +4,13 @@ import { DoubleSide, RingGeometry, Vector3 } from 'three'
 import type { Group } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { beacon, confine, sight } from '../physics/index.ts'
-import { PIGMENT } from '../chroma/palette.ts'
+import { SPRING } from '../chroma/palette.ts'
 import type { Terrain } from './terrain.ts'
 
 // Metres. Wide enough to find from across the cylinder (600 m off it is still ~25 px), and
 // drawn in dashes so it reads as a mark laid on the place, not a thing standing there.
 const RADIUS = 6
-const STROKE = 0.7
+const STROKE = 0.22
 const DASHES = 16
 const LIFT = 0.08 // off the surface, so it does not flicker into the paving
 // Metres out from a wall where the flight ends: clear of it by more than the body's half width.
@@ -108,7 +108,7 @@ export function Beacon({ terrain }: { terrain: Terrain }) {
     <group ref={ring} visible={false}>
       <mesh geometry={dashes}>
         {/* Unlit, so it reads the same in a tower's shadow as in the sun. */}
-        <meshBasicMaterial color={PIGMENT.vermilion} side={DoubleSide} toneMapped={false} />
+        <meshBasicMaterial color={SPRING.coconut} side={DoubleSide} toneMapped={false} />
       </mesh>
     </group>
   )

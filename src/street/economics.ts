@@ -8,16 +8,17 @@
 
 /** A part an iPhone 13 comes apart into. */
 export type Part = 'oled' | 'board' | 'camera' | 'chassis' | 'battery' | 'coil' | 'sensors'
-export type Item = 'gpu' | 'phone' | 'screws' | Part
+export type Item = 'gpu' | 'phone' | 'screws' | 'book' | Part
 
 /** One of each, from one phone. */
 export const PARTS: Part[] = ['oled', 'board', 'camera', 'chassis', 'battery', 'coil', 'sensors']
-export const ITEMS: Item[] = ['gpu', 'phone', 'screws', ...PARTS]
+export const ITEMS: Item[] = ['gpu', 'phone', 'screws', 'book', ...PARTS]
 
 export const NAMES: Record<Item, string> = {
   gpu: 'Graphics card (Jensen’s)',
   phone: 'iPhone 13',
   screws: 'Screw set',
+  book: 'Гибель империи (Alexey’s)',
   oled: 'OLED panel',
   board: 'Logic board',
   camera: 'Camera module',

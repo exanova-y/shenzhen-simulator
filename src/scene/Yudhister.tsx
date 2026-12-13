@@ -1,5 +1,7 @@
-import { useMemo } from 'react'
-import { CanvasTexture, SRGBColorSpace } from 'three'
+import { useFrame } from '@react-three/fiber'
+import { useMemo, useRef } from 'react'
+import { CanvasTexture, Group, SRGBColorSpace, Vector3 } from 'three'
+import { audience } from '../street/guzeyAudience.ts'
 import type { Look } from '../street/crowdDemographics.ts'
 import { Cutout } from './Cutout.tsx'
 import { Paint } from '../rendering/Paint.tsx'
@@ -110,6 +112,13 @@ function Book({ size, body, cover, position }: BookProps) {
   )
 }
 
+const LEAN = 0.4 // rad he leans toward Alexey to reach him
+const JERK = 0.12 // rad each tug adds and takes back
+const TUGS = 2.5 // tugs a second
+const there = new Vector3()
+const friend = new Vector3()
+const axis = new Vector3()
+
 /**
  * Yudhister as a cutout: long black hair, teal shirt, sitting with a thick
  * textbook held up in his right hand and Finnegans Wake in his left. Sits at
@@ -117,16 +126,47 @@ function Book({ size, body, cover, position }: BookProps) {
  */
 export function Yudhister() {
   const covers = useMemo(() => ({ recoltes: recoltes(), wake: wake() }), [])
+  const seat = useRef<Group>(null)
+  // While Alexey is going over or down, Yudhister's head turns to him (Gaze), over the viewer.
+  const clockTime = useRef(0)
+  const alexey = () => {
+    const { over, tug } = audience.swoon(clockTime.current)
+    const feet = audience.feet
+    if ((over <= 0 && tug <= 0) || !feet) return null
+    // His chest, a little above the seat; street (east, north, up) is world (x, up, −north).
+    return friend.set(feet[0], feet[2] + 0.5, -feet[1])
+  }
+  const body = useRef<Group>(null)
+  // When Alexey faints, Yudhister leans over toward him and tugs in short jerks (syncope.ts).
+  useFrame(({ clock }) => {
+    clockTime.current = clock.elapsedTime
+    const { tug } = audience.swoon(clock.elapsedTime)
+    const feet = audience.feet
+    if (!seat.current || !body.current) return
+    if (tug <= 0 || !feet) return void body.current.rotation.set(0, 0, 0)
+    // Alexey's seat in Yudhister's own frame: street (east, north, up) is world (x, up, −north).
+    const toward = seat.current
+      .worldToLocal(there.set(feet[0], feet[2], -feet[1]))
+      .setZ(0)
+      .normalize()
+    // Leaning the top toward him is a turn about the level axis across that direction.
+    const lean = tug * (LEAN + JERK * Math.sin(2 * Math.PI * TUGS * clock.elapsedTime))
+    body.current.quaternion.setFromAxisAngle(axis.set(-toward.y, toward.x, 0), lean)
+  })
   return (
-    <Cutout look={LOOK} seated speaker="yudhister">
-      <Book
-        size={COVER}
-        body={CHROMA.yudhister.recoltesPaper}
-        cover={covers.recoltes}
-        position={[0.16, -0.46, 0.52]}
-      />
-      {/* Smaller, and held a little lower, as a paperback is. */}
-      <Book size={WAKE} body={WAKE.cloth} cover={covers.wake} position={[0.16, 0.45, 0.47]} />
-    </Cutout>
+    <group ref={seat}>
+      <group ref={body}>
+        <Cutout look={LOOK} seated speaker="yudhister" toward={alexey}>
+          <Book
+            size={COVER}
+            body={CHROMA.yudhister.recoltesPaper}
+            cover={covers.recoltes}
+            position={[0.16, -0.46, 0.52]}
+          />
+          {/* Smaller, and held a little lower, as a paperback is. */}
+          <Book size={WAKE} body={WAKE.cloth} cover={covers.wake} position={[0.16, 0.45, 0.47]} />
+        </Cutout>
+      </group>
+    </group>
   )
 }

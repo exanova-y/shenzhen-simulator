@@ -66,33 +66,3 @@
     Arial,
     sans-serif;
 }
-
-/* Taking a phone apart: a label over a green bar, as a block breaks in Minecraft. */
-.reticle .teardown {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  background: rgb(0 0 0 / 0.65);
-  color: #fff;
-  font:
-    600 14px 'Avenir Next',
-    Helvetica,
-    Arial,
-    sans-serif;
-}
-
-.reticle .bar {
-  width: 220px;
-  height: 10px;
-  border: 2px solid #1b1b1b;
-  background: #3a3a3a;
-  image-rendering: pixelated;
-}
-
-.reticle .bar > div {
-  height: 100%;
-  background: #5fd35f;
-  box-shadow: inset 0 -3px 0 #2e9e2e;
-}

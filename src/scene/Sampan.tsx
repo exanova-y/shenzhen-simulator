@@ -68,7 +68,8 @@ export function Sampan({ boat, index }: SampanProps) {
       ))}
       <mesh position={[-0.05, 0, 1.44]} castShadow>
         <boxGeometry args={[1.9, 1.25, 0.09]} />
-        <Paint color={PIGMENT.ochre} />
+        {/* An amber glass roof in the ink look: whoever is aboard shows from above. */}
+        <Paint color={PIGMENT.ochre} glazed />
       </mesh>
       {/* At the bow, forward of the canopy, which is too low to stand under. */}
       {jensen && (

@@ -5,7 +5,7 @@ import { HILLSIDE, METROPOLITAN, PALETTE, PIGMENT, SPRING, SUNSET } from './pale
 export const FLOTILLA = {
   vendors: {
     // The seven invented hawkers (src/street/vendors.ts names each one's paints by these keys).
-    // Read by src/scene/vendorFigures.tsx.
+    // Read by src/rendering/ink-v2/vendorFigures.tsx.
     skins: {
       porcelain: '#f3d3b5',
       honey: '#e2b07f',
@@ -49,7 +49,7 @@ export const FLOTILLA = {
     parcel: '#c9a46c',
   },
   benchOscilloscope: {
-    // The bench oscilloscopes. Read by src/scene/benchOscilloscope.tsx and flotillaCanvases.ts.
+    // The bench oscilloscopes. Read by src/rendering/ink-v2/benchOscilloscope.tsx and flotillaCanvases.ts.
     case: METROPOLITAN.limestone,
     bezel: METROPOLITAN.asphaltBlack,
     knob: METROPOLITAN.smokeGrey,
@@ -61,7 +61,7 @@ export const FLOTILLA = {
     screen: '#ffffff',
   },
   lithostepper: {
-    // The miniature lithography steppers. Read by src/scene/lithostepper.tsx.
+    // The miniature lithography steppers. Read by src/rendering/ink-v2/lithostepper.tsx.
     shell: PALETTE.coconut,
     housing: METROPOLITAN.limestone,
     trim: METROPOLITAN.confidentBlue,
@@ -75,7 +75,7 @@ export const FLOTILLA = {
     beaconGreen: '#7dff3a', // boats.ledGreen
   },
   sundries: {
-    // Wire spools and bare circuit boards. Read by src/scene/VendorWares.tsx.
+    // Wire spools and bare circuit boards. Read by src/rendering/ink-v2/VendorWares.tsx.
     flange: METROPOLITAN.asphaltBlack,
     copper: HILLSIDE.rust,
     enamel: PALETTE.red,

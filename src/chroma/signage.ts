@@ -1,22 +1,26 @@
 // Signs, placards, loudspeakers and screens.
 // Shared colours by name from palette.ts, the rest as #rrggbb; gathered into CHROMA by gamut.ts.
+import { HILLSIDE, PALETTE, SPRING } from './palette.ts'
+
 export const SIGNAGE = {
   signs: {
     // Shop sign boards (one colour per generic trade) and the entrance name plate. Read by
     // src/scene/signs.ts.
+    // Each trade's board and its lettering, both from the shared PALETTE (palette.ts): cream
+    // lettering on the dark boards, brown on the light ones, so every sign stays legible.
     trade: {
-      phoneRepair: '#e8590c',
-      components: '#1864ab',
-      digitalAccessories: '#c92a2a',
-      drones: '#212529',
-      computerMall: '#0b7285',
-      ledDisplays: '#5f3dc4',
-      securityCameras: '#2b8a3e',
-      smartWatches: '#a61e4d',
-      audio: '#364fc7',
-      chipsWholesale: '#e67700',
-      powerBanks: '#087f5b',
-      devBoards: '#495057',
+      phoneRepair: { board: PALETTE.yellow, ink: PALETTE.brown },
+      components: { board: PALETTE.darkTurquoise, ink: PALETTE.coconut },
+      digitalAccessories: { board: PALETTE.red, ink: PALETTE.coconut },
+      drones: { board: PALETTE.brown, ink: PALETTE.coconut },
+      computerMall: { board: PALETTE.lakeTurquoise, ink: PALETTE.brown },
+      ledDisplays: { board: PALETTE.indigo, ink: PALETTE.brown },
+      securityCameras: { board: PALETTE.green, ink: PALETTE.coconut },
+      smartWatches: { board: PALETTE.flamingo, ink: PALETTE.brown },
+      audio: { board: PALETTE.navyBlue, ink: PALETTE.coconut },
+      chipsWholesale: { board: PALETTE.lushGreen, ink: PALETTE.brown },
+      powerBanks: { board: PALETTE.darkGreen, ink: PALETTE.coconut },
+      devBoards: { board: PALETTE.floraPurple, ink: PALETTE.brown },
     },
     // Lettering on a trade sign that names no ink of its own.
     ink: '#ffffff',
@@ -41,21 +45,13 @@ export const SIGNAGE = {
     labelCard: '#fffdf5',
     labelInk: '#212529',
   },
-  psaSlogan: {
-    // The civic slogan board. Read by src/scene/psaSlogan.ts.
-    red: '#b3241c',
-    gold: '#f5c542',
-    cream: '#fff6e0',
-    // The family, in warm brown on the cream panel.
-    brown: '#7a4a2a',
-  },
   psaLoudspeaker: {
     // The civic post on the lake shore: board, pole and horn speakers (scene/PsaLoudspeaker.tsx).
-    steel: '#8d949b',
-    horn: '#e9e6dc',
-    frame: '#7a1913',
+    steel: SPRING.parkingLotGray,
+    horn: SPRING.sandstone,
+    frame: HILLSIDE.umber,
     faceTint: '#ffffff',
-    // Material colour under the slogan texture; white shows it as drawn.
+    // Material colour under the poster (public/textures/psaCoreValues.jpg); white shows it as it is.
   },
   invitation: {
     // The zipline invitation board: a cutout executive on a trolley and a speech bubble. Read by

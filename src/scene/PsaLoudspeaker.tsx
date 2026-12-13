@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import type { Post } from '../street/psa.ts'
+import { BOARD, POLE, type Post } from '../street/psa.ts'
 import { Paint } from '../rendering/Paint.tsx'
 import { ASPECT, proclamation } from './psaSlogan.ts'
 import { CHROMA } from '../chroma/gamut.ts'
@@ -7,8 +7,8 @@ import { CHROMA } from '../chroma/gamut.ts'
 const STEEL = CHROMA.psaLoudspeaker.steel
 const HORN = CHROMA.psaLoudspeaker.horn
 const FRAME = CHROMA.psaLoudspeaker.frame
-const BOARD = { width: 1.2, bottom: 0.9 } // metres
-const POLE = { across: 0.95, height: 4.4 }
+// Metres. The poster is twice as wide as tall, so the board is a low wide hoarding and the
+// pole stands clear of its end. street/psa.ts blocks the walker with the same extent.
 const HORNS = 4.15 // metres up the pole
 const TALL = BOARD.width * ASPECT
 // The plane is drawn in x–y facing +z; these turn it to stand upright facing +x or −x.
@@ -16,7 +16,7 @@ const FRONT: [number, number, number] = [0, Math.PI / 2, Math.PI / 2]
 const BACK: [number, number, number] = [0, -Math.PI / 2, -Math.PI / 2]
 
 /**
- * The civic post on the lake shore: a red board on two legs, read from both
+ * The civic post on the lake shore: a core-values poster on two legs, read from both
  * ways along the mall, and a pole beside it carrying two horn loudspeakers,
  * one pointing each way. The announcement they play is in `broadcast.ts`.
  */
@@ -41,15 +41,15 @@ export function PsaLoudspeaker({ post }: { post: Post }) {
       {[-1, 1].map((side) => (
         <mesh
           key={side}
-          position={[0, side * (BOARD.width / 2 + 0.06), (middle + TALL / 2) / 2]}
+          position={[0, side * (BOARD.width / 2 + BOARD.legOverhang), (middle + TALL / 2) / 2]}
           rotation-x={Math.PI / 2}
         >
-          <cylinderGeometry args={[0.035, 0.035, middle + TALL / 2, 8]} />
+          <cylinderGeometry args={[BOARD.legRadius, BOARD.legRadius, middle + TALL / 2, 8]} />
           <Paint color={STEEL} />
         </mesh>
       ))}
       <mesh position={[0, POLE.across, POLE.height / 2]} rotation-x={Math.PI / 2} castShadow>
-        <cylinderGeometry args={[0.05, 0.07, POLE.height, 10]} />
+        <cylinderGeometry args={[0.05, POLE.radius, POLE.height, 10]} />
         <Paint color={STEEL} />
       </mesh>
       {[-1, 1].map((side) => (

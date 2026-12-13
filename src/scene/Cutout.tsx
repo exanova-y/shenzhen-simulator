@@ -1,6 +1,6 @@
 import { Suspense, useRef } from 'react'
 import type { ReactNode } from 'react'
-import type { Group } from 'three'
+import type { Group, Vector3 } from 'three'
 import type { Look } from '../street/crowdDemographics.ts'
 import type { Speaker } from '../street/timeline.ts'
 import { Expression } from './Expression.tsx'
@@ -47,6 +47,10 @@ interface CutoutProps {
   heed?: () => number
   /** clock time until which the head sweeps round, e.g. a phone reader who walked into someone */
   scan?: () => number
+  /** whether the face is taken aback: brows up, lids open (eyes keep their size) */
+  aghast?: () => boolean
+  /** a point in the world the head turns to, over the viewer, while there is one */
+  toward?: () => Vector3 | null
   /** hanging by the hands: both arms straight up beside the head */
   hanging?: boolean
   /** astride a moped: seated, feet down on a floorboard, hands forward on the grips */
@@ -74,7 +78,8 @@ function Legs({ look, seated }: { look: Look; seated: boolean }) {
   ))
 }
 export function Cutout(props: CutoutProps) {
-  const { look, speaker, heed, scan, hanging, holding, riding = false, children } = props
+  const { look, speaker, heed, scan, aghast, toward, hanging, holding, riding = false } = props
+  const { children } = props
   const seated = riding || !!props.seated
   const head = useRef<Group>(null)
   // A feed cuts between clips; a call holds one steady screen, so only readers flicker.
@@ -115,6 +120,7 @@ export function Cutout(props: CutoutProps) {
           pivot={head}
           heed={heed}
           scan={scan}
+          toward={toward}
           mode={look.tracks ? 'track' : look.glances ? 'glance' : undefined}
           bow={look.phone === 'reading' ? READING_BOW : 0}
         >
@@ -139,7 +145,7 @@ export function Cutout(props: CutoutProps) {
           )}
           <Near range={FACE_RANGE} position={[FACE.x, 0, FACE.z]}>
             <Eyes look={look} />
-            <Expression look={look} speaker={speaker} />
+            <Expression look={look} speaker={speaker} aghast={aghast} />
           </Near>
           {/* Only a phone held out to read lights the face; at the ear the screen faces the cheek.
               In v2 optics that light is in the head's skin instead (glow.skin). */}

@@ -6,7 +6,6 @@ import { Custody } from '../src/street/jensenAwareness.ts'
 import { hand, slots } from '../src/street/hand.ts'
 import { Retort, type Bystander } from '../src/street/retort.ts'
 import { deals, ITEMS, PARTS, TARIFF, type Stock } from '../src/street/economics.ts'
-import { DURATION, Teardown } from '../src/street/teardown.ts'
 
 const empty = (): Stock => Object.fromEntries(ITEMS.map((item) => [item, 0])) as Stock
 const north: Sight = { eye: [0, 0, 1.6], look: [0, 1, 0] }
@@ -38,18 +37,6 @@ test('a screw set is offered only to someone with a phone and none, and only if 
   assert.equal(deals('PHONE REPAIR', stock, 100)[0].affordable, true)
   assert.deepEqual(deals('PHONE REPAIR', { ...stock, screws: 1 }, 100), [])
   assert.deepEqual(deals('PHONE REPAIR', empty(), 100), [])
-})
-
-test('the bar fills over 30 s while held and starts again when let go', () => {
-  const bar = new Teardown()
-  assert.equal(bar.progress(5), 0)
-  bar.hold(10)
-  bar.hold(12) // still held: a repeat does not restart it
-  assert.equal(bar.progress(10 + DURATION / 2), 0.5)
-  bar.release()
-  assert.equal(bar.progress(10 + DURATION), 0)
-  bar.hold(100)
-  assert.equal(bar.progress(100 + DURATION + 1), 1)
 })
 
 test('a phone comes apart into one of each part, sold one kind at a time, from the hand', () => {

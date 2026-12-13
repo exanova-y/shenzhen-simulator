@@ -1,6 +1,8 @@
 import type { Species } from '../street/species.ts'
 import { ARTIFACTS } from './artifacts.ts'
+import { AUTOMATA } from './automata.ts'
 import { CONVEYANCES } from './conveyances.ts'
+import { COSMOS } from './cosmos.ts'
 import { ENVIRONS } from './environs.ts'
 import { FLOTILLA } from './flotilla.ts'
 import { HYDROPHYTES } from './hydrophytes.ts'
@@ -37,18 +39,21 @@ export const CHROMA = checked({
   PIGMENT,
   LUT,
   ...ENVIRONS,
+  ...COSMOS,
   ...POPULACE,
   ...PROTAGONISTS,
   ...CONVEYANCES,
   ...FLOTILLA,
   ...HYDROPHYTES,
   ...ARTIFACTS,
+  ...AUTOMATA,
   ...SIGNAGE,
 })
 
 // ---- What they paint ----
 export const SKY_GRADIENT = CHROMA.SKY_GRADIENT as unknown as [string, number][]
 export const SKY = CHROMA.SKY
+export const { FIRMAMENT, HINTERLAND, ENDCAP } = CHROMA
 type Scheme = Record<'wall' | 'band' | 'roof', string>
 export const BUILDINGS = CHROMA.BUILDINGS as readonly Scheme[]
 export const BUILDINGS_INK = CHROMA.BUILDINGS_INK as readonly Scheme[]

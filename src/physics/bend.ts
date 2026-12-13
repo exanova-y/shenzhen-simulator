@@ -1,4 +1,5 @@
 // The curved torus's shape: where a point of the flat street is drawn. No rendering.
+import { HORIZON, HORIZONS } from './horizon.ts'
 
 /**
  * Radii of the torus the street is drawn on, metres: the circle along the mall
@@ -14,19 +15,22 @@ export const CURVATURE = { along: 320, across: 640 }
  * The two space habitats the street can be drawn as. A Stanford torus bends it
  * both ways. An O'Neill cylinder leaves the mall straight (along 0: no bend)
  * and rolls it into a tube round an axis overhead running with the mall, so
- * the city climbs both sides and arches over. Its radius is small enough that
- * the far side shows above inside the 364 m horizon (a chord is at most 2R);
- * the one 292 m tower is taller than that, so its top is held at the core.
+ * the city climbs both sides and arches over. Its radius makes the way round
+ * (1508 m) three times the cell's 500 m width, so the street is a third of a
+ * turn and the other two thirds are open land (physics/vista.ts). The far side
+ * still shows above inside its horizon (a chord is at most 2R; horizon.ts);
+ * the one 292 m tower is taller than the radius, so its top is held at the core.
  */
 export const HABITATS = {
   torus: { along: 320, across: 640 },
-  oneill: { along: 0, across: 200 },
+  oneill: { along: 0, across: 240 },
 }
 export type Habitat = keyof typeof HABITATS
 
-/** Draws the street as `habitat` from now on. */
+/** Draws the street as `habitat` from now on, out to its horizon. */
 export function inhabit(habitat: Habitat) {
   Object.assign(CURVATURE, HABITATS[habitat])
+  Object.assign(HORIZON, HORIZONS[habitat])
 }
 
 /** Metres. Nothing is drawn nearer the axis than this, where a taller thing would turn inside out. */

@@ -6,6 +6,7 @@ import { listen, useLinked } from './rendering/opticsLink.ts'
 import { IrresponsibilityScore, Notice } from './IrresponsibilityScore.tsx'
 import { LotusPrompt } from './LotusPrompt.tsx'
 import { Reticle } from './Reticle.tsx'
+import { LiveCaption } from './LiveCaption.tsx'
 import { Credit } from './MusicSource.tsx'
 import { Soundboard } from './Soundboard.tsx'
 import { Help } from './Help.tsx'
@@ -33,7 +34,7 @@ export default function App() {
   const [muted, setMuted] = useState(false)
   // On unless switched off: the street is meant to go on for ever.
   const [torus, setTorus] = usePersisted('torus', true)
-  const [oneill, setOneill] = usePersisted('oneill', false)
+  const [oneill, setOneill] = usePersisted('oneill', true)
   // The sound panels (Soundboard) and the optics panel (Rheostat) are switched in developer
   // mode. Photoreal keeps its own memory of the sound panels, hidden until asked for, so the
   // view is the picture rather than instruments over it.
@@ -81,6 +82,7 @@ export default function App() {
         <IrresponsibilityScore />
       </div>
       {walk && <Reticle />}
+      {walk && <LiveCaption />}
       {walk && FLOODED && <LotusPrompt />}
       {walk && <Credit />}
       {walk && audioscape && <Soundboard />}
@@ -106,6 +108,13 @@ export default function App() {
               </button>
               <button aria-pressed={walk} onClick={() => setWalk(true)}>
                 Walk
+              </button>
+              <button
+                onClick={() =>
+                  window.open(`${import.meta.env.BASE_URL}habitat.html`, '_blank', 'noopener')
+                }
+              >
+                Blender preview ↗
               </button>
             </nav>
             <nav className="views" aria-label="Plant detail">

@@ -18,18 +18,53 @@ interface Trading extends Shop {
 
 // Generic trades found in the Huaqiangbei markets, one to a bay.
 const SHOPS: Trading[] = [
-  { zh: '手机维修', en: 'PHONE REPAIR', color: TRADE.phoneRepair },
-  { zh: '电子元器件', en: 'COMPONENTS', color: TRADE.components },
-  { zh: '数码配件', en: 'DIGITAL ACCESSORIES', color: TRADE.digitalAccessories },
-  { zh: '无人机', en: 'DRONES', color: TRADE.drones },
-  { zh: '电脑城', en: 'COMPUTER MALL', color: TRADE.computerMall },
-  { zh: 'LED 显示屏', en: 'LED DISPLAYS', color: TRADE.ledDisplays },
-  { zh: '安防监控', en: 'SECURITY CAMERAS', color: TRADE.securityCameras },
-  { zh: '智能手表', en: 'SMART WATCHES', color: TRADE.smartWatches },
-  { zh: '耳机音响', en: 'AUDIO', color: TRADE.audio },
-  { zh: '芯片批发', en: 'CHIPS WHOLESALE', color: TRADE.chipsWholesale },
-  { zh: '充电宝', en: 'POWER BANKS', color: TRADE.powerBanks },
-  { zh: '开发板', en: 'DEV BOARDS', color: TRADE.devBoards },
+  {
+    zh: '手机维修',
+    en: 'PHONE REPAIR',
+    color: TRADE.phoneRepair.board,
+    ink: TRADE.phoneRepair.ink,
+  },
+  { zh: '电子元器件', en: 'COMPONENTS', color: TRADE.components.board, ink: TRADE.components.ink },
+  {
+    zh: '数码配件',
+    en: 'DIGITAL ACCESSORIES',
+    color: TRADE.digitalAccessories.board,
+    ink: TRADE.digitalAccessories.ink,
+  },
+  { zh: '无人机', en: 'DRONES', color: TRADE.drones.board, ink: TRADE.drones.ink },
+  {
+    zh: '电脑城',
+    en: 'COMPUTER MALL',
+    color: TRADE.computerMall.board,
+    ink: TRADE.computerMall.ink,
+  },
+  {
+    zh: 'LED 显示屏',
+    en: 'LED DISPLAYS',
+    color: TRADE.ledDisplays.board,
+    ink: TRADE.ledDisplays.ink,
+  },
+  {
+    zh: '安防监控',
+    en: 'SECURITY CAMERAS',
+    color: TRADE.securityCameras.board,
+    ink: TRADE.securityCameras.ink,
+  },
+  {
+    zh: '智能手表',
+    en: 'SMART WATCHES',
+    color: TRADE.smartWatches.board,
+    ink: TRADE.smartWatches.ink,
+  },
+  { zh: '耳机音响', en: 'AUDIO', color: TRADE.audio.board, ink: TRADE.audio.ink },
+  {
+    zh: '芯片批发',
+    en: 'CHIPS WHOLESALE',
+    color: TRADE.chipsWholesale.board,
+    ink: TRADE.chipsWholesale.ink,
+  },
+  { zh: '充电宝', en: 'POWER BANKS', color: TRADE.powerBanks.board, ink: TRADE.powerBanks.ink },
+  { zh: '开发板', en: 'DEV BOARDS', color: TRADE.devBoards.board, ink: TRADE.devBoards.ink },
 ]
 
 /** Which trade an unleased bay is given. 5 is coprime with the 12 trades, so neighbours differ. */
